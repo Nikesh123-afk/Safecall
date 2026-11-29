@@ -1,0 +1,251 @@
+/*
+ * Tailwind v4 entry: config lives here, with no tailwind.config.js or PostCSS plugin.
+ * - Keep every @import in this top block, above @theme and the rest of the file. Install an
+ *   npm package before @importing its CSS. Never @import a remote URL (web fonts, CDN CSS): the
+ *   build resolves @import from the filesystem. Load those with a <link> in the head() of
+ *   src/routes/__root.tsx and name the family in a --font-* token in @theme inline below.
+ */
+@import "tailwindcss" source(none);
+@source "../src";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * Design system definition.
+ *
+ * The design lives in this file: oklch color tokens on the shadcn variables
+ * (--background, --foreground, --primary, --secondary, --muted, --accent, ...) plus
+ * new tokens as needed, font tokens, and custom styles and animations.
+ *
+ * The @theme inline block maps CSS custom properties to Tailwind utility
+ * classes (e.g. --color-primary -> bg-primary, text-primary).
+ *
+ * The :root and .dark blocks define the actual color values using oklch.
+ * All colors MUST use oklch format.
+ *
+ * To add a new semantic color:
+ * 1. Add the variable to :root (light value) and .dark (dark value)
+ * 2. Register it in @theme inline as --color-<name>: var(--<name>)
+ */
+
+@theme inline {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 12px);
+  --radius-4xl: calc(var(--radius) + 16px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-ring-offset-background: var(--background);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-brand-red: var(--brand-red);
+  --color-primary-soft: var(--primary-soft);
+  --color-brand-blue: var(--brand-blue);
+  --color-secondary-soft: var(--secondary-soft);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-brand-green: var(--brand-green);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-brand-amber: var(--brand-amber);
+  --color-warning-soft: var(--warning-soft);
+  --shadow-soft: var(--shadow-soft);
+  --font-sans: var(--font-sans);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+}
+
+:root {
+  --radius: 1rem;
+  --background: oklch(0.985 0 0);
+  --foreground: oklch(0.328 0.068 257.3);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.328 0.068 257.3);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.328 0.068 257.3);
+  --primary: oklch(0.498 0.181 23.4);
+  --primary-foreground: oklch(1 0 0);
+  --brand-red: oklch(0.612 0.208 22.2);
+  --primary-soft: oklch(0.957 0.018 17.5);
+  --secondary: oklch(0.459 0.069 238.5);
+  --secondary-foreground: oklch(1 0 0);
+  --brand-blue: oklch(0.56 0.078 238);
+  --secondary-soft: oklch(0.946 0.009 242.8);
+  --success: oklch(0.483 0.102 164.2);
+  --success-foreground: oklch(1 0 0);
+  --brand-green: oklch(0.647 0.132 167);
+  --success-soft: oklch(0.953 0.02 172.8);
+  --warning: oklch(0.478 0.108 55.7);
+  --brand-amber: oklch(0.781 0.127 57.9);
+  --warning-soft: oklch(0.965 0.02 65.1);
+  --muted: oklch(0.955 0.006 250);
+  --muted-foreground: oklch(0.464 0.044 258.3);
+  --accent: oklch(0.946 0.009 242.8);
+  --accent-foreground: oklch(0.328 0.068 257.3);
+  --destructive: oklch(0.498 0.181 23.4);
+  --destructive-foreground: oklch(1 0 0);
+  --border: oklch(0.9 0.012 250);
+  --input: oklch(0.75 0.03 255);
+  --ring: oklch(0.459 0.069 238.5);
+  --shadow-soft: 0 4px 12px rgb(0 0 0 / 0.08);
+  --font-sans: "Inter", "Noto Sans Devanagari", system-ui, sans-serif;
+}
+
+/*
+ * Nepali and Hindi: Noto Sans Devanagari (Google Fonts, linked in __root.tsx) leads the stack so
+ * letters, digits and punctuation in a sentence share one font. Fallbacks are only fonts that
+ * ship Devanagari: Nirmala UI / Mangal (Windows), Kohinoor Devanagari (Apple), Noto (Android).
+ * The store sets <html lang> to ne / hi when the language changes.
+ */
+:root:lang(ne),
+:root:lang(hi) {
+  --font-sans: "Noto Sans Devanagari", "Nirmala UI", "Mangal", "Kohinoor Devanagari", "Inter", system-ui, sans-serif;
+}
+/* Devanagari has tall marks above and below the line; tight leading makes wrapped lines collide. */
+:root:lang(ne) body,
+:root:lang(hi) body {
+  line-height: 1.6;
+}
+:root:lang(ne) :is(.leading-tight, .leading-snug),
+:root:lang(hi) :is(.leading-tight, .leading-snug) {
+  line-height: 1.4;
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+
+  html {
+    font-size: 18px;
+  }
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    line-height: 1.5;
+    -webkit-tap-highlight-color: transparent;
+  }
+  button, a, input, select, textarea {
+    transition: all 200ms ease;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-ring);
+    outline-offset: 3px;
+  }
+}
+
+@keyframes eg-pulse {
+  0% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--brand-red) 55%, transparent); }
+  70% { box-shadow: 0 0 0 18px transparent; }
+  100% { box-shadow: 0 0 0 0 transparent; }
+}
+/* Home panic button: gentle 1.0 -> 1.02 scale with a breathing red glow, every 2s. */
+@keyframes eg-panic {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow: 0 6px 18px color-mix(in oklab, var(--brand-red) 35%, transparent), 0 0 0 0 color-mix(in oklab, var(--brand-red) 30%, transparent);
+  }
+  50% {
+    transform: scale(1.02);
+    box-shadow: 0 8px 28px color-mix(in oklab, var(--brand-red) 50%, transparent), 0 0 0 6px color-mix(in oklab, var(--brand-red) 18%, transparent);
+  }
+}
+/* Tap ripple on the panic button: starts where the finger lands. */
+@keyframes eg-ripple {
+  from { transform: translate(-50%, -50%) scale(0); opacity: 0.55; }
+  to { transform: translate(-50%, -50%) scale(1); opacity: 0; }
+}
+/* Arriving on /panic: a red wave sweeps down from where the button was, then clears. */
+@keyframes eg-wave {
+  0% { clip-path: circle(0% at 50% 30%); opacity: 0.9; }
+  60% { clip-path: circle(150% at 50% 30%); opacity: 0.55; }
+  100% { clip-path: circle(150% at 50% 30%); opacity: 0; }
+}
+/* Panic screen content: lands fast, no fade-in delay. */
+@keyframes eg-urgent-in {
+  from { transform: translateY(14px) scale(0.98); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+@keyframes eg-breathe {
+  0%, 100% { transform: scale(0.8); }
+  50% { transform: scale(1); }
+}
+@keyframes eg-pop {
+  0% { transform: scale(0.4); opacity: 0; }
+  60% { transform: scale(1.1); opacity: 1; }
+  100% { transform: scale(1); }
+}
+@keyframes eg-fall {
+  0% { transform: translateY(-10vh) rotate(0); opacity: 1; }
+  100% { transform: translateY(105vh) rotate(720deg); opacity: 0.8; }
+}
+@keyframes eg-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+@utility animate-eg-pulse { animation: eg-pulse 1.8s ease-out infinite; }
+@utility animate-eg-panic { animation: eg-panic 2s ease-in-out infinite; }
+/* Static red glow: stays visible when reduced motion stops the animation. */
+@utility shadow-panic { box-shadow: 0 6px 18px color-mix(in oklab, var(--brand-red) 35%, transparent); }
+@utility animate-eg-ripple { animation: eg-ripple 550ms ease-out forwards; }
+@utility animate-eg-wave { animation: eg-wave 420ms ease-out both; }
+@utility animate-eg-urgent-in { animation: eg-urgent-in 160ms ease-out both; }
+/* Soft red glow behind the panic button. Drawn as a layer, so it never moves the button. */
+@utility panic-zone {
+  position: relative;
+  isolation: isolate;
+  &::before {
+    content: "";
+    position: absolute;
+    inset: -14px -16px;
+    z-index: -1;
+    border-radius: 2rem;
+    background:
+      radial-gradient(ellipse 70% 80% at 50% 50%, color-mix(in oklab, var(--brand-red) 30%, transparent) 0%, transparent 75%),
+      linear-gradient(180deg, color-mix(in oklab, var(--brand-red) 10%, transparent), color-mix(in oklab, var(--brand-red) 4%, transparent));
+    pointer-events: none;
+  }
+}
+@utility animate-eg-breathe { animation: eg-breathe 8s ease-in-out infinite; }
+@utility animate-eg-pop { animation: eg-pop 500ms ease-out both; }
+@utility animate-eg-fall { animation: eg-fall 3.2s linear forwards; }
+@utility animate-eg-float { animation: eg-float 3s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
