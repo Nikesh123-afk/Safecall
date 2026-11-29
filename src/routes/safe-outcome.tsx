@@ -9,12 +9,16 @@ import { pageHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/safe-outcome")({
   head: () => pageHead("It's really them", "The caller passed the family check."),
+  // partial: they answered the backup question but did not know the word.
+  validateSearch: (s: Record<string, unknown>): { partial?: true } =>
+    [true, 1, "true", "1"].includes(s["partial"] as never) ? { partial: true } : {},
   component: SafeOutcome,
 });
 
 /** Calm green screen: big check, heading in the safe colour, body text in ink (14:1). */
 function SafeOutcome() {
   const { t } = useStore();
+  const { partial } = Route.useSearch();
   useEffect(() => document.getElementById("safe-title")?.focus(), []);
   usePageTitle(t("safe.title"));
   return (
@@ -39,9 +43,9 @@ function SafeOutcome() {
         tabIndex={-1}
         className="mt-6 max-w-content text-display font-bold text-safe outline-hidden"
       >
-        {t("safe.title")}
+        {t(partial ? "safe.partialTitle" : "safe.title")}
       </h1>
-      <p className="mt-4 max-w-content">{t("safe.note")}</p>
+      <p className="mt-4 max-w-content">{t(partial ? "safe.partialNote" : "safe.note")}</p>
       <div className="mt-8 w-full max-w-content">
         <Button asChild variant="safe" icon={Home}>
           <Link to="/home">{t("safe.back")}</Link>

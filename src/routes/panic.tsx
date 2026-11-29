@@ -10,6 +10,7 @@ import {
   RefreshCw,
   ShieldAlert,
   ShieldCheck,
+  Siren,
   X,
 } from "lucide-react";
 import { AppShell, Message, usePageTitle } from "@/components/eg/Shell";
@@ -27,6 +28,9 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { useStore } from "@/lib/store";
+import { useToast } from "@/components/eg/Toast";
+import { formatTime } from "@/lib/i18n";
+import { graceWord } from "@/lib/safeword";
 import { pageHead } from "@/lib/seo";
 import { cn } from "@/lib/utils";
 
@@ -75,12 +79,18 @@ function ArrivalWave() {
 /** Top bar: Exit (asks first), the demo chip if in demo mode, and "1 / 3" with 3 segments. */
 function FlowBar({ step }: { step: number }) {
   const { t, demo } = useStore();
+  // Steps 1-2 sit on the calm blue screen; the verdict (3) on the light red one.
+  const dark = step < 3;
   const navigate = useNavigate();
   return (
     <div className="flex items-center justify-between gap-3 py-1">
       <AlertDialog>
         <AlertDialogTrigger asChild>
-          <Button variant="ghost" icon={X} className="w-auto px-3 no-underline">
+          <Button
+            variant="ghost"
+            icon={X}
+            className={cn("w-auto px-3 no-underline", dark && "text-on-color hover:bg-trust-hover")}
+          >
             {t("panic.exit")}
           </Button>
         </AlertDialogTrigger>
@@ -115,16 +125,36 @@ function FlowBar({ step }: { step: number }) {
           {[1, 2, 3].map((n) => (
             <span
               key={n}
-              className={cn("h-2 w-5 rounded-chip", n <= step ? "bg-trust" : "bg-line")}
+              className={cn(
+                "h-2 w-5 rounded-chip",
+                n <= step
+                  ? dark
+                    ? "bg-on-color"
+                    : "bg-trust"
+                  : dark
+                    ? "bg-trust-hover"
+                    : "bg-line",
+              )}
             />
           ))}
         </div>
-        <span className="text-small font-semibold text-ink-secondary" aria-hidden="true">
+        <span
+          className={cn(
+            "text-small font-semibold",
+            dark ? "text-trust-tint" : "text-ink-secondary",
+          )}
+          aria-hidden="true"
+        >
           {step} / 3
         </span>
       </div>
     </div>
   );
+}
+
+/** Calm, deep-blue full screen behind steps 1-2: night-time quiet, not alarm. */
+function CalmBackdrop() {
+  return <div aria-hidden="true" className="fixed inset-0 -z-10 bg-trust" />;
 }
 
 /** Content on top, decisions pinned to the bottom (thumb zone). Slides in on each step. */
@@ -148,20 +178,27 @@ function BreathCircle() {
     >
       <span
         className={cn(
-          "absolute inset-0 rounded-chip border-4 border-trust bg-trust-tint",
+          "absolute inset-0 rounded-chip border-4 border-on-color bg-trust-hover",
           !skipped && "animate-eg-breathe-once",
         )}
       />
-      <span className="relative size-3 rounded-chip bg-trust" />
+      <span className="relative size-3 rounded-chip bg-on-color" />
     </span>
   );
 }
 
 function Panic() {
-  const { t, data, ago } = useStore();
+  const { t, data, ago, lang, now, demo, synced, warnFamily } = useStore();
   const navigate = useNavigate();
+  const toast = useToast();
   const [step, setStep] = useState(1);
+  // Step 1's answer. A correct word alone is never enough: a leaked word must not pass the
+  // check, so every caller also gets a backup question.
+  const [wordOk, setWordOk] = useState(false);
   const [hungUp, setHungUp] = useState(false);
+  const [warned, setWarned] = useState(false);
+  const [warning, setWarning] = useState(false);
+  const grace = data.circle ? graceWord(data.circle.seed, now) : null;
   const [hideWord, setHideWord] = useState(false);
   const { word } = useSafeword();
   // Start on a random vault question; "Ask a different question" moves to the next one.
@@ -183,10 +220,36 @@ function Panic() {
     buzz();
     fn();
   };
-  const passed = decide(() => navigate({ to: "/safe-outcome" }));
-  const decisions = (onFail: () => void) => (
+  // Passed the question: "It's really them". If they missed the word, the safe screen says to
+  // call back on the saved number first (a real caller whose phone is broken, journey D).
+  const passed = decide(() =>
+    navigate({ to: "/safe-outcome", search: wordOk ? {} : { partial: true } }),
+  );
+  const afterWord = (ok: boolean) => () => {
+    buzz();
+    setWordOk(ok);
+    // No backup questions saved: the word is all we have.
+    if (!data.vault.length && ok) {
+      navigate({ to: "/safe-outcome", search: { partial: true } });
+      return;
+    }
+    setStep(2);
+  };
+  const warn = async () => {
+    setWarning(true);
+    try {
+      const r = await warnFamily();
+      setWarned(true);
+      toast(t(r === "demo" ? "panic.warnedDemo" : "panic.warned"));
+    } catch {
+      toast(t("panic.warnFail"));
+    } finally {
+      setWarning(false);
+    }
+  };
+  const decisions = (onFail: () => void, onPass: () => void = passed) => (
     <>
-      <Button variant="safe" icon={Check} className="min-h-16" onClick={passed}>
+      <Button variant="safe" icon={Check} className="min-h-16" onClick={onPass}>
         {t("panic.knew")}
       </Button>
       <Button variant="primary" icon={X} className="min-h-16" onClick={decide(onFail)}>
@@ -197,20 +260,24 @@ function Panic() {
 
   return (
     <>
+      {/* Outside the sliding step: a transformed parent would trap the fixed backdrop. */}
+      {step < 3 && <CalmBackdrop />}
       <FlowBar step={step} />
 
       {step === 1 && (
-        <StepLayout key="s1" actions={decisions(() => setStep(2))}>
+        <StepLayout key="s1" actions={decisions(afterWord(false), afterWord(true))}>
           <div className="flex items-center gap-3">
             <BreathCircle />
-            <h1 id="panic-title" tabIndex={-1} className="text-h1 font-bold outline-hidden">
+            <h1
+              id="panic-title"
+              tabIndex={-1}
+              className="text-h1 font-bold text-on-color outline-hidden"
+            >
               {t("panic.breathe")}
             </h1>
           </div>
-          <p className="rounded-card bg-trust-tint p-3 text-instruction font-semibold">
-            {t("panic.ask")}
-          </p>
-          <div className="rounded-card border-2 border-trust bg-surface p-3">
+          <p className="text-instruction font-semibold text-on-color">{t("panic.ask")}</p>
+          <div className="rounded-card bg-surface p-3 shadow-card">
             <div className="flex items-center gap-2">
               <Lock className="size-5 shrink-0 text-trust" aria-hidden="true" />
               <p className="min-w-0 flex-1 text-small font-semibold text-ink-secondary">
@@ -244,6 +311,14 @@ function Panic() {
                 {word}
               </p>
             )}
+            {grace && !hideWord && (
+              <p className="text-small text-ink-secondary">
+                {t("panic.graceWord", {
+                  time: formatTime(lang, grace.until),
+                  word: grace.word,
+                })}
+              </p>
+            )}
           </div>
         </StepLayout>
       )}
@@ -266,11 +341,15 @@ function Panic() {
             )
           }
         >
-          <h1 id="panic-title" tabIndex={-1} className="text-h1 font-bold outline-hidden">
-            {t("panic.q2title")}
+          <h1
+            id="panic-title"
+            tabIndex={-1}
+            className="text-h1 font-bold text-on-color outline-hidden"
+          >
+            {t(wordOk ? "panic.q2titleOk" : "panic.q2title")}
           </h1>
           {question ? (
-            <div className="rounded-card border-2 border-trust bg-surface p-4">
+            <div className="rounded-card bg-surface p-4 shadow-card">
               <p className="text-instruction font-semibold">“{question.q}”</p>
               <div className="my-3 flex items-center gap-3" aria-hidden="true">
                 <span className="h-px flex-1 bg-line" />
@@ -291,7 +370,7 @@ function Panic() {
             <Button
               variant="ghost"
               icon={RefreshCw}
-              className="w-auto px-3"
+              className="w-auto px-3 text-on-color hover:bg-trust-hover"
               onClick={() => setQIndex((i) => i + 1)}
             >
               {t("panic.otherQuestion")}
@@ -304,7 +383,7 @@ function Panic() {
         <>
           {/* Danger tint behind the whole verdict screen. */}
           <div aria-hidden="true" className="fixed inset-0 -z-10 bg-danger-tint" />
-          <div className="animate-eg-slide-in flex flex-1 flex-col gap-2 pb-3">
+          <div className="animate-eg-slide-in flex flex-1 flex-col gap-2 pb-2">
             <div className="flex items-center gap-3">
               <ShieldAlert className="size-10 shrink-0 text-danger" aria-hidden="true" />
               <h1
@@ -345,19 +424,33 @@ function Panic() {
 
             <ol className="mt-auto grid gap-3" aria-label={t("panic.doInOrder")}>
               <li>
-                {hungUp ? (
+                {/* After hanging up, the same place offers "Warn my family" (synced or demo). */}
+                {hungUp && (synced || demo) && !warned ? (
+                  <Button
+                    variant="primary"
+                    icon={Siren}
+                    className="min-h-16"
+                    loading={warning}
+                    onClick={decide(() => void warn())}
+                  >
+                    {t("panic.warn")}
+                  </Button>
+                ) : hungUp ? (
                   <Message
                     tone="safe"
                     className="min-h-16 items-center rounded-button border-2 border-safe bg-surface px-3"
                   >
-                    {t("panic.hangupDone")}
+                    {t(warned ? "panic.warned" : "panic.hangupDone")}
                   </Message>
                 ) : (
                   <Button
                     variant="primary"
                     icon={StepNumber(1)}
                     className="min-h-16"
-                    onClick={decide(() => setHungUp(true))}
+                    onClick={decide(() => {
+                      setHungUp(true);
+                      if (synced || demo) toast(t("panic.hangupDone"));
+                    })}
                   >
                     {t("panic.hangup")}
                   </Button>

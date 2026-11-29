@@ -40,3 +40,7 @@ dist-ssr
 # Vercel / Netlify build output
 .vercel
 .netlify
+
+.env
+.env.*
+!.env.example

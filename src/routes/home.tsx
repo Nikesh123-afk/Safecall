@@ -1,6 +1,15 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
-import { CheckCircle2, PhoneIncoming, UserPlus, Users } from "lucide-react";
+import {
+  BellRing,
+  CheckCircle2,
+  PhoneIncoming,
+  ShieldAlert,
+  UserPlus,
+  Users,
+  WifiOff,
+  X,
+} from "lucide-react";
 import { AppShell, EmptyState, Message, usePageTitle } from "@/components/eg/Shell";
 import { Button } from "@/components/eg/Button";
 import { MemberRow, SafewordCard } from "@/components/eg/Bits";
@@ -64,8 +73,59 @@ function PanicButton() {
   );
 }
 
+/** Banners above the scary-call button: alerts from family, a lost circle, the reminder. */
+function Notices() {
+  const { t, data, ago, dismissAlert, lostAccess, eraseAll, reminderDue } = useStore();
+  const navigate = useNavigate();
+  return (
+    <>
+      {lostAccess && (
+        <div className="space-y-3 rounded-card border-2 border-danger bg-danger-tint p-4">
+          <Message tone="danger" role="alert" className="text-ink">
+            {t(lostAccess === "removed" ? "home.lostRemoved" : "home.lostKey")}
+          </Message>
+          <Button
+            variant="trust"
+            icon={UserPlus}
+            onClick={() => void eraseAll().then(() => navigate({ to: "/onboarding" }))}
+          >
+            {t("home.rejoin")}
+          </Button>
+        </div>
+      )}
+      {data.alerts.map((a) => (
+        <div
+          key={a.id}
+          role="alert"
+          className="flex items-start gap-3 rounded-card border-2 border-danger bg-danger-tint p-4"
+        >
+          <ShieldAlert className="mt-1 shrink-0 text-danger" aria-hidden="true" />
+          <p className="min-w-0 flex-1 font-semibold">
+            {t("home.alert", { name: a.fromName, ago: ago(a.at) })}
+          </p>
+          <button
+            type="button"
+            onClick={() => dismissAlert(a.id)}
+            aria-label={t("home.dismiss")}
+            title={t("home.dismiss")}
+            className="pressable flex size-12 shrink-0 items-center justify-center rounded-button hover:bg-surface"
+          >
+            <X aria-hidden="true" />
+          </button>
+        </div>
+      ))}
+      {reminderDue && (
+        <div className="flex items-start gap-3 rounded-card border-2 border-safe bg-safe-tint p-4">
+          <BellRing className="mt-1 shrink-0 text-safe" aria-hidden="true" />
+          <p className="font-semibold">{t("home.reminderDue")}</p>
+        </div>
+      )}
+    </>
+  );
+}
+
 function HomeScreen() {
-  const { t, me, data, checkIn } = useStore();
+  const { t, me, data, checkIn, synced, syncState } = useStore();
   const toast = useToast();
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -88,9 +148,10 @@ function HomeScreen() {
   return (
     <div className="space-y-6">
       <h1 className="text-h1 font-bold">🙏 {t("home.greeting", { name: first })}</h1>
+      <Notices />
 
       {/* Directly under the greeting: top third of the screen, within thumb reach. */}
-      <div className="panic-zone mt-3!">
+      <div className="panic-zone mt-2!">
         <PanicButton />
       </div>
 
@@ -112,7 +173,7 @@ function HomeScreen() {
             }
           />
         )}
-        <ul className="grid gap-3">
+        <ul className="divide-y divide-line rounded-card border border-line bg-surface px-4">
           {[...data.members]
             .sort((a, b) => Number(!!a.isMe) - Number(!!b.isMe))
             .map((m) => (
@@ -132,6 +193,12 @@ function HomeScreen() {
           {t("home.checkIn")}
         </Button>
         {failed && <Message tone="danger">{t("common.error")}</Message>}
+        {synced && syncState === "offline" && (
+          <p className="flex items-start gap-2 text-small text-ink-secondary">
+            <WifiOff className="size-5 shrink-0" aria-hidden="true" />
+            {t("home.syncOffline")}
+          </p>
+        )}
       </div>
     </div>
   );

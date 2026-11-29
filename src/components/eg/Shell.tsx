@@ -20,6 +20,9 @@ import { cn } from "@/lib/utils";
 /** Page width and side padding, shared by header, content, footer and bottom nav. */
 export const PAGE = "mx-auto w-full max-w-content px-5";
 
+/** Landing page only: same as PAGE on phones, widening to 1120px on desktop. */
+export const WIDE = "mx-auto w-full max-w-content px-5 lg:max-w-wide lg:px-8";
+
 /** Sets the browser tab title in the current language, e.g. "Safety check · SafeCall". */
 export function usePageTitle(title: string) {
   const { t } = useStore();
@@ -91,13 +94,19 @@ function DemoBanner() {
 }
 
 /** Compact header: logo left, language pill right. */
-export function TopBar() {
+export function TopBar({ wide = false }: { wide?: boolean }) {
   const { t } = useStore();
   return (
     <header className="sticky top-0 z-20 border-b border-line bg-surface">
+      <div aria-hidden="true" className="dhaka-band" />
       <OfflineBanner />
       <DemoBanner />
-      <div className={cn(PAGE, "flex flex-wrap items-center justify-between gap-3 pt-3 pb-1")}>
+      <div
+        className={cn(
+          wide ? WIDE : PAGE,
+          "flex flex-wrap items-center justify-between gap-3 pt-2 pb-1",
+        )}
+      >
         <Link
           to="/"
           className="flex min-h-12 min-w-0 items-center gap-2"

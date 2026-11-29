@@ -1,7 +1,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { CheckCircle2, ExternalLink, Lock, MicOff, ShieldOff, Trash2, XCircle } from "lucide-react";
-import { Card, PAGE, PageHeader, TopBar, usePageTitle } from "@/components/eg/Shell";
+import { PAGE, PageHeader, TopBar, usePageTitle } from "@/components/eg/Shell";
 import { Button } from "@/components/eg/Button";
 import { cn } from "@/lib/utils";
 import { SiteFooter } from "./index";
@@ -17,14 +17,15 @@ export const Route = createFileRoute("/about")({
   component: About,
 });
 
+/** Long-form section: a rule, a serif heading, then text (an article, not a stack of cards). */
 function Sec({ id, title, children }: { id?: string; title: string; children: ReactNode }) {
   return (
-    <Card>
+    <section className="border-t border-line pt-6">
       <h2 id={id} className="text-h2 font-bold">
         {title}
       </h2>
       <div className="mt-3 space-y-3">{children}</div>
-    </Card>
+    </section>
   );
 }
 
@@ -46,7 +47,7 @@ function About() {
   return (
     <div className="min-h-screen bg-canvas">
       <TopBar />
-      <main id="main" className={cn(PAGE, "animate-eg-fade-in space-y-4 py-6")}>
+      <main id="main" className={cn(PAGE, "animate-eg-fade-in space-y-8 py-8")}>
         <PageHeader title={t("about.title")} desc={t("about.desc")} />
         <Sec title={t("about.crisisT")}>
           <p>{t("about.crisis")}</p>

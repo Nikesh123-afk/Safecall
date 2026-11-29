@@ -121,7 +121,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "manifest", href: "/manifest.webmanifest" },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
-      // Google Fonts: Inter (English) + Noto Sans Devanagari (Nepali, Hindi). See src/lib/fonts.ts.
+      // Google Fonts: Atkinson Hyperlegible Next + Fraunces (English), Mukta + Noto Serif Devanagari (Nepali, Hindi). See src/lib/fonts.ts.
       { rel: "preload", as: "style", href: FONTS_CSS },
       { rel: "stylesheet", href: FONTS_CSS },
     ],

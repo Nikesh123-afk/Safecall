@@ -86,7 +86,7 @@
     "how2": "Someone sounds like your child and asks for money fast. Tap the big red button.",
     "how3t": "Verification stops the scam",
     "how3": "Ask for today's family word. A fake voice cannot know it.",
-    "footerBuilt": "Built in Nepal 🇳🇵",
+    "footerBuilt": "Built in Nepal",
     "footerPrivacy": "Your family's answers stay on your phone.",
     "about": "About",
     "privacy": "Privacy",
@@ -96,7 +96,13 @@
     "trust1": "Works offline",
     "trust2": "Your answers stay locked on your phone",
     "trust3": "No ads, no tracking",
-    "mockCaption": "What Sita sees during a scary call."
+    "callIncoming": "Incoming call",
+    "callLine1": "“Aamaa, I'm in jail. Send 2 lakh in 10 minutes!”",
+    "callAsk": "“What is our family word today?”",
+    "callLine3": "“…Just send the money, Aamaa!”",
+    "callCaption": "The call Sita got. One question turned it around.",
+    "ctaTitle": "Set up your family word today.",
+    "ctaText": "It takes five minutes, together, on a calm day."
   },
   "onboarding": {
     "s1title": "Voices can be copied now",
@@ -111,7 +117,7 @@
     "nameErr": "Please write your name.",
     "roleErr": "Please choose your role.",
     "s3createTitle": "Your family circle is ready",
-    "s3createText": "This is your family key. It makes your daily family word. Keep it private.",
+    "s3createText": "This is your family key. It makes your daily family word. Share it only in person, never in a chat.",
     "familyKey": "Family key",
     "inviteCode": "Invite code",
     "familyNameLabel": "Family name",
@@ -120,7 +126,7 @@
     "s3joinText": "Ask your family member to open SafeCall → Family → Invite. Type what they see.",
     "keyLabel": "Family key (8 letters)",
     "codeLabel": "Invite code (6 numbers)",
-    "keyErr": "The family key should be 8 letters and numbers.",
+    "keyErr": "The family key should be 16 letters and numbers.",
     "codeErr": "This code does not match the family key. Please check both.",
     "s4title": "Add 3 questions only your family knows",
     "s4text": "These should be things no scammer can find on social media.",
@@ -138,18 +144,38 @@
     "nameHelp": "Your family will see this name.",
     "roleHelp": "So your family knows who checked in.",
     "familyNameHelp": "Optional. For example: Sharma.",
-    "keyHelp": "8 letters and numbers, from the invite.",
+    "keyHelp": "16 letters and numbers, from the invite.",
     "codeHelp": "6 numbers, from the invite.",
     "qHelp": "Something no stranger could find online.",
     "aHelp": "Short and easy to say on the phone.",
     "qMissing": "Please write a question here.",
     "aMissing": "Please add an answer for this question.",
     "tipTitle": "Good questions vs. bad questions",
-    "tipGood": "Good: only your family knows. A pet's name, a family nickname.",
-    "tipBad": "Bad: anything on Facebook or Instagram. Birthday, school, city.",
+    "tipGood": "Best: a made-up answer only your family knows. “What did we call the old radio?” → “Hari Bahadur”.",
+    "tipBad": "Avoid real facts that may be online: a pet's name, birthday, school or home village.",
     "copy": "Copy invite",
     "shareWhatsApp": "Share on WhatsApp",
-    "qrLabel": "Scan to join the family"
+    "qrLabel": "Scan to join the family",
+    "phoneLabel": "Your phone number (optional)",
+    "phoneHelp": "Your family can call this number to check it's really you.",
+    "placeLabel": "Where you live (optional)",
+    "s3createSynced": "SafeCall makes a secret family key for you. It stays hidden on your family's phones and makes the daily word.",
+    "inviteLabel": "Invite code (12 letters and numbers)",
+    "inviteHelp": "Ask a family member to open SafeCall → Family → Invite. The code works for 10 minutes.",
+    "s3joinSyncText": "Type the code your family member sees, or scan their QR with your camera.",
+    "joinInvalid": "This code is wrong or has expired. Ask for a new one.",
+    "joinRate": "Too many tries. Please wait an hour and try again.",
+    "needsInternet": "This needs the internet. Check your connection and try again.",
+    "weakAnswer": "Easy to guess. Try a longer, made-up answer, with no dates or years.",
+    "familyQuestions": "Your family's questions are now on this phone.",
+    "ruleTitle": "One rule to remember",
+    "ruleText": "Only the person who RECEIVES a call asks for the word. Never say the word to someone who called you.",
+    "inPerson": "Safest: let them scan this QR while you are together, or on a video call.",
+    "chatWarn": "Anyone who reads a chat with this key can see your family word. Share it only in person.",
+    "expiresIn": "Works for {min} more minutes, for one phone.",
+    "expired": "This code has expired.",
+    "newCode": "Make a new code",
+    "shareTextSync": "Join our SafeCall family: open {url} (code {code}, works for 10 minutes)."
   },
   "home": {
     "greeting": "Namaste, {name}",
@@ -173,7 +199,14 @@
     "chipStale": "Not checked in today",
     "emptyTitle": "No family members yet",
     "emptyText": "Add the people you would call in an emergency.",
-    "inviteFamily": "Invite family"
+    "inviteFamily": "Invite family",
+    "alert": "{name} got a scam call {ago}. Be careful with calls asking for money.",
+    "dismiss": "Dismiss",
+    "reminderDue": "Time for your daily check-in. Let your family know you're safe.",
+    "lostRemoved": "You are no longer in this family circle. Ask your family for a new invite.",
+    "lostKey": "Your family changed the family code while this phone was offline. Ask for a new invite.",
+    "rejoin": "Join again",
+    "syncOffline": "Not connected. Your check-in will be sent when you are back online."
   },
   "panic": {
     "breathe": "Breathe. You have time.",
@@ -215,12 +248,20 @@
     "checkedIn": "{name} checked in · {ago}",
     "confirmCall": "Call {name} on the saved number to confirm",
     "doInOrder": "Do these in order",
-    "never": "Never send money, OTP, or gift cards on a call like this."
+    "never": "Never send money, OTP, or gift cards on a call like this.",
+    "q2titleOk": "Good. Now ask one more question.",
+    "graceWord": "Until {time}, yesterday's word {word} is also OK.",
+    "warn": "Warn my family",
+    "warned": "Your family has been warned.",
+    "warnedDemo": "Demo: your family would now see a warning on their phones.",
+    "warnFail": "Could not send. Check the internet and try again."
   },
   "safe": {
     "title": "It's really them.",
     "note": "If they still ask for money urgently, call them back on their saved number first.",
-    "back": "Back to home"
+    "back": "Back to home",
+    "partialTitle": "They answered, but did not know the word.",
+    "partialNote": "Before you send anything, hang up and call them back on their saved number."
   },
   "install": {
     "title": "Keep SafeCall one tap away",
@@ -267,7 +308,16 @@
     "syncNote": "Each phone keeps its own list. Check-ins from other phones appear when you mark them safe here.",
     "desc": "See who checked in. Invite and call family.",
     "emptyTitle": "Only you so far",
-    "emptyText": "Invite the family members you want to protect."
+    "emptyText": "Invite the family members you want to protect.",
+    "syncNoteOn": "Check-ins and questions are shared with your family's phones, locked so only your family can read them.",
+    "securityT": "Safety settings",
+    "changeCode": "Change family code",
+    "changeTitle": "Change the family code?",
+    "changeText": "Do this if a phone was lost or you think the code leaked. All words change from now on.",
+    "changeSynced": "Your family's phones switch to the new code by themselves.",
+    "changeOffline": "Then give everyone the new invite, in person.",
+    "changed": "Family code changed. New words start now.",
+    "removeTextApp": "Their phone loses access and the family code changes, so they cannot see new words."
   },
   "learn": {
     "title": "Learn to spot the scam",
@@ -279,13 +329,14 @@
       "AI tools cost less than $5",
       "The clone sounds EXACTLY like your family"
     ],
-    "c2t": "5 red flags of fake kidnap scams",
+    "c2t": "6 red flags of fake kidnap scams",
     "c2": [
       "Demands urgency: “Send money NOW”",
       "Asks for crypto, gift cards, Western Union",
       "Says “don't tell anyone, don't hang up”",
       "Familiar number but unexpectedly crying",
-      "International number you didn't expect"
+      "International number you didn't expect",
+      "Calls you, then asks YOU for the family word"
     ],
     "c3t": "What real police NEVER do",
     "c3": [
@@ -331,7 +382,7 @@
     "whyT": "Why safewords work",
     "why": "AI can copy how someone sounds. It cannot copy what only your family knows. SafeCall checks knowledge, not voice. A word that changes every day is useless to a scammer even if one leaks.",
     "privacyT": "Our privacy commitment",
-    "p1": "Your vault is encrypted on your phone (AES-256). Nothing is sent to any server.",
+    "p1": "Your vault is encrypted on your phone (AES-256). When family sync is on, only locked data is sent: the server never sees your family key, words, names or answers.",
     "p2": "Voice samples are never recorded or stored.",
     "p3": "No tracking, no analytics, no ads, no social login.",
     "threatT": "Threat model (what we protect against)",
@@ -344,13 +395,13 @@
     "l1": "Requires both parent and child to set it up",
     "l2": "Safeword only works if the receiver uses it",
     "l3": "SafeCall does not listen to calls and cannot detect fake voices",
-    "l4": "Check-ins do not sync between phones yet; each phone keeps its own list",
+    "l4": "Check-ins sync between phones only when SafeCall is connected to its sync server; otherwise each phone keeps its own list",
     "l5": "Anyone who unlocks your phone can open the app and read the vault",
     "l6": "Demo statistics are estimates from public reports",
     "creditsT": "Credits",
-    "c1": "Built with React, TanStack, Tailwind CSS, Radix UI, Lucide icons, qrcode.react and Workbox.",
-    "c2": "Fonts: Inter and Noto Sans Devanagari (Google Fonts).",
-    "c3": "Built with AI assistance (Claude), reviewed by humans.",
+    "c1": "Built with React, TanStack, Tailwind CSS, Radix UI, Lucide icons, qrcode.react, Workbox and Supabase.",
+    "c2": "Fonts: Atkinson Hyperlegible Next (made for low vision), Mukta, Fraunces and Noto Serif Devanagari (Google Fonts).",
+    "c3": "AI tools used: Lovable generated the first version of the code; Claude helped with code, design and translation. Everything was reviewed by humans.",
     "c4": "Nepali and Hindi text was machine-assisted; native speaker review welcome.",
     "reset": "Erase all my SafeCall data",
     "resetConfirm": "This deletes your family circle and vault from this phone. Continue?",
@@ -400,5 +451,17 @@
     "panic": "Safety check",
     "onboarding": "Set up your family",
     "demo": "Instant demo"
+  },
+  "reminder": {
+    "title": "Daily check-in reminder",
+    "text": "SafeCall reminds you at this time each day to check in.",
+    "time": "Time",
+    "on": "Turn on reminder",
+    "off": "Turn off reminder",
+    "saved": "Reminder set for {time}.",
+    "noNotif": "Reminder set. This phone does not allow notifications, so you will see it on Home.",
+    "note": "Works while SafeCall is open or in the background. Some phones stop it when the app is closed.",
+    "notifTitle": "SafeCall check-in",
+    "notifText": "Tap to let your family know you're safe today."
   }
 }

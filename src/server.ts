@@ -53,14 +53,26 @@ const CSP = [
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "font-src 'self' https://fonts.gstatic.com",
   "img-src 'self' data: blob:",
-  "connect-src 'self' https://fonts.googleapis.com https://fonts.gstatic.com",
+  // Supabase: the encrypted family sync (REST + realtime websocket).
+  "connect-src 'self' https://fonts.googleapis.com https://fonts.gstatic.com https://*.supabase.co wss://*.supabase.co",
   "manifest-src 'self'",
   "worker-src 'self'",
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",
-  "upgrade-insecure-requests",
 ].join("; ");
+
+/**
+ * HTTPS-only rules, sent only when the page really came over HTTPS (every real deployment).
+ * On plain http, e.g. testing on a phone at http://192.168.x.x:3000, upgrade-insecure-requests
+ * would make the browser fetch every script over https and the app would never load.
+ */
+function isHttps(request: Request): boolean {
+  return (
+    new URL(request.url).protocol === "https:" ||
+    request.headers.get("x-forwarded-proto")?.split(",")[0]?.trim() === "https"
+  );
+}
 
 // Local testing (vite preview / node server on localhost) runs without the CSP, so dev tools work.
 function isPreviewHost(host: string): boolean {
@@ -72,8 +84,10 @@ function withSecurityHeaders(request: Request, response: Response): Response {
   if (!import.meta.env.PROD) return response;
   if (!(response.headers.get("content-type") ?? "").includes("text/html")) return response;
   const headers = new Headers(response.headers);
-  if (!isPreviewHost(new URL(request.url).host)) headers.set("Content-Security-Policy", CSP);
-  headers.set("Strict-Transport-Security", "max-age=63072000; includeSubDomains");
+  const https = isHttps(request);
+  if (!isPreviewHost(new URL(request.url).host))
+    headers.set("Content-Security-Policy", https ? `${CSP}; upgrade-insecure-requests` : CSP);
+  if (https) headers.set("Strict-Transport-Security", "max-age=63072000; includeSubDomains");
   headers.set("X-Content-Type-Options", "nosniff");
   headers.set("Referrer-Policy", "no-referrer");
   headers.set(

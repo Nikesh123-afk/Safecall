@@ -1,14 +1,15 @@
-// Inter for English, Noto Sans Devanagari for Nepali and Hindi (switched via :lang() in
-// design-tokens.css). Only the three weights the design uses; font-display: swap.
+// Body: Atkinson Hyperlegible Next (English) and Mukta (Nepali, Hindi). Headings: Fraunces
+// (English) and Noto Serif Devanagari (Nepali, Hindi). Switched via :lang() in design-tokens.css.
+// Only the weights the design uses (400 body, 600 labels, 700 headings); font-display: swap.
 export const FONTS_CSS =
-  "https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap";
+  "https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;700&family=Mukta:wght@400;600;700&family=Fraunces:opsz,wght@9..144,700&family=Noto+Serif+Devanagari:wght@700&display=swap";
 
 /** Same cache name the service worker's StaleWhileRevalidate font route reads from. */
 const FONT_CACHE = "eg-fonts";
 
 /**
  * Save the font stylesheet plus its Devanagari and Latin font files on the phone, so Nepali and
- * Hindi still render in Noto Sans Devanagari offline, even if this visitor has only used English.
+ * Hindi still render in Mukta offline, even if this visitor has only used English.
  * Best effort: on failure the stack falls back to the phone's own Devanagari font.
  */
 export async function cacheFontsForOffline(): Promise<void> {

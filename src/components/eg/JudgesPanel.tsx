@@ -45,7 +45,7 @@ export function JudgesPanel() {
         <Button
           variant="trust"
           icon={ClipboardCheck}
-          className="fixed right-6 bottom-24 z-30 hidden w-auto px-6 lg:inline-flex"
+          className="fixed right-6 bottom-6 z-30 hidden w-auto px-6 lg:inline-flex"
         >
           {t("judges.button")}
         </Button>

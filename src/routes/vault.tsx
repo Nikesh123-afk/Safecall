@@ -35,6 +35,7 @@ import {
 import { Button } from "@/components/eg/Button";
 import { SafewordCard, useSafeword } from "@/components/eg/Bits";
 import { useStore, type VaultItem } from "@/lib/store";
+import { isWeakAnswer } from "@/lib/safeword";
 import { pageHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/vault")({
@@ -205,6 +206,7 @@ function VaultScreen() {
           <p className="font-semibold">{t("vault.how2")}</p>
           <p>{t("vault.how4")}</p>
           <p>{t("vault.how3")}</p>
+          <p className="font-semibold">{t("onboarding.ruleText")}</p>
         </div>
       </details>
     </div>
@@ -249,6 +251,11 @@ function Editor({
           autoComplete="off"
         />
       </label>
+      {isWeakAnswer(item.a) && (
+        <Message tone="caution" role="status">
+          {t("onboarding.weakAnswer")}
+        </Message>
+      )}
       <div className="grid grid-cols-2 gap-3">
         <Button variant="trust" icon={Save} loading={busy} disabled={!ok} onClick={onSave}>
           {t("common.save")}

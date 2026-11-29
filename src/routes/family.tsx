@@ -1,6 +1,18 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { CheckCircle2, Phone, Save, Send, Trash2, UserPlus, Users, X } from "lucide-react";
+import {
+  Bell,
+  BellOff,
+  CheckCircle2,
+  KeyRound,
+  Phone,
+  Save,
+  Send,
+  Trash2,
+  UserPlus,
+  Users,
+  X,
+} from "lucide-react";
 import {
   AppShell,
   Card,
@@ -38,7 +50,7 @@ export const Route = createFileRoute("/family")({
 });
 
 function FamilyScreen() {
-  const { t, data, checkIn, removeMember, addMember } = useStore();
+  const { t, data, checkIn, removeMember, addMember, synced } = useStore();
   const [showInvite, setShowInvite] = useState(false);
   const [adding, setAdding] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -91,7 +103,7 @@ function FamilyScreen() {
           }
         />
       )}
-      <ul className="grid gap-3">
+      <ul className="divide-y divide-line rounded-card border border-line bg-surface px-4">
         {data.members.map((m) => (
           <MemberRow key={m.id} m={m}>
             {!m.isMe && (
@@ -105,7 +117,9 @@ function FamilyScreen() {
           </MemberRow>
         ))}
       </ul>
-      <p className="text-small text-ink-secondary">{t("family.syncNote")}</p>
+      <p className="text-small text-ink-secondary">
+        {t(synced ? "family.syncNoteOn" : "family.syncNote")}
+      </p>
 
       {adding ? (
         <Card className="space-y-4 border-2 border-trust">
@@ -201,6 +215,103 @@ function FamilyScreen() {
           <InviteCard />
         </div>
       )}
+
+      <section aria-labelledby="safety-title" className="space-y-4 border-t border-line pt-6">
+        <h2 id="safety-title" className="text-h2 font-bold">
+          {t("family.securityT")}
+        </h2>
+        <ReminderSetting />
+        <ChangeCode onDone={() => setShowInvite(!synced)} />
+      </section>
+    </div>
+  );
+}
+
+/** Daily check-in reminder (F20): a time, saved on this phone, plus a notification if allowed. */
+function ReminderSetting() {
+  const { t, reminder, setReminder } = useStore();
+  const toast = useToast();
+  const [time, setTime] = useState(reminder ?? "20:00");
+  return (
+    <Card className="space-y-3">
+      <p className="flex items-center gap-2 font-bold">
+        <Bell className="shrink-0 text-trust" aria-hidden="true" />
+        {t("reminder.title")}
+      </p>
+      <p>{t("reminder.text")}</p>
+      <label className="block space-y-1">
+        <span className={LABEL}>{t("reminder.time")}</span>
+        <input
+          type="time"
+          className={INPUT}
+          value={time}
+          onChange={(e) => setTime(e.target.value)}
+        />
+      </label>
+      <Button
+        variant="trust"
+        icon={Bell}
+        onClick={async () => {
+          const notif = await setReminder(time);
+          toast(notif ? t("reminder.saved", { time }) : t("reminder.noNotif"));
+        }}
+      >
+        {t("reminder.on")}
+      </Button>
+      {reminder && (
+        <Button variant="ghost" icon={BellOff} onClick={() => void setReminder(null)}>
+          {t("reminder.off")}
+        </Button>
+      )}
+      <p className="text-small text-ink-secondary">{t("reminder.note")}</p>
+    </Card>
+  );
+}
+
+/** Change family code (F18): new key, new words. Synced phones switch by themselves. */
+function ChangeCode({ onDone }: { onDone: () => void }) {
+  const { t, changeFamilyCode, synced } = useStore();
+  const toast = useToast();
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
+  return (
+    <div className="space-y-2">
+      <AlertDialog>
+        <AlertDialogTrigger asChild>
+          <Button variant="secondary" icon={KeyRound} loading={busy}>
+            {t("family.changeCode")}
+          </Button>
+        </AlertDialogTrigger>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{t("family.changeTitle")}</AlertDialogTitle>
+            <AlertDialogDescription>
+              {t("family.changeText")} {t(synced ? "family.changeSynced" : "family.changeOffline")}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>{t("common.cancel")}</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={async () => {
+                setBusy(true);
+                setFailed(false);
+                try {
+                  await changeFamilyCode();
+                  toast(t("family.changed"));
+                  onDone();
+                } catch {
+                  setFailed(true);
+                } finally {
+                  setBusy(false);
+                }
+              }}
+            >
+              {t("family.changeCode")}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+      {failed && <Message tone="danger">{t("onboarding.needsInternet")}</Message>}
     </div>
   );
 }
@@ -238,7 +349,9 @@ function MemberActions({
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>{t("family.removeTitle", { name: m.name })}</AlertDialogTitle>
-            <AlertDialogDescription>{t("family.removeText")}</AlertDialogDescription>
+            <AlertDialogDescription>
+              {t(m.app ? "family.removeTextApp" : "family.removeText")}
+            </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>{t("common.cancel")}</AlertDialogCancel>

@@ -39,14 +39,21 @@
   /* ---- Shadow: one style only. ---- */
   --shadow: 0 2px 8px rgb(20 33 61 / 0.08);
 
-  /* ---- Type. ---- */
-  --font-latin: "Inter", system-ui, sans-serif;
-  /* Only fonts that ship Devanagari: Noto (Google Fonts, Android), Nirmala UI / Mangal
-     (Windows), Kohinoor Devanagari (Apple). */
+  /* ---- Type. ----
+     Body: Atkinson Hyperlegible Next, drawn by the Braille Institute for readers with low
+     vision (Sita, 58). Nepali/Hindi body: Mukta, a humanist Devanagari face.
+     Headings: Fraunces, a warm serif; Nepali/Hindi headings: Noto Serif Devanagari.
+     Devanagari fallbacks are only fonts that ship Devanagari (Nirmala UI / Mangal on Windows,
+     Kohinoor on Apple, Noto on Android). */
+  --font-latin: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", system-ui, sans-serif;
   --font-devanagari:
-    "Noto Sans Devanagari", "Nirmala UI", "Mangal", "Kohinoor Devanagari", "Inter", system-ui,
+    "Mukta", "Noto Sans Devanagari", "Nirmala UI", "Mangal", "Kohinoor Devanagari", system-ui,
     sans-serif;
+  --font-display-latin: "Fraunces", Georgia, "Times New Roman", serif;
+  --font-display-devanagari:
+    "Noto Serif Devanagari", "Mukta", "Nirmala UI", "Kohinoor Devanagari", Georgia, serif;
   --font-body: var(--font-latin);
+  --font-heading: var(--font-display-latin);
   /* Line-height multiplier: 1 for English, 1.15 for Nepali and Hindi (see :lang below). */
   --lh-scale: 1;
 
@@ -62,6 +69,7 @@
 :root:lang(ne),
 :root:lang(hi) {
   --font-body: var(--font-devanagari);
+  --font-heading: var(--font-display-devanagari);
   --lh-scale: 1.15;
 }
 
@@ -90,12 +98,16 @@
   /* Fonts. */
   --font-*: initial;
   --font-sans: var(--font-body);
+  --font-display: var(--font-heading);
   --font-mono: ui-monospace, "SFMono-Regular", "Roboto Mono", monospace;
 
   /* Type scale (mobile). Nothing below 16px. Line heights grow 15% for Devanagari. */
   --text-*: initial;
   --text-display: 2rem; /* 32 */
   --text-display--line-height: calc(2.5rem * var(--lh-scale)); /* 40 */
+  /* Desktop landing headline only (lg and up). The app screens never use it. */
+  --text-hero: 3rem; /* 48 */
+  --text-hero--line-height: calc(3.5rem * var(--lh-scale)); /* 56 */
   --text-h1: 1.75rem; /* 28 */
   --text-h1--line-height: calc(2.25rem * var(--lh-scale)); /* 36 */
   --text-h2: 1.375rem; /* 22 */
@@ -134,6 +146,7 @@
 
   /* Layout. Spacing follows Tailwind's 4px unit; use only the 8px grid steps
      1, 2, 3, 4, 6, 8, 12 (= 4, 8, 12, 16, 24, 32, 48px). Page side padding is px-5 (20px). */
-  --container-content: 30rem; /* 480px max content width */
+  --container-content: 30rem; /* 480px max content width (app screens, phones) */
+  --container-wide: 70rem; /* 1120px: the landing page on desktop */
   --breakpoint-xs: 22.5rem; /* 360px: room for an extra icon on the smallest phones */
 }

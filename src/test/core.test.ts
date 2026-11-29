@@ -1,50 +1,71 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { webcrypto } from "node:crypto";
+import { createHash, createHmac, webcrypto } from "node:crypto";
 import {
+  dayNumber,
+  formatSeed,
   generateSeed,
-  getTodaysSafeword,
+  graceWord,
   inviteCodeFor,
   isValidSeed,
+  isWeakAnswer,
   nextSafewordChange,
   safewordFor,
+  wordForDay,
 } from "@/lib/safeword";
+import { hmacSha256, sha256, toHex, utf8 } from "@/lib/sha256";
 import { WORDS } from "@/lib/words";
-import { decryptJson, encryptJson } from "@/lib/vault-crypto";
+import { decryptJson, encryptJson, lock, unlock } from "@/lib/vault-crypto";
 import en from "@/locales/en.json";
 import ne from "@/locales/ne.json";
 import hi from "@/locales/hi.json";
 
 if (!globalThis.crypto?.subtle) Object.defineProperty(globalThis, "crypto", { value: webcrypto });
 
-// The algorithm exactly as specified, kept verbatim as the reference implementation.
-/* eslint-disable */
-// prettier-ignore
-function referenceSafeword(familySeed: string, wordPool: readonly string[]) {
-  const today = new Date();
-  const dayNumber = Math.floor(today.getTime() / 86400000);
-  const combined = familySeed + ":" + dayNumber;
-  let hash = 0;
-  for (let i = 0; i < combined.length; i++) {
-    hash = ((hash << 5) - hash) + combined.charCodeAt(i);
-    hash = hash & hash;
-  }
-  return wordPool[Math.abs(hash) % wordPool.length];
+// The spec's algorithm, written with Node's own crypto as the reference implementation:
+//   mac = HMAC-SHA256(key = family key, message = day); index = first 4 bytes mod list length
+function referenceWord(familyKey: string, day: number) {
+  const mac = createHmac("sha256", familyKey).update(String(day)).digest();
+  return WORDS[mac.readUInt32BE(0) % WORDS.length];
 }
-/* eslint-enable */
 
 const at = (iso: string) => vi.setSystemTime(new Date(iso));
+
+describe("SHA-256 and HMAC (used for the daily word)", () => {
+  it("match Node's crypto for many lengths, including block edges", () => {
+    for (const n of [0, 1, 3, 55, 56, 63, 64, 65, 119, 120, 128, 300]) {
+      const msg = "x".repeat(n);
+      expect(toHex(sha256(utf8(msg)))).toBe(createHash("sha256").update(msg).digest("hex"));
+      for (const key of ["k", "SHRMA26KABCDEFGH", "k".repeat(64), "k".repeat(100)])
+        expect(toHex(hmacSha256(utf8(key), utf8(msg)))).toBe(
+          createHmac("sha256", key).update(msg).digest("hex"),
+        );
+    }
+  });
+});
 
 describe("safeword rotation", () => {
   afterEach(() => vi.useRealTimers());
 
-  it("matches the specified algorithm exactly, every day for a year", () => {
-    vi.useFakeTimers();
-    for (const seed of ["SHARMA01", "SHRMA26K", "ABCD2345", "ZZZZZZZZ"]) {
+  it("matches the specified HMAC algorithm exactly, every day for a year", () => {
+    for (const seed of ["SHARMA01", "SHRMA26KABCDEFGH", "ABCD2345EFGH6789", generateSeed()]) {
       for (let d = 0; d < 365; d++) {
-        vi.setSystemTime(Date.UTC(2026, 0, 1, 12) + d * 86400000);
-        expect(getTodaysSafeword(seed, WORDS)).toBe(referenceSafeword(seed, WORDS));
+        const day = dayNumber(Date.UTC(2026, 0, 1, 12)) + d;
+        expect(wordForDay(seed, day)).toBe(referenceWord(seed, day));
       }
     }
+  });
+
+  it("ignores case and dashes in the family key", () => {
+    expect(wordForDay("abcd-2345-efgh-6789", 20000)).toBe(wordForDay("ABCD2345EFGH6789", 20000));
+  });
+
+  it("accepts yesterday's word only for 2 hours after the switch", () => {
+    const seed = "ABCD2345EFGH6789";
+    const g = graceWord(seed, Date.parse("2026-11-29T01:30:00Z"));
+    expect(g?.word).toBe(wordForDay(seed, dayNumber(Date.parse("2026-11-28T12:00:00Z"))));
+    expect(g?.until.toISOString()).toBe("2026-11-29T02:00:00.000Z");
+    expect(graceWord(seed, Date.parse("2026-11-29T02:00:00Z"))).toBeNull();
+    expect(graceWord(seed, Date.parse("2026-11-29T15:00:00Z"))).toBeNull();
   });
 
   it("has a pool of exactly 500 unique, easy-to-say words", () => {
@@ -104,17 +125,41 @@ describe("safeword rotation", () => {
 });
 
 describe("family seed and invite code", () => {
-  it("generates valid 8-character seeds without confusing characters", () => {
+  it("generates valid 16-character keys without confusing characters", () => {
+    const seen = new Set<string>();
     for (let i = 0; i < 50; i++) {
       const s = generateSeed();
+      expect(s).toHaveLength(16);
       expect(isValidSeed(s)).toBe(true);
       expect(s).not.toMatch(/[01OIL]/);
+      seen.add(s);
     }
+    expect(seen.size).toBe(50);
+    expect(formatSeed("ABCD2345EFGH6789")).toBe("ABCD-2345-EFGH-6789");
+    expect(isValidSeed("abcd-2345-efgh-6789")).toBe(true);
+    expect(isValidSeed("SHORT")).toBe(false);
+  });
+
+  it("warns about backup answers that are easy to guess", () => {
+    for (const a of ["ab", "1998", "12/05/1970", "born 2001", "  x "])
+      expect(isWeakAnswer(a)).toBe(true);
+    for (const a of ["Hari Bahadur", "Captain Kera", "blue bicycle", "Kaalu", ""])
+      expect(isWeakAnswer(a)).toBe(false);
   });
 
   it("derives a stable 6-digit invite code", () => {
     expect(inviteCodeFor("SHRMA26K")).toMatch(/^\d{6}$/);
     expect(inviteCodeFor("SHRMA26K")).toBe(inviteCodeFor("shrma26k"));
+  });
+});
+
+describe("sync locking", () => {
+  it("locks to one string and unlocks only with the same key and salt", async () => {
+    const s = await lock("ABCD2345EFGH6789", { name: "Sita" }, "safecall-circle:c1");
+    expect(s).not.toContain("Sita");
+    expect(await unlock("ABCD2345EFGH6789", s, "safecall-circle:c1")).toEqual({ name: "Sita" });
+    await expect(unlock("ABCD2345EFGH6789", s, "safecall-circle:c2")).rejects.toBeTruthy();
+    await expect(unlock("WRONGKEY12345678", s, "safecall-circle:c1")).rejects.toBeTruthy();
   });
 });
 

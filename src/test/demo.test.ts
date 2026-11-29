@@ -27,7 +27,7 @@ describe("demo seeding", () => {
     expect(members[1].lastCheckIn).toBe(NOW - 3 * H);
     const vault = JSON.parse(localStorage.getItem("vaultQuestions")!);
     expect(vault).toHaveLength(3);
-    expect(vault[0]).toMatchObject({ q: "What was our first dog's name?", a: "Kaalu" });
+    expect(vault[0]).toMatchObject({ q: "What did Buwa name the old radio?", a: "Hari Bahadur" });
     expect(localStorage.getItem(DEMO_FLAG)).toBe("1");
   });
 
@@ -42,7 +42,7 @@ describe("demo seeding", () => {
     expect(rajesh).toMatchObject({ role: "son", place: "Dubai", lastCheckIn: NOW - H });
     expect(rajesh.phone).toMatch(/^\+971/);
     expect(d.members.find((m) => m.name === "Priya")?.role).toBe("daughter");
-    expect(d.vault.map((v) => v.a)).toEqual(["Kaalu", "Nuwakot", "Sel roti"]);
+    expect(d.vault.map((v) => v.a)).toEqual(["Hari Bahadur", "Captain Kera", "Pani puri"]);
   });
 
   it("returns null for damaged demo data instead of crashing", () => {

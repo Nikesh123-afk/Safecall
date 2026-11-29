@@ -26,8 +26,15 @@ import { Button } from "@/components/eg/Button";
 import { cn } from "@/lib/utils";
 import { Confetti, InviteCard, ProgressDots } from "@/components/eg/Bits";
 import { LogoMark } from "@/components/eg/Logo";
-import { ROLES, useStore, type Role } from "@/lib/store";
-import { inviteCodeFor, isValidSeed } from "@/lib/safeword";
+import { ROLES, useStore, type JoinResult, type Role } from "@/lib/store";
+import {
+  formatSeed,
+  inviteCodeFor,
+  isValidSeed,
+  isWeakAnswer,
+  normalizeSeed,
+} from "@/lib/safeword";
+import { syncEnabled } from "@/lib/sync";
 import { pageHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/onboarding")({
@@ -78,7 +85,7 @@ function Field({
 }
 
 function Onboarding() {
-  const { t, newSeed, newId, setup } = useStore();
+  const { t, newSeed, newId, setup, joinRemote } = useStore();
   const [step, setStep] = useState(1);
   const [mode, setMode] = useState<"create" | "join">("create");
   const [name, setName] = useState("");
@@ -87,6 +94,11 @@ function Onboarding() {
   const [familyName, setFamilyName] = useState("");
   const [joinKey, setJoinKey] = useState("");
   const [joinCode, setJoinCode] = useState("");
+  const [phone, setPhone] = useState("");
+  const [place, setPlace] = useState("");
+  const [invite, setInvite] = useState("");
+  const [joined, setJoined] = useState<Extract<JoinResult, { ok: true }> | null>(null);
+  const [joining, setJoining] = useState(false);
   const [qa, setQa] = useState([
     { q: "", a: "" },
     { q: "", a: "" },
@@ -97,6 +109,11 @@ function Onboarding() {
 
   useEffect(() => {
     const p = new URLSearchParams(window.location.search);
+    const inv = p.get("invite");
+    if (inv) {
+      setMode("join");
+      setInvite(normalizeSeed(inv).slice(0, 12));
+    }
     const j = p.get("join");
     if (j) {
       setMode("join");
@@ -119,9 +136,56 @@ function Onboarding() {
     if (mode === "create" && !seed) setSeed(newSeed());
     setStep(3);
   };
-  const s3 = () => {
+  const finish = async (
+    vault: { id: string; q: string; a: string }[],
+    j: Extract<JoinResult, { ok: true }> | null,
+    errKey: string,
+  ) => {
+    setErrors({});
+    setSaving(true);
+    try {
+      await setup({
+        name: name.trim(),
+        role: role as Role,
+        ...(phone.trim() ? { phone: phone.replace(/\s/g, "") } : {}),
+        ...(place.trim() ? { place: place.trim() } : {}),
+        seed: j ? j.seed : mode === "join" ? normalizeSeed(joinKey) : seed,
+        familyName: familyName.trim(),
+        vault,
+        ...(j ? { joined: j } : {}),
+      });
+      setStep(5);
+    } catch {
+      setErrors({ [errKey]: t(syncEnabled ? "onboarding.needsInternet" : "common.error") });
+    } finally {
+      setSaving(false);
+    }
+  };
+  const s3 = async () => {
+    if (mode === "join" && syncEnabled) {
+      // Synced family: the invite code fetches the family key from the server, once.
+      const code = normalizeSeed(invite);
+      if (code.length !== 12) return setErrors({ invite: t("onboarding.joinInvalid") });
+      setErrors({});
+      setJoining(true);
+      const r = await joinRemote(code).finally(() => setJoining(false));
+      if (!r.ok) {
+        const key =
+          r.error === "rate_limited"
+            ? "onboarding.joinRate"
+            : r.error === "network"
+              ? "onboarding.needsInternet"
+              : "onboarding.joinInvalid";
+        return setErrors({ invite: t(key) });
+      }
+      setJoined(r);
+      // The family already agreed its questions: they are on this phone now, so skip step 4.
+      if (r.data?.vault.length) return finish(r.data.vault, r, "invite");
+      setStep(4);
+      return;
+    }
     if (mode === "join") {
-      const k = joinKey.trim().toUpperCase();
+      const k = normalizeSeed(joinKey);
       if (!isValidSeed(k)) return setErrors({ key: t("onboarding.keyErr") });
       if (inviteCodeFor(k) !== joinCode.trim()) return setErrors({ code: t("onboarding.codeErr") });
     }
@@ -130,22 +194,11 @@ function Onboarding() {
   };
   const s4 = async () => {
     if (qa.some((x) => !x.q.trim() || !x.a.trim())) return setErrors({ qa: t("onboarding.qaErr") });
-    setErrors({});
-    setSaving(true);
-    try {
-      await setup({
-        name: name.trim(),
-        role: role as Role,
-        seed: mode === "join" ? joinKey.trim().toUpperCase() : seed,
-        familyName: familyName.trim(),
-        vault: qa.map((x) => ({ id: newId(), q: x.q.trim(), a: x.a.trim() })),
-      });
-      setStep(5);
-    } catch {
-      setErrors({ qa: t("common.error") });
-    } finally {
-      setSaving(false);
-    }
+    await finish(
+      qa.map((x) => ({ id: newId(), q: x.q.trim(), a: x.a.trim() })),
+      joined,
+      "qa",
+    );
   };
 
   const missing = errors["qa"] === t("onboarding.qaErr");
@@ -245,6 +298,35 @@ function Onboarding() {
                 </select>
               )}
             </Field>
+            <Field label={t("onboarding.phoneLabel")} help={t("onboarding.phoneHelp")}>
+              {(id, d) => (
+                <input
+                  id={id}
+                  aria-describedby={d}
+                  type="tel"
+                  inputMode="tel"
+                  autoComplete="tel"
+                  value={phone}
+                  placeholder={t("family.phonePh")}
+                  onChange={(e) => setPhone(e.target.value.replace(/[^\d+ ]/g, ""))}
+                  className={inputCls}
+                  maxLength={20}
+                />
+              )}
+            </Field>
+            <Field label={t("onboarding.placeLabel")}>
+              {(id, d) => (
+                <input
+                  id={id}
+                  aria-describedby={d}
+                  value={place}
+                  placeholder={t("family.placePh")}
+                  onChange={(e) => setPlace(e.target.value)}
+                  className={inputCls}
+                  maxLength={40}
+                />
+              )}
+            </Field>
             <NavButtons onBack={() => setStep(1)} label={t("common.continue")} />
           </form>
         )}
@@ -254,25 +336,35 @@ function Onboarding() {
             className="space-y-6"
             onSubmit={(e) => {
               e.preventDefault();
-              s3();
+              void s3();
             }}
           >
             {title(t("onboarding.s3createTitle"))}
-            <p>{t("onboarding.s3createText")}</p>
-            <Card className="grid grid-cols-2 gap-3 text-center">
-              <div>
-                <p className="text-small font-semibold text-ink-secondary">
-                  {t("onboarding.familyKey")}
-                </p>
-                <p className="font-mono text-h2 font-bold text-trust">{seed}</p>
-              </div>
-              <div>
-                <p className="text-small font-semibold text-ink-secondary">
-                  {t("onboarding.inviteCode")}
-                </p>
-                <p className="font-mono text-h2 font-bold text-trust">{inviteCodeFor(seed)}</p>
-              </div>
-            </Card>
+            {syncEnabled ? (
+              <p>{t("onboarding.s3createSynced")}</p>
+            ) : (
+              <>
+                <p>{t("onboarding.s3createText")}</p>
+                <Card className="space-y-3 text-center">
+                  <div>
+                    <p className="text-small font-semibold text-ink-secondary">
+                      {t("onboarding.familyKey")}
+                    </p>
+                    <p lang="en" className="font-mono text-h2 font-bold break-all text-trust">
+                      {formatSeed(seed)}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-small font-semibold text-ink-secondary">
+                      {t("onboarding.inviteCode")}
+                    </p>
+                    <p lang="en" className="font-mono text-h2 font-bold text-trust">
+                      {inviteCodeFor(seed)}
+                    </p>
+                  </div>
+                </Card>
+              </>
+            )}
             <Field label={t("onboarding.familyNameLabel")} help={t("onboarding.familyNameHelp")}>
               {(id, d) => (
                 <input
@@ -290,12 +382,50 @@ function Onboarding() {
           </form>
         )}
 
-        {step === 3 && mode === "join" && (
+        {step === 3 && mode === "join" && syncEnabled && (
           <form
             className="space-y-6"
             onSubmit={(e) => {
               e.preventDefault();
-              s3();
+              void s3();
+            }}
+            noValidate
+          >
+            {title(t("onboarding.s3joinTitle"))}
+            <p>{t("onboarding.s3joinSyncText")}</p>
+            <Field
+              label={t("onboarding.inviteLabel")}
+              help={t("onboarding.inviteHelp")}
+              {...(errors["invite"] ? { error: errors["invite"] } : {})}
+            >
+              {(id, errId) => (
+                <input
+                  id={id}
+                  value={formatSeed(invite)}
+                  onChange={(e) => setInvite(normalizeSeed(e.target.value).slice(0, 12))}
+                  autoCapitalize="characters"
+                  autoComplete="off"
+                  spellCheck={false}
+                  className={`${inputCls} font-mono`}
+                  aria-invalid={!!errors["invite"]}
+                  aria-describedby={errId}
+                />
+              )}
+            </Field>
+            <NavButtons
+              onBack={() => setStep(2)}
+              label={t("common.continue")}
+              loading={joining || saving}
+            />
+          </form>
+        )}
+
+        {step === 3 && mode === "join" && !syncEnabled && (
+          <form
+            className="space-y-6"
+            onSubmit={(e) => {
+              e.preventDefault();
+              void s3();
             }}
             noValidate
           >
@@ -311,7 +441,7 @@ function Onboarding() {
                   id={id}
                   value={joinKey}
                   onChange={(e) => setJoinKey(e.target.value.toUpperCase())}
-                  maxLength={8}
+                  maxLength={19}
                   autoCapitalize="characters"
                   autoComplete="off"
                   className={`${inputCls} font-mono`}
@@ -411,6 +541,11 @@ function Onboarding() {
                     />
                   )}
                 </Field>
+                {isWeakAnswer(x.a) && (
+                  <Message tone="caution" role="status">
+                    {t("onboarding.weakAnswer")}
+                  </Message>
+                )}
               </Card>
             ))}
             {errors["qa"] && !missing && <Message tone="danger">{errors["qa"]}</Message>}
@@ -430,14 +565,33 @@ function Onboarding() {
               <ShieldCheck className="size-10 text-safe" aria-hidden="true" />
             </span>
             {title(t("onboarding.s5title"))}
-            <p>{t("onboarding.s5text")}</p>
-            <InviteCard />
+            {joined?.data?.vault.length ? (
+              <p>{t("onboarding.familyQuestions")}</p>
+            ) : (
+              <p>{t("onboarding.s5text")}</p>
+            )}
+            <RuleCard />
+            {mode === "create" && <InviteCard />}
             <Button asChild variant="trust" icon={Home}>
               <Link to="/home">{t("common.goHome")}</Link>
             </Button>
           </div>
         )}
       </main>
+    </div>
+  );
+}
+
+/** The one safety rule: only the person receiving the call asks for the word. */
+function RuleCard() {
+  const { t } = useStore();
+  return (
+    <div className="space-y-1 rounded-card border-2 border-caution bg-caution-tint p-4 text-left">
+      <p className="flex items-center gap-2 font-bold">
+        <Lightbulb className="shrink-0 text-caution" aria-hidden="true" />
+        {t("onboarding.ruleTitle")}
+      </p>
+      <p>{t("onboarding.ruleText")}</p>
     </div>
   );
 }
