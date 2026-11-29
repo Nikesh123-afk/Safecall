@@ -1,37 +1,107 @@
-// @lovable.dev/vite-tanstack-config already includes the following — do NOT add them manually
-// or the app will break with duplicate plugins:
-//   - TanStack devtools (dev-only, first), tanstackStart, viteReact, tailwindcss, tsConfigPaths,
-//     nitro (build-only using cloudflare as a default target), VITE_* env injection, @ path alias,
-//     React/TanStack dedupe, error logger plugins, and sandbox detection (port/host/strictPort).
-// Never set ssr.external or resolve.external: the Worker has no runtime module resolution, so
-// the build fails. Never add compression (compressPublicAssets, vite-plugin-compression):
-// hosting already compresses at the edge.
-// You can pass additional config via defineConfig({ vite: { ... }, etc... }) if needed.
-import { defineConfig } from "@lovable.dev/vite-tanstack-config";
+// SafeCall build config: TanStack Start (React SSR) + Tailwind + Nitro server + offline PWA.
+//
+// Nitro picks the hosting target by itself: on Vercel, Netlify or Cloudflare it builds for that
+// host; anywhere else it builds a plain Node server in .output/ (run: node .output/server/index.mjs).
+// Force a target with NITRO_PRESET, e.g. NITRO_PRESET=vercel.
+//
+// Never set ssr.external or resolve.external, and never add compression plugins: hosts already
+// compress responses, and compressing twice garbles pages.
+import { defineConfig } from "vite";
+import tailwindcss from "@tailwindcss/vite";
+import tsConfigPaths from "vite-tsconfig-paths";
+import { tanstackStart } from "@tanstack/react-start/plugin/vite";
+import { nitro } from "nitro/vite";
+import viteReact from "@vitejs/plugin-react";
 import { VitePWA } from "vite-plugin-pwa";
+import { fileURLToPath } from "node:url";
+import { createHash } from "node:crypto";
+import { readdirSync, readFileSync } from "node:fs";
+import type { PluginOption } from "vite";
+
+/**
+ * Folder the host serves static files from. The service worker (sw.js) must be written there,
+ * next to the app's JS/CSS, or offline mode silently breaks.
+ */
+function staticOutputDir(): string {
+  const preset = (process.env["NITRO_PRESET"] ?? process.env["SERVER_PRESET"] ?? "").toLowerCase();
+  if (process.env["VERCEL"] || preset.startsWith("vercel")) return ".vercel/output/static";
+  if (process.env["NETLIFY"] || preset.startsWith("netlify")) return "dist";
+  return ".output/public";
+}
+
+/**
+ * Files in public/ (icons, manifest, share image) for the offline cache, each with a content
+ * hash so phones fetch a new copy when one changes. Listed by hand because Nitro copies public/
+ * after the browser build, when the service worker has already been written.
+ */
+function publicFilesForOffline() {
+  const dir = fileURLToPath(new URL("./public", import.meta.url));
+  return readdirSync(dir)
+    .filter((f) => /.(svg|png|ico|webmanifest)$/.test(f))
+    .map((f) => ({
+      url: f,
+      revision: createHash("md5")
+        .update(readFileSync(`${dir}/${f}`))
+        .digest("hex"),
+    }));
+}
+
+/**
+ * Generate sw.js once, during the browser build only. If it also ran in the later server
+ * builds, it would rewrite sw.js after Nitro had recorded the file's size, and a Node server
+ * would then send a cut-off, broken service worker.
+ */
+function browserBuildOnly(plugins: PluginOption[]): PluginOption[] {
+  return plugins
+    .flat()
+    .map((pl) =>
+      pl && typeof pl === "object" && "name" in pl
+        ? { ...pl, applyToEnvironment: (env: { name: string }) => env.name === "client" }
+        : pl,
+    );
+}
 
 export default defineConfig({
-  tanstackStart: {
-    // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
-    // nitro/vite builds from this
-    server: { entry: "server" },
+  resolve: {
+    alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) },
+    dedupe: [
+      "react",
+      "react-dom",
+      "react/jsx-runtime",
+      "react/jsx-dev-runtime",
+      "@tanstack/react-query",
+      "@tanstack/query-core",
+    ],
   },
-  vite: {
-    plugins: [
+  plugins: [
+    tailwindcss(),
+    tsConfigPaths({ projects: ["./tsconfig.json"] }),
+    tanstackStart({
+      // Use src/server.ts (security headers, absolute share-image URLs, safe error pages).
+      server: { entry: "server" },
+      // Server-only code must never end up in the browser bundle.
+      importProtection: {
+        behavior: "error",
+        client: { files: ["**/server/**"], specifiers: ["server-only"] },
+      },
+    }),
+    nitro(),
+    viteReact(),
+    ...browserBuildOnly(
       VitePWA({
         strategies: "generateSW",
         registerType: "autoUpdate",
         injectRegister: null,
         manifest: false,
-        outDir: ".output/public",
+        outDir: staticOutputDir(),
         devOptions: { enabled: false },
         workbox: {
           navigateFallback: null,
           globPatterns: ["**/*.{js,css,svg,png,ico,webmanifest}"],
+          additionalManifestEntries: publicFilesForOffline(),
           runtimeCaching: [
             {
-              urlPattern: ({ request, url }) =>
-                request.mode === "navigate" && !url.pathname.startsWith("/~oauth"),
+              urlPattern: ({ request }) => request.mode === "navigate",
               handler: "NetworkFirst",
               options: { networkTimeoutSeconds: 3 },
             },
@@ -45,6 +115,6 @@ export default defineConfig({
           ],
         },
       }),
-    ],
-  },
+    ),
+  ],
 });

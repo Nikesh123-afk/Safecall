@@ -1,26 +1,11 @@
 import { cacheFontsForOffline } from "./fonts";
 
-// Single registration point for the offline service worker. Never registers in dev,
-// iframes or Lovable previews, and unregisters stale workers there.
+// Single registration point for the offline service worker. Never registers in dev or inside
+// iframes, and unregisters stale workers there. Add ?sw=off to any URL to turn it off.
 function refused(): boolean {
   if (!import.meta.env.PROD) return true;
   if (window.self !== window.top) return true;
-  const h = window.location.hostname.toLowerCase();
-  const first = h.split(".")[0] ?? "";
-  const lovableHost = [".lovable.app", ".gpt-eng.com", ".gptengineer.run"].some((d) =>
-    h.endsWith(d),
-  );
-  if (lovableHost && /^(?:id-preview|preview)(?:-[a-z0-9]+)?--.+$/.test(first)) return true;
-  if (lovableHost && /^project--[a-z0-9-]+-dev$/.test(first)) return true;
-  if (h === "lovableproject.com" || h.endsWith(".lovableproject.com")) return true;
-  if (h === "lovableproject-dev.com" || h.endsWith(".lovableproject-dev.com")) return true;
-  if (h === "beta.lovable.dev" || h.endsWith(".beta.lovable.dev")) return true;
-  if (
-    new URLSearchParams(window.location.search).has("sw") &&
-    new URLSearchParams(window.location.search).get("sw") === "off"
-  )
-    return true;
-  return false;
+  return new URLSearchParams(window.location.search).get("sw") === "off";
 }
 
 const APP_PAGES = [

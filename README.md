@@ -68,15 +68,29 @@ Honest limitations (also shown in the app on `/about`):
 
 ## Development
 
+Needs Node.js 22+ and [pnpm](https://pnpm.io).
+
 ```sh
-bun install        # or: pnpm install
-bun run dev
-bun run test       # safeword, crypto, translation coverage, routing
-bun run lint
-bun run build
+pnpm install
+pnpm dev           # local dev server
+pnpm test          # safeword, crypto, demo data, translation coverage, routing
+pnpm lint
+pnpm build         # production build
+pnpm start         # run the production build on http://localhost:3000
 ```
 
-This project is connected to [Lovable](https://lovable.dev). Changes pushed to the connected branch sync back to the editor.
+## Deploy
+
+The build detects the host by itself, so no config file is needed.
+
+**Vercel (recommended, free):**
+1. Sign in at [vercel.com](https://vercel.com) with GitHub and choose **Add New → Project**.
+2. Import this repository. Vercel detects the settings: install `pnpm install`, build `pnpm build`.
+3. Click **Deploy**. Each push to `main` redeploys automatically.
+
+**Netlify or Cloudflare** work the same way: import the repo and use `pnpm build`.
+
+**Any server with Node.js:** run `pnpm build`, then `pnpm start` (set `PORT` to change the port). Serve it over HTTPS: offline mode and the install prompt need it.
 
 ## Credits
 

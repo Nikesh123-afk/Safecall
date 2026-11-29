@@ -14,7 +14,6 @@ import appCss from "../styles.css?url";
 import { StoreProvider, useStore } from "../lib/store";
 import { JudgesPanel } from "../components/eg/JudgesPanel";
 import { registerOffline } from "../lib/pwa";
-import { reportLovableError } from "../lib/lovable-error-reporting";
 import { translate, type Lang } from "../lib/i18n";
 import { FONTS_CSS } from "../lib/fonts";
 import { SHARE_DESCRIPTION, SHARE_TITLE } from "../lib/seo";
@@ -55,9 +54,6 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
   console.error(error);
   const router = useRouter();
   const t = useSavedT();
-  useEffect(() => {
-    reportLovableError(error, { boundary: "tanstack_root_error_component" });
-  }, [error]);
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">

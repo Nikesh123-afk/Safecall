@@ -62,15 +62,10 @@ const CSP = [
   "upgrade-insecure-requests",
 ].join("; ");
 
-// Lovable's editor previews inject their own tooling; leave those hosts alone.
+// Local testing (vite preview / node server on localhost) runs without the CSP, so dev tools work.
 function isPreviewHost(host: string): boolean {
   const h = host.toLowerCase().split(":")[0] ?? "";
-  return (
-    h === "localhost" ||
-    h.endsWith(".lovableproject.com") ||
-    h.endsWith(".lovableproject-dev.com") ||
-    /^(id-preview|preview)(-[a-z0-9]+)?--/.test(h)
-  );
+  return h === "localhost" || h === "127.0.0.1";
 }
 
 function withSecurityHeaders(request: Request, response: Response): Response {
@@ -95,7 +90,7 @@ function withSecurityHeaders(request: Request, response: Response): Response {
 /**
  * Social apps (WhatsApp, Facebook, X, LinkedIn) need an absolute og:image URL. Pages declare
  * "/og-image.png"; rewrite it to this site's own origin, so the card works on any domain
- * (Lovable preview, published URL or a custom domain) without hard-coding one.
+ * (a preview deploy, the main URL or a custom domain) without hard-coding one.
  */
 async function withAbsoluteShareImage(request: Request, response: Response): Promise<Response> {
   if (!(response.headers.get("content-type") ?? "").includes("text/html")) return response;
