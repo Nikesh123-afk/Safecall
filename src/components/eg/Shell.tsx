@@ -1,25 +1,78 @@
 import { Link, useNavigate } from "@tanstack/react-router";
-import { useEffect, type ReactNode } from "react";
-import { BookOpen, Home, KeyRound, Users } from "lucide-react";
+import { useEffect, useState, type ComponentType, type ReactNode } from "react";
+import {
+  AlertCircle,
+  AlertTriangle,
+  BookOpen,
+  CheckCircle2,
+  FlaskConical,
+  Home,
+  KeyRound,
+  Users,
+  WifiOff,
+  type LucideProps,
+} from "lucide-react";
 import { LogoMark } from "./Logo";
 import { LangSwitcher } from "./LangSwitcher";
 import { useStore } from "@/lib/store";
+import { cn } from "@/lib/utils";
+
+/** Page width and side padding, shared by header, content, footer and bottom nav. */
+export const PAGE = "mx-auto w-full max-w-content px-5";
+
+/** Sets the browser tab title in the current language, e.g. "Safety check · SafeCall". */
+export function usePageTitle(title: string) {
+  const { t } = useStore();
+  const app = t("app.name");
+  useEffect(() => {
+    document.title = title && title !== app ? `${title} · ${app}` : app;
+  }, [title, app]);
+}
+
+/** True while the phone has no network. Starts true on the server (no banner flash). */
+export function useOnline() {
+  const [online, setOnline] = useState(true);
+  useEffect(() => {
+    const update = () => setOnline(navigator.onLine);
+    update();
+    window.addEventListener("online", update);
+    window.addEventListener("offline", update);
+    return () => {
+      window.removeEventListener("online", update);
+      window.removeEventListener("offline", update);
+    };
+  }, []);
+  return online;
+}
+
+/** Slim caution banner while offline: reassures that the family word still works. */
+function OfflineBanner() {
+  const { t } = useStore();
+  const online = useOnline();
+  if (online) return null;
+  return (
+    <div role="status" className="bg-caution-tint text-ink">
+      <p className={cn(PAGE, "flex items-center gap-2 py-1 text-small font-semibold")}>
+        <WifiOff className="size-5 shrink-0 text-caution" aria-hidden="true" />
+        {t("offline.banner")}
+      </p>
+    </div>
+  );
+}
 
 /**
  * "DEMO MODE — no real data stored". Lives inside the sticky TopBar, so it is the first thing
- * on every page and stays on screen while scrolling. Kept to one compact row.
+ * on every page and stays on screen while scrolling. Caution colour + icon + words.
  */
 function DemoBanner() {
   const { demo, t, exitDemo } = useStore();
   const navigate = useNavigate();
   if (!demo) return null;
   return (
-    <div role="status" className="border-b-2 border-brand-amber bg-warning-soft text-warning">
-      <div className="mx-auto grid max-w-xl grid-cols-[minmax(0,1fr)_auto] items-center gap-2 pl-4 pr-1">
-        <p className="min-w-0 py-1 font-bold leading-snug">
-          <span aria-hidden="true" className="hidden min-[360px]:inline">
-            🧪{" "}
-          </span>
+    <div role="status" className="border-b-2 border-caution bg-caution-tint text-ink">
+      <div className={cn(PAGE, "flex items-center gap-3 pr-2")}>
+        <p className="flex min-w-0 flex-1 items-center gap-2 py-1 text-small font-semibold">
+          <FlaskConical className="hidden shrink-0 text-caution xs:block" aria-hidden="true" />
           {t("demoBanner.text")}
         </p>
         <button
@@ -28,7 +81,7 @@ function DemoBanner() {
             exitDemo();
             navigate({ to: "/" });
           }}
-          className="min-h-[56px] min-w-[56px] shrink-0 rounded-3xl px-2 font-bold underline underline-offset-4"
+          className="pressable min-h-12 min-w-12 shrink-0 rounded-button px-2 text-small font-semibold text-trust underline underline-offset-4 hover:bg-trust-tint"
         >
           {t("demoBanner.exit")}
         </button>
@@ -37,21 +90,21 @@ function DemoBanner() {
   );
 }
 
+/** Compact header: logo left, language pill right. */
 export function TopBar() {
   const { t } = useStore();
   return (
-    <header className="sticky top-0 z-20 border-b border-border bg-background/95 backdrop-blur">
+    <header className="sticky top-0 z-20 border-b border-line bg-surface">
+      <OfflineBanner />
       <DemoBanner />
-      <div className="mx-auto grid max-w-xl grid-cols-[minmax(0,1fr)_auto] items-center gap-2 px-4 py-1">
+      <div className={cn(PAGE, "flex flex-wrap items-center justify-between gap-3 pt-3 pb-1")}>
         <Link
           to="/"
-          className="flex min-h-14 min-w-0 items-center gap-2"
+          className="flex min-h-12 min-w-0 items-center gap-2"
           aria-label={t("app.name")}
         >
-          <LogoMark className="h-10 w-10 shrink-0" />
-          <span className="truncate text-lg font-extrabold tracking-tight min-[360px]:text-xl">
-            {t("app.name")}
-          </span>
+          <LogoMark className="size-10 shrink-0" />
+          <span className="hidden truncate text-h2 font-bold xs:inline">{t("app.name")}</span>
         </Link>
         <LangSwitcher />
       </div>
@@ -59,6 +112,7 @@ export function TopBar() {
   );
 }
 
+/** 4 tabs, icon + label always visible, 64px tall, active = trust colour + bold label. */
 function BottomNav() {
   const { t } = useStore();
   const items = [
@@ -70,20 +124,20 @@ function BottomNav() {
   return (
     <nav
       aria-label={t("nav.main")}
-      className="fixed inset-x-0 bottom-0 z-20 border-t border-border bg-card pb-[env(safe-area-inset-bottom)]"
+      className="pb-safe fixed inset-x-0 bottom-0 z-20 border-t border-line bg-surface"
     >
-      <ul className="mx-auto grid max-w-xl grid-cols-4">
+      <ul className="mx-auto grid max-w-content grid-cols-4 gap-3 px-2">
         {items.map(({ to, label, Icon }) => (
           <li key={to}>
             <Link
               to={to}
-              className="flex min-h-16 flex-col items-center justify-center gap-0.5 px-1 text-sm font-semibold text-muted-foreground"
+              className="flex min-h-16 flex-col items-center justify-center rounded-button px-1 text-small font-normal text-ink-secondary hover:bg-canvas"
               activeProps={{
-                className: "text-secondary bg-secondary-soft",
+                className: "bg-trust-tint font-bold text-trust",
                 "aria-current": "page",
               }}
             >
-              <Icon className="h-6 w-6" aria-hidden="true" />
+              <Icon aria-hidden="true" />
               <span className="max-w-full truncate">{label}</span>
             </Link>
           </li>
@@ -93,46 +147,147 @@ function BottomNav() {
   );
 }
 
-/** App screens: needs a family circle, otherwise sends the visitor to the landing page. */
-export function AppShell({ children, nav = true }: { children: ReactNode; nav?: boolean }) {
-  const { ready, data, t } = useStore();
+/** Loading placeholder shaped like a typical screen (title, big block, two cards). No motion. */
+function ScreenSkeleton() {
+  const { t } = useStore();
+  return (
+    <div className="space-y-6 pt-3" aria-busy="true">
+      <p className="sr-only" role="status">
+        {t("common.loading")}
+      </p>
+      <div className="h-9 w-2/3 rounded-button bg-line" aria-hidden="true" />
+      <div className="h-32 rounded-card bg-line" aria-hidden="true" />
+      <div className="h-24 rounded-card bg-line" aria-hidden="true" />
+      <div className="h-24 rounded-card bg-line" aria-hidden="true" />
+    </div>
+  );
+}
+
+/**
+ * App screens: needs a family circle, otherwise sends the visitor to the landing page.
+ * `bare`: full-screen, no header, no bottom nav (the panic flow draws its own top bar).
+ */
+export function AppShell({
+  children,
+  nav = true,
+  bare = false,
+}: {
+  children: ReactNode;
+  nav?: boolean;
+  bare?: boolean;
+}) {
+  const { ready, data } = useStore();
   const navigate = useNavigate();
   useEffect(() => {
     if (ready && !data.circle) navigate({ to: "/", replace: true });
   }, [ready, data.circle, navigate]);
+  const body = ready && data.circle ? children : <ScreenSkeleton />;
+
+  if (bare)
+    return (
+      <main id="main" className={cn(PAGE, "flex min-h-dvh flex-col overflow-x-clip")}>
+        {body}
+      </main>
+    );
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-canvas">
       <TopBar />
-      <main id="main" className={`mx-auto max-w-xl px-4 pt-3 ${nav ? "pb-28" : "pb-8"}`}>
-        {ready && data.circle ? (
-          children
-        ) : (
-          <p className="py-16 text-center text-muted-foreground" role="status">
-            {t("common.loading")}
-          </p>
-        )}
+      <main id="main" className={cn(PAGE, "animate-eg-fade-in pt-3", nav ? "pb-32" : "pb-8")}>
+        {body}
       </main>
       {nav && <BottomNav />}
     </div>
   );
 }
 
+/** Consistent page header: the page's only h1 plus a one-line description. */
+export function PageHeader({ title, desc }: { title: string; desc: string }) {
+  return (
+    <div>
+      <h1 className="text-h1 font-bold">{title}</h1>
+      <p className="mt-1 text-ink-secondary">{desc}</p>
+    </div>
+  );
+}
+
+/** Empty state: large friendly icon, one sentence, one action. */
+export function EmptyState({
+  Icon,
+  title,
+  text,
+  action,
+}: {
+  Icon: ComponentType<LucideProps>;
+  title: string;
+  text: string;
+  action?: ReactNode;
+}) {
+  return (
+    <div className="rounded-card border-2 border-dashed border-line bg-surface p-6 text-center">
+      <span className="mx-auto flex size-16 items-center justify-center rounded-chip bg-trust-tint text-trust">
+        <Icon className="size-8" aria-hidden="true" />
+      </span>
+      <p className="mt-3 text-h2 font-bold">{title}</p>
+      <p className="mt-1 text-ink-secondary">{text}</p>
+      {action && <div className="mt-4">{action}</div>}
+    </div>
+  );
+}
+
+/** Text inputs and selects: 56px tall, 18px text, dark 2px border (7.5:1 against white). */
+export const INPUT =
+  "min-h-14 w-full rounded-button border-2 border-ink-secondary bg-surface px-4 py-3 text-body text-ink placeholder:text-ink-secondary hover:border-trust aria-invalid:border-danger";
+
+/** Form label above an input. */
+export const LABEL = "block font-semibold";
+
+/** Helper text under an input. */
+export const HELP = "text-small text-ink-secondary";
+
+const MESSAGE = {
+  danger: { Icon: AlertCircle, tone: "text-danger" },
+  safe: { Icon: CheckCircle2, tone: "text-safe" },
+  caution: { Icon: AlertTriangle, tone: "text-caution" },
+} as const;
+
+/**
+ * Short inline message (form error, saved, warning): always icon + words, never colour alone.
+ * Renders nothing when empty, but keeps `role` so screen readers announce it when it fills in.
+ */
+export function Message({
+  tone,
+  role = tone === "danger" ? "alert" : "status",
+  id,
+  className,
+  children,
+}: {
+  tone: keyof typeof MESSAGE;
+  role?: "alert" | "status";
+  id?: string;
+  className?: string;
+  children?: ReactNode;
+}) {
+  const { Icon, tone: color } = MESSAGE[tone];
+  return (
+    <p id={id} role={role} className={cn("flex items-start gap-2 font-semibold", color, className)}>
+      {children ? (
+        <>
+          <Icon className="size-6 shrink-0" aria-hidden="true" />
+          <span>{children}</span>
+        </>
+      ) : null}
+    </p>
+  );
+}
+
+/** Plain white card: 16px radius, hairline border, the one shadow. */
 export function Card({ children, className = "" }: { children: ReactNode; className?: string }) {
   return (
-    <section className={`rounded-2xl border border-border bg-card p-5 shadow-soft ${className}`}>
+    <section
+      className={cn("rounded-card border border-line bg-surface p-4 shadow-card", className)}
+    >
       {children}
     </section>
   );
 }
-
-const BTN = {
-  primary: "bg-primary text-primary-foreground",
-  secondary: "bg-secondary text-secondary-foreground",
-  success: "bg-success text-success-foreground",
-  outline: "border-2 border-secondary bg-card text-secondary",
-  muted: "bg-muted text-foreground border-2 border-border",
-} as const;
-export type BtnVariant = keyof typeof BTN;
-export const btnClass = (v: BtnVariant = "primary", extra = "") =>
-  `inline-flex min-h-14 w-full min-w-0 flex-wrap items-center justify-center gap-2 rounded-3xl text-center break-words px-5 py-3 text-xl font-bold shadow-soft active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 ${BTN[v]} ${extra}`;

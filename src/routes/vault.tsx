@@ -1,7 +1,38 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { Lock, Pencil, Plus, Trash2 } from "lucide-react";
-import { AppShell, btnClass, Card } from "@/components/eg/Shell";
+import {
+  ArrowRight,
+  KeyRound,
+  Lightbulb,
+  Lock,
+  Moon,
+  Pencil,
+  Plus,
+  Save,
+  Trash2,
+  X,
+} from "lucide-react";
+import {
+  AppShell,
+  Card,
+  EmptyState,
+  INPUT,
+  LABEL,
+  Message,
+  PageHeader,
+  usePageTitle,
+} from "@/components/eg/Shell";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { Button } from "@/components/eg/Button";
 import { SafewordCard, useSafeword } from "@/components/eg/Bits";
 import { useStore, type VaultItem } from "@/lib/store";
 import { pageHead } from "@/lib/seo";
@@ -15,8 +46,6 @@ export const Route = createFileRoute("/vault")({
   ),
 });
 
-const inputCls = "min-h-14 w-full rounded-2xl border-2 border-input bg-card px-4 text-lg";
-
 function VaultScreen() {
   const { t, data, saveVault, newId } = useStore();
   const { changeTime } = useSafeword();
@@ -24,6 +53,9 @@ function VaultScreen() {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
   const items = data.vault;
+  // Question waiting for the user to confirm its deletion (shown in a dialog).
+  const [confirmDelete, setConfirmDelete] = useState<VaultItem | null>(null);
+  usePageTitle(t("nav.vault"));
 
   const save = async (next: VaultItem[]) => {
     setBusy(true);
@@ -39,31 +71,29 @@ function VaultScreen() {
   };
 
   return (
-    <div className="space-y-5">
-      <h1 className="text-[2rem] font-black">{t("vault.title")}</h1>
+    <div className="space-y-6">
+      <PageHeader title={t("vault.title")} desc={t("vault.desc")} />
       <SafewordCard />
       <section
-        className="rounded-2xl border-2 border-dashed border-input bg-muted p-5"
+        className="rounded-card border-2 border-dashed border-ink-secondary bg-surface p-4"
         aria-label={t("vault.tomorrow")}
       >
-        <p className="font-semibold text-muted-foreground">{t("vault.tomorrow")}</p>
-        <p
-          className="my-1 text-[2.2rem] font-black tracking-[0.3em] text-muted-foreground"
-          aria-hidden="true"
-        >
+        <p className="text-small font-semibold text-ink-secondary">{t("vault.tomorrow")}</p>
+        <p className="my-1 text-safeword font-bold text-ink-secondary" aria-hidden="true">
           • • • • •
         </p>
-        <p className="font-semibold text-muted-foreground">
-          🌙 {t("vault.reveals", { time: changeTime })}
+        <p className="flex items-center gap-2 text-small font-semibold text-ink-secondary">
+          <Moon className="shrink-0" aria-hidden="true" />{" "}
+          {t("vault.reveals", { time: changeTime })}
         </p>
       </section>
 
       <section aria-labelledby="vq" className="space-y-3">
-        <h2 id="vq" className="text-[1.5rem] font-extrabold">
+        <h2 id="vq" className="text-h2 font-bold">
           {t("vault.questions")}
         </h2>
-        <p className="flex items-center gap-2 text-base text-muted-foreground">
-          <Lock className="h-5 w-5" aria-hidden="true" /> {t("vault.locked")}
+        <p className="flex items-center gap-2 text-small text-ink-secondary">
+          <Lock className="shrink-0 text-trust" aria-hidden="true" /> {t("vault.locked")}
         </p>
         <ul className="grid gap-3">
           {items.map((it, i) =>
@@ -78,36 +108,39 @@ function VaultScreen() {
                 />
               </li>
             ) : (
-              <li key={it.id} className="rounded-2xl border border-border bg-card p-4 shadow-soft">
-                <p className="text-sm font-semibold text-muted-foreground">
+              <li
+                key={it.id}
+                className="rounded-card border border-line bg-surface p-4 shadow-card"
+              >
+                <p className="text-small font-semibold text-ink-secondary">
                   {t("onboarding.q", { n: i + 1 })}
                 </p>
-                <p className="text-lg font-bold">{it.q}</p>
-                <p className="mt-1 text-secondary font-bold">→ {it.a}</p>
-                <div className="mt-3 grid grid-cols-2 gap-2">
-                  <button
-                    type="button"
-                    className={btnClass("outline", "text-lg")}
+                <p className="font-semibold">{it.q}</p>
+                <p className="mt-1 flex items-center gap-2 font-bold text-trust">
+                  <ArrowRight className="size-5 shrink-0" aria-hidden="true" /> {it.a}
+                </p>
+                <div className="mt-3 grid grid-cols-2 gap-3">
+                  <Button
+                    variant="secondary"
+                    icon={Pencil}
                     onClick={() => setEditing(it)}
                     aria-label={`${t("common.edit")}: ${it.q}`}
                   >
-                    <Pencil className="h-5 w-5" aria-hidden="true" />
                     {t("common.edit")}
-                  </button>
-                  <button
-                    type="button"
-                    className={btnClass("muted", "text-lg")}
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    icon={Trash2}
+                    className="text-danger"
                     disabled={busy}
                     aria-label={`${t("common.delete")}: ${it.q}`}
                     onClick={() => {
                       if (items.length <= 1) return setErr(t("vault.minErr"));
-                      if (window.confirm(t("vault.deleteConfirm")))
-                        void save(items.filter((x) => x.id !== it.id));
+                      setConfirmDelete(it);
                     }}
                   >
-                    <Trash2 className="h-5 w-5" aria-hidden="true" />
                     {t("common.delete")}
-                  </button>
+                  </Button>
                 </div>
               </li>
             ),
@@ -124,34 +157,52 @@ function VaultScreen() {
             </li>
           )}
         </ul>
-        {err && (
-          <p role="alert" className="font-semibold text-primary">
-            ⚠️ {err}
-          </p>
+        {items.length === 0 && !editing && (
+          <EmptyState Icon={KeyRound} title={t("vault.emptyTitle")} text={t("vault.emptyText")} />
         )}
+        <Message tone="danger">{err}</Message>
+        <AlertDialog open={!!confirmDelete} onOpenChange={(o) => !o && setConfirmDelete(null)}>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>{t("vault.deleteConfirm")}</AlertDialogTitle>
+              <AlertDialogDescription>“{confirmDelete?.q}”</AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>{t("common.cancel")}</AlertDialogCancel>
+              <AlertDialogAction
+                onClick={() => {
+                  const target = confirmDelete;
+                  if (target) void save(items.filter((x) => x.id !== target.id));
+                }}
+              >
+                {t("common.delete")}
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
         {items.length < 5 ? (
           !editing && (
-            <button
-              type="button"
-              className={btnClass("secondary")}
+            <Button
+              variant="trust"
+              icon={Plus}
               onClick={() => setEditing({ id: newId(), q: "", a: "" })}
             >
-              <Plus className="h-6 w-6" aria-hidden="true" />
               {t("vault.add")}
-            </button>
+            </Button>
           )
         ) : (
-          <p className="text-muted-foreground">{t("vault.max")}</p>
+          <p className="text-ink-secondary">{t("vault.max")}</p>
         )}
       </section>
 
-      <details className="rounded-2xl border border-border bg-card p-5 shadow-soft">
-        <summary className="min-h-14 cursor-pointer text-xl font-bold leading-[3.5rem]">
-          💡 {t("vault.howTitle")}
+      <details className="rounded-card border border-line bg-surface p-4 shadow-card">
+        <summary className="flex min-h-14 cursor-pointer items-center gap-2 rounded-button font-semibold">
+          <Lightbulb className="shrink-0 text-trust" aria-hidden="true" />
+          {t("vault.howTitle")}
         </summary>
         <div className="space-y-3 pt-2">
           <p>{t("vault.how1")}</p>
-          <p className="font-bold">{t("vault.how2")}</p>
+          <p className="font-semibold">{t("vault.how2")}</p>
           <p>{t("vault.how4")}</p>
           <p>{t("vault.how3")}</p>
         </div>
@@ -176,11 +227,11 @@ function Editor({
   const { t } = useStore();
   const ok = item.q.trim() && item.a.trim();
   return (
-    <Card className="space-y-3 border-2 border-secondary">
+    <Card className="space-y-4 border-2 border-trust">
       <label className="block space-y-1">
-        <span className="font-bold">{t("onboarding.q", { n: "" }).trim()}</span>
+        <span className={LABEL}>{t("onboarding.q", { n: "" }).trim()}</span>
         <input
-          className={inputCls}
+          className={INPUT}
           value={item.q}
           maxLength={120}
           onChange={(e) => onChange({ ...item, q: e.target.value })}
@@ -188,9 +239,9 @@ function Editor({
         />
       </label>
       <label className="block space-y-1">
-        <span className="font-bold">{t("onboarding.a", { n: "" }).trim()}</span>
+        <span className={LABEL}>{t("onboarding.a", { n: "" }).trim()}</span>
         <input
-          className={inputCls}
+          className={INPUT}
           value={item.a}
           maxLength={80}
           onChange={(e) => onChange({ ...item, a: e.target.value })}
@@ -198,18 +249,13 @@ function Editor({
           autoComplete="off"
         />
       </label>
-      <div className="grid grid-cols-2 gap-2">
-        <button
-          type="button"
-          className={btnClass("primary")}
-          disabled={busy || !ok}
-          onClick={onSave}
-        >
-          {busy ? t("common.saving") : t("common.save")}
-        </button>
-        <button type="button" className={btnClass("muted")} disabled={busy} onClick={onCancel}>
+      <div className="grid grid-cols-2 gap-3">
+        <Button variant="trust" icon={Save} loading={busy} disabled={!ok} onClick={onSave}>
+          {t("common.save")}
+        </Button>
+        <Button variant="ghost" icon={X} disabled={busy} onClick={onCancel}>
           {t("common.cancel")}
-        </button>
+        </Button>
       </div>
     </Card>
   );

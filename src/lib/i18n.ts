@@ -3,10 +3,11 @@ import ne from "@/locales/ne.json";
 import hi from "@/locales/hi.json";
 
 export type Lang = "en" | "ne" | "hi";
-export const LANGS: { code: Lang; label: string }[] = [
-  { code: "en", label: "English" },
-  { code: "ne", label: "नेपाली" },
-  { code: "hi", label: "हिन्दी" },
+/** label: the language's own name; short: what the header pill shows (EN / ने / हि). */
+export const LANGS: { code: Lang; label: string; short: string }[] = [
+  { code: "en", label: "English", short: "EN" },
+  { code: "ne", label: "नेपाली", short: "ने" },
+  { code: "hi", label: "हिन्दी", short: "हि" },
 ];
 const DICTS: Record<Lang, unknown> = { en, ne, hi };
 

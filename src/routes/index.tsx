@@ -1,9 +1,25 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { TopBar, btnClass } from "@/components/eg/Shell";
+import {
+  Ban,
+  Check,
+  CheckCircle2,
+  Home,
+  Lock,
+  Play,
+  Shield,
+  ShieldCheck,
+  Siren,
+  WifiOff,
+  X,
+  XCircle,
+} from "lucide-react";
+import { PAGE, TopBar, usePageTitle } from "@/components/eg/Shell";
+import { Button } from "@/components/eg/Button";
 import { LogoMark } from "@/components/eg/Logo";
 import { useStore } from "@/lib/store";
 import { pageHead } from "@/lib/seo";
 import { GITHUB_URL } from "@/lib/links";
+import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/")({
   head: () =>
@@ -15,46 +31,34 @@ export const Route = createFileRoute("/")({
   component: Landing,
 });
 
+const FOOTER_LINK =
+  "inline-flex min-h-14 items-center rounded-button px-3 font-semibold text-trust underline underline-offset-4 hover:bg-trust-tint";
+
 export function SiteFooter() {
   const { t } = useStore();
   return (
-    <footer className="mt-12 border-t border-border bg-card px-4 py-8">
-      <div className="mx-auto max-w-xl space-y-3 text-center">
-        <p className="text-lg font-bold">{t("landing.footerBuilt")}</p>
-        <p className="text-muted-foreground">{t("landing.footerPrivacy")}</p>
-        <ul className="flex flex-wrap justify-center gap-x-2 gap-y-1 font-semibold">
+    <footer className="mt-12 border-t border-line bg-surface py-8">
+      <div className={cn(PAGE, "space-y-3 text-center")}>
+        <p className="font-semibold">{t("landing.footerBuilt")}</p>
+        <p className="text-small text-ink-secondary">{t("landing.footerPrivacy")}</p>
+        <ul className="flex flex-wrap justify-center gap-3">
           <li>
-            <Link
-              to="/about"
-              className="inline-flex min-h-14 items-center px-3 text-secondary underline underline-offset-4"
-            >
+            <Link to="/about" className={FOOTER_LINK}>
               {t("landing.about")}
             </Link>
           </li>
           <li>
-            <Link
-              to="/about"
-              hash="privacy"
-              className="inline-flex min-h-14 items-center px-3 text-secondary underline underline-offset-4"
-            >
+            <Link to="/about" hash="privacy" className={FOOTER_LINK}>
               {t("landing.privacy")}
             </Link>
           </li>
           <li>
-            <a
-              href={GITHUB_URL}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex min-h-14 items-center px-3 text-secondary underline underline-offset-4"
-            >
+            <a href={GITHUB_URL} target="_blank" rel="noreferrer" className={FOOTER_LINK}>
               {t("landing.github")}
             </a>
           </li>
           <li>
-            <Link
-              to="/report"
-              className="inline-flex min-h-14 items-center px-3 text-secondary underline underline-offset-4"
-            >
+            <Link to="/report" className={FOOTER_LINK}>
               {t("landing.report")}
             </Link>
           </li>
@@ -64,102 +68,176 @@ export function SiteFooter() {
   );
 }
 
+/** Decorative phone showing the first panic step, so visitors see the product in one glance. */
+function PhoneMockup() {
+  const { t } = useStore();
+  return (
+    <figure className="mx-auto w-full max-w-72">
+      <div
+        aria-hidden="true"
+        className="rounded-card border-8 border-ink bg-surface p-3 shadow-card"
+      >
+        <div className="mb-3 flex gap-1">
+          <span className="h-2 flex-1 rounded-chip bg-trust" />
+          <span className="h-2 flex-1 rounded-chip bg-line" />
+          <span className="h-2 flex-1 rounded-chip bg-line" />
+        </div>
+        <p className="font-bold">{t("panic.breathe")}</p>
+        <p className="mt-2 rounded-button bg-trust-tint p-2 text-small font-semibold">
+          {t("panic.ask")}
+        </p>
+        <p className="mt-2 flex items-center gap-2 rounded-button border-2 border-trust p-2">
+          <Lock className="size-5 shrink-0 text-trust" />
+          <span lang="en" className="text-h2 font-bold tracking-safeword text-trust">
+            JUNIPER
+          </span>
+        </p>
+        <div className="mt-3 grid gap-2">
+          <span className="flex min-h-12 items-center gap-2 rounded-button bg-safe px-3 text-small font-semibold text-on-color">
+            <Check className="size-5 shrink-0" /> {t("panic.knew")}
+          </span>
+          <span className="flex min-h-12 items-center gap-2 rounded-button bg-danger px-3 text-small font-semibold text-on-color">
+            <X className="size-5 shrink-0" /> {t("panic.didnt")}
+          </span>
+        </div>
+      </div>
+      <figcaption className="mt-2 text-center text-small text-ink-secondary">
+        {t("landing.mockCaption")}
+      </figcaption>
+    </figure>
+  );
+}
+
 function Landing() {
   const { t, ready, data } = useStore();
+  usePageTitle(t("app.name"));
   const stats = [
     { v: "$16B", l: t("landing.stat1") },
     { v: "47%", l: t("landing.stat2") },
     { v: t("landing.stat3v"), l: t("landing.stat3") },
   ];
   const how = [
-    { i: "🔒", tt: t("landing.how1t"), d: t("landing.how1") },
-    { i: "🚨", tt: t("landing.how2t"), d: t("landing.how2") },
-    { i: "✅", tt: t("landing.how3t"), d: t("landing.how3") },
+    { Icon: Lock, tone: "bg-trust-tint text-trust", tt: t("landing.how1t"), d: t("landing.how1") },
+    {
+      Icon: Siren,
+      tone: "bg-danger-tint text-danger",
+      tt: t("landing.how2t"),
+      d: t("landing.how2"),
+    },
+    {
+      Icon: ShieldCheck,
+      tone: "bg-safe-tint text-safe",
+      tt: t("landing.how3t"),
+      d: t("landing.how3"),
+    },
+  ];
+  const trust = [
+    { Icon: WifiOff, l: t("landing.trust1") },
+    { Icon: Lock, l: t("landing.trust2") },
+    { Icon: Ban, l: t("landing.trust3") },
   ];
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen bg-canvas">
       <TopBar />
-      <main id="main" className="mx-auto max-w-xl px-4">
+      <main id="main" className={cn(PAGE, "animate-eg-fade-in")}>
         <section className="pt-8 pb-6 text-center">
-          <LogoMark className="animate-eg-float mx-auto h-24 w-24" />
-          <h1 className="mt-4 text-[2.1rem] font-black leading-tight">{t("landing.headline")}</h1>
-          <p className="mt-4 text-lg text-muted-foreground">{t("landing.sub")}</p>
+          <LogoMark className="mx-auto size-20" />
+          <h1 className="mt-4 text-display font-bold">{t("landing.headline")}</h1>
+          <p className="mt-3 text-ink-secondary">{t("landing.sub")}</p>
           <div className="mt-6 grid gap-3">
             {ready && data.circle ? (
-              <Link to="/home" className={btnClass("primary", "min-h-16")}>
-                {t("landing.continueHome")}
-              </Link>
+              <Button asChild variant="trust" icon={Home}>
+                <Link to="/home">{t("landing.continueHome")}</Link>
+              </Button>
             ) : (
-              <Link to="/onboarding" className={btnClass("primary", "min-h-16")}>
-                🛡️ {t("landing.protect")}
-              </Link>
+              <Button asChild variant="trust" icon={Shield}>
+                <Link to="/onboarding">{t("landing.protect")}</Link>
+              </Button>
             )}
-            <Link to="/demo" className={btnClass("secondary", "min-h-16")}>
-              ▶️ {t("landing.demo")}
-            </Link>
+            <Button asChild variant="secondary" icon={Play}>
+              <Link to="/demo">{t("landing.seeHow")}</Link>
+            </Button>
           </div>
         </section>
 
-        <section aria-labelledby="stats" className="py-6">
-          <h2 id="stats" className="text-[1.6rem] font-extrabold">
+        <ul className="grid gap-2 rounded-card border border-line bg-surface p-4 shadow-card">
+          {trust.map(({ Icon, l }) => (
+            <li key={l} className="flex items-center gap-3 font-semibold">
+              <Icon className="shrink-0 text-trust" aria-hidden="true" />
+              {l}
+            </li>
+          ))}
+        </ul>
+
+        <section aria-labelledby="how" className="py-8">
+          <h2 id="how" className="text-h2 font-bold">
+            {t("landing.howTitle")}
+          </h2>
+          <ol className="mt-4 grid gap-3">
+            {how.map(({ Icon, tone, tt, d }, i) => (
+              <li
+                key={tt}
+                className="flex min-w-0 gap-4 rounded-card border border-line bg-surface p-4 shadow-card"
+              >
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    "flex size-12 shrink-0 items-center justify-center rounded-chip",
+                    tone,
+                  )}
+                >
+                  <Icon />
+                </span>
+                <div className="min-w-0">
+                  <p className="font-semibold">
+                    {i + 1}. {tt}
+                  </p>
+                  <p className="text-ink-secondary">{d}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        <PhoneMockup />
+
+        <section aria-labelledby="stats" className="py-8">
+          <h2 id="stats" className="text-h2 font-bold">
             {t("landing.statsTitle")}
           </h2>
           <ul className="mt-4 grid gap-3">
             {stats.map((s) => (
               <li
                 key={s.v}
-                className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-4 rounded-2xl border border-border bg-card p-4 shadow-soft"
+                className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1 rounded-card border border-line bg-surface p-4 shadow-card"
               >
-                <span className="text-[1.8rem] font-black text-primary">{s.v}</span>
+                <span className="shrink-0 text-h1 font-bold text-danger">{s.v}</span>
                 <span className="min-w-0">{s.l}</span>
               </li>
             ))}
           </ul>
-          <p className="mt-2 text-base text-muted-foreground">{t("landing.statsNote")}</p>
+          <p className="mt-2 text-small text-ink-secondary">{t("landing.statsNote")}</p>
         </section>
 
-        <section aria-labelledby="story" className="py-6">
-          <h2 id="story" className="text-[1.6rem] font-extrabold">
+        <section aria-labelledby="story" className="pb-6">
+          <h2 id="story" className="text-h2 font-bold">
             {t("landing.storyTitle")}
           </h2>
           <p className="mt-3">{t("landing.story")}</p>
           <div className="mt-4 grid gap-3">
-            <div className="rounded-2xl border-l-8 border-brand-red bg-primary-soft p-4">
-              <p className="font-extrabold text-primary">❌ {t("landing.withoutTitle")}</p>
+            <div className="rounded-card border-l-8 border-danger bg-danger-tint p-4">
+              <p className="flex items-center gap-2 font-bold text-danger">
+                <XCircle className="shrink-0" aria-hidden="true" /> {t("landing.withoutTitle")}
+              </p>
               <p className="mt-1">{t("landing.without")}</p>
             </div>
-            <div className="rounded-2xl border-l-8 border-brand-green bg-success-soft p-4">
-              <p className="font-extrabold text-success">✅ {t("landing.withTitle")}</p>
+            <div className="rounded-card border-l-8 border-safe bg-safe-tint p-4">
+              <p className="flex items-center gap-2 font-bold text-safe">
+                <CheckCircle2 className="shrink-0" aria-hidden="true" /> {t("landing.withTitle")}
+              </p>
               <p className="mt-1">{t("landing.with")}</p>
             </div>
           </div>
-        </section>
-
-        <section aria-labelledby="how" className="py-6">
-          <h2 id="how" className="text-[1.6rem] font-extrabold">
-            {t("landing.howTitle")}
-          </h2>
-          <ol className="mt-4 grid gap-3">
-            {how.map((h, i) => (
-              <li
-                key={h.tt}
-                className="grid grid-cols-[auto_minmax(0,1fr)] gap-4 rounded-2xl border border-border bg-card p-4 shadow-soft"
-              >
-                <span
-                  aria-hidden="true"
-                  className="flex h-14 w-14 items-center justify-center rounded-full bg-secondary-soft text-3xl"
-                >
-                  {h.i}
-                </span>
-                <div className="min-w-0">
-                  <p className="text-lg font-bold">
-                    {i + 1}. {h.tt}
-                  </p>
-                  <p className="text-muted-foreground">{h.d}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
         </section>
       </main>
       <SiteFooter />

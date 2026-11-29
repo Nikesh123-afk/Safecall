@@ -1,7 +1,10 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { AppShell, btnClass } from "@/components/eg/Shell";
+import { CheckCircle2, PhoneIncoming, UserPlus, Users } from "lucide-react";
+import { AppShell, EmptyState, Message, usePageTitle } from "@/components/eg/Shell";
+import { Button } from "@/components/eg/Button";
 import { MemberRow, SafewordCard } from "@/components/eg/Bits";
+import { useToast } from "@/components/eg/Toast";
 import { useStore } from "@/lib/store";
 import { pageHead } from "@/lib/seo";
 
@@ -19,9 +22,9 @@ export const Route = createFileRoute("/home")({
 });
 
 /**
- * The scary-call button. A ripple starts where the finger lands (on pointer down, so it shows
- * before the finger lifts), and navigation is never held back for it. /panic is preloaded while
- * Home is on screen, so the tap opens it instantly, even on a slow connection.
+ * The scary-call button: full width, 128px, danger colour, two-line label, subtle pulse
+ * (none under reduced motion). A ripple starts where the finger lands; navigation is never held
+ * back for it. /panic is preloaded while Home is on screen, so the tap opens it instantly.
  */
 function PanicButton() {
   const { t } = useStore();
@@ -30,8 +33,7 @@ function PanicButton() {
     <Link
       to="/panic"
       preload="render"
-      className="animate-eg-panic shadow-panic relative flex min-h-[160px] w-full touch-manipulation flex-col items-center justify-center gap-1 overflow-hidden rounded-3xl bg-primary px-4 py-5 text-center text-primary-foreground active:animate-none active:scale-[0.98]"
-      aria-describedby="panic-sub"
+      className="animate-eg-panic pressable relative flex min-h-32 w-full touch-manipulation items-center gap-4 overflow-hidden rounded-button bg-danger px-5 py-4 text-on-color shadow-card hover:bg-danger-hover active:animate-none"
       onPointerDown={(e) => {
         const r = e.currentTarget.getBoundingClientRect();
         const x = e.clientX - r.left;
@@ -46,17 +48,17 @@ function PanicButton() {
         <span
           key={rp.id}
           aria-hidden="true"
-          className="animate-eg-ripple pointer-events-none absolute rounded-full bg-white"
+          className="animate-eg-ripple pointer-events-none absolute rounded-chip bg-surface"
           style={{ left: rp.x, top: rp.y, width: rp.size, height: rp.size }}
           onAnimationEnd={() => setRipples((rs) => rs.filter((x) => x.id !== rp.id))}
         />
       ))}
-      <span aria-hidden="true" className="relative text-[2rem]">
-        🚨
+      <span className="relative flex size-16 shrink-0 items-center justify-center rounded-chip bg-danger-hover">
+        <PhoneIncoming className="size-9" aria-hidden="true" />
       </span>
-      <span className="relative text-[1.45rem] font-black leading-tight">{t("home.panic")}</span>
-      <span id="panic-sub" className="relative text-base font-semibold">
-        {t("home.panicSub")}
+      <span className="relative min-w-0 text-left">
+        <span className="block text-h2 font-bold">{t("home.panicTitle")}</span>
+        <span className="block font-semibold">{t("home.panicTap")}</span>
       </span>
     </Link>
   );
@@ -64,27 +66,52 @@ function PanicButton() {
 
 function HomeScreen() {
   const { t, me, data, checkIn } = useStore();
+  const toast = useToast();
   const [busy, setBusy] = useState(false);
-  const [done, setDone] = useState(false);
+  const [failed, setFailed] = useState(false);
   const first = (me?.name ?? "").split(" ")[0] ?? "";
-  return (
-    <div className="space-y-5">
-      <h1 className="text-[1.75rem] font-black leading-tight">
-        🙏 {t("home.greeting", { name: first })}
-      </h1>
+  usePageTitle(t("nav.home"));
 
-      {/* Placed directly under the greeting so it sits in the top third, within thumb reach. */}
-      <div className="panic-zone mt-2!">
+  const doCheckIn = async () => {
+    setBusy(true);
+    setFailed(false);
+    try {
+      await checkIn();
+      toast(t("home.checkedIn"));
+    } catch {
+      setFailed(true);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      <h1 className="text-h1 font-bold">🙏 {t("home.greeting", { name: first })}</h1>
+
+      {/* Directly under the greeting: top third of the screen, within thumb reach. */}
+      <div className="panic-zone mt-3!">
         <PanicButton />
       </div>
 
       <SafewordCard />
 
       <section aria-labelledby="circle-title" className="space-y-3">
-        <h2 id="circle-title" className="text-[1.5rem] font-extrabold">
+        <h2 id="circle-title" className="text-h2 font-bold">
           {t("home.circleTitle")}
         </h2>
-        {data.members.length <= 1 && <p className="text-muted-foreground">{t("home.noMembers")}</p>}
+        {data.members.length <= 1 && (
+          <EmptyState
+            Icon={Users}
+            title={t("home.emptyTitle")}
+            text={t("home.emptyText")}
+            action={
+              <Button asChild variant="trust" icon={UserPlus}>
+                <Link to="/family">{t("home.inviteFamily")}</Link>
+              </Button>
+            }
+          />
+        )}
         <ul className="grid gap-3">
           {[...data.members]
             .sort((a, b) => Number(!!a.isMe) - Number(!!b.isMe))
@@ -94,25 +121,18 @@ function HomeScreen() {
         </ul>
       </section>
 
-      <button
-        type="button"
-        disabled={busy}
-        className={btnClass("success", "min-h-16")}
-        onClick={async () => {
-          setBusy(true);
-          try {
-            await checkIn();
-            setDone(true);
-          } finally {
-            setBusy(false);
-          }
-        }}
-      >
-        {busy ? t("common.saving") : t("home.checkIn")}
-      </button>
-      <p role="status" className="min-h-6 text-center font-semibold text-success">
-        {done ? t("home.checkedIn") : ""}
-      </p>
+      <div className="space-y-2">
+        <Button
+          variant="safe"
+          icon={CheckCircle2}
+          loading={busy}
+          className="min-h-16"
+          onClick={doCheckIn}
+        >
+          {t("home.checkIn")}
+        </Button>
+        {failed && <Message tone="danger">{t("common.error")}</Message>}
+      </div>
     </div>
   );
 }

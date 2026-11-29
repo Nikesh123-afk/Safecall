@@ -1,26 +1,63 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useEffect, useMemo, useState } from "react";
-import { Lock } from "lucide-react";
-import { AppShell, btnClass } from "@/components/eg/Shell";
-import { InstallBanner, ProgressDots, useSafeword } from "@/components/eg/Bits";
+import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
+import {
+  Check,
+  Eye,
+  EyeOff,
+  FlaskConical,
+  Lock,
+  Phone,
+  RefreshCw,
+  ShieldAlert,
+  ShieldCheck,
+  X,
+} from "lucide-react";
+import { AppShell, Message, usePageTitle } from "@/components/eg/Shell";
+import { Button } from "@/components/eg/Button";
+import { InstallBanner, useSafeword } from "@/components/eg/Bits";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 import { useStore } from "@/lib/store";
 import { pageHead } from "@/lib/seo";
+import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/panic")({
   head: () =>
     pageHead(
-      "Check this call",
+      "Safety check",
       "Three calm steps to check whether a scary call is really your family.",
     ),
   component: () => (
-    <AppShell nav={false}>
+    <AppShell bare>
       <ArrivalWave />
-      <div className="animate-eg-urgent-in">
-        <Panic />
-      </div>
+      <Panic />
     </AppShell>
   ),
 });
+
+/*
+ * Design rules for this flow: the user is panicking on a live call, phone in one hand.
+ * One instruction per screen, no scrolling on 360x640 (and 320 wide), decisions in the bottom
+ * 40% (thumb zone) as 64px buttons, instructions 24px and at most 12 words.
+ */
+
+/** Short buzz on each decision tap, where the phone supports it. */
+function buzz() {
+  try {
+    navigator.vibrate?.(30);
+  } catch {
+    /* not supported: no feedback needed */
+  }
+}
 
 /** A red wave sweeps the screen as /panic opens, continuing the tap on Home. Never blocks taps. */
 function ArrivalWave() {
@@ -29,28 +66,94 @@ function ArrivalWave() {
   return (
     <div
       aria-hidden="true"
-      className="animate-eg-wave pointer-events-none fixed inset-0 z-40 bg-primary"
+      className="animate-eg-wave pointer-events-none fixed inset-0 z-40 bg-danger"
       onAnimationEnd={() => setDone(true)}
     />
   );
 }
 
-function Breath() {
-  const { t } = useStore();
-  const [inhale, setInhale] = useState(true);
-  useEffect(() => {
-    const id = setInterval(() => setInhale((v) => !v), 4000);
-    return () => clearInterval(id);
-  }, []);
+/** Top bar: Exit (asks first), the demo chip if in demo mode, and "1 / 3" with 3 segments. */
+function FlowBar({ step }: { step: number }) {
+  const { t, demo } = useStore();
+  const navigate = useNavigate();
   return (
-    <div className="flex flex-col items-center gap-1" aria-hidden="true">
-      <div className="relative flex h-32 w-32 items-center justify-center">
-        <span className="animate-eg-breathe absolute inset-0 rounded-full bg-secondary-soft ring-4 ring-brand-blue" />
-        <span className="relative text-base font-bold text-secondary">
-          {inhale ? t("panic.breatheIn") : t("panic.breatheOut")}
+    <div className="flex items-center justify-between gap-3 py-1">
+      <AlertDialog>
+        <AlertDialogTrigger asChild>
+          <Button variant="ghost" icon={X} className="w-auto px-3 no-underline">
+            {t("panic.exit")}
+          </Button>
+        </AlertDialogTrigger>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{t("panic.leaveTitle")}</AlertDialogTitle>
+            <AlertDialogDescription>{t("panic.leaveText")}</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel variant="trust">{t("panic.stay")}</AlertDialogCancel>
+            <AlertDialogAction variant="secondary" onClick={() => navigate({ to: "/home" })}>
+              {t("panic.leave")}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+      {demo && (
+        <span className="flex items-center gap-1 rounded-chip border-2 border-caution bg-caution-tint px-3 text-small font-semibold text-ink">
+          <FlaskConical className="size-4 shrink-0 text-caution" aria-hidden="true" />
+          {t("demoBanner.chip")}
+        </span>
+      )}
+      <div
+        className="flex items-center gap-2"
+        role="progressbar"
+        aria-valuemin={1}
+        aria-valuemax={3}
+        aria-valuenow={step}
+        aria-label={t("common.stepOf", { n: step, total: 3 })}
+      >
+        <div className="flex gap-1" aria-hidden="true">
+          {[1, 2, 3].map((n) => (
+            <span
+              key={n}
+              className={cn("h-2 w-5 rounded-chip", n <= step ? "bg-trust" : "bg-line")}
+            />
+          ))}
+        </div>
+        <span className="text-small font-semibold text-ink-secondary" aria-hidden="true">
+          {step} / 3
         </span>
       </div>
     </div>
+  );
+}
+
+/** Content on top, decisions pinned to the bottom (thumb zone). Slides in on each step. */
+function StepLayout({ children, actions }: { children: ReactNode; actions: ReactNode }) {
+  return (
+    <div className="animate-eg-slide-in flex flex-1 flex-col gap-3 pb-4">
+      <div className="space-y-3">{children}</div>
+      <div className="mt-auto grid gap-3 pt-2">{actions}</div>
+    </div>
+  );
+}
+
+/** One 4-second breath beside the heading, then it rests. Tap to stop it. Never blocks. */
+function BreathCircle() {
+  const [skipped, setSkipped] = useState(false);
+  return (
+    <span
+      aria-hidden="true"
+      onClick={() => setSkipped(true)}
+      className="relative flex size-14 shrink-0 items-center justify-center"
+    >
+      <span
+        className={cn(
+          "absolute inset-0 rounded-chip border-4 border-trust bg-trust-tint",
+          !skipped && "animate-eg-breathe-once",
+        )}
+      />
+      <span className="relative size-3 rounded-chip bg-trust" />
+    </span>
   );
 }
 
@@ -59,172 +162,265 @@ function Panic() {
   const navigate = useNavigate();
   const [step, setStep] = useState(1);
   const [hungUp, setHungUp] = useState(false);
+  const [hideWord, setHideWord] = useState(false);
   const { word } = useSafeword();
-  const question = useMemo(() => {
-    const v = data.vault;
-    return v.length ? v[Math.floor(Math.random() * v.length)] : undefined;
-  }, [data.vault]);
+  // Start on a random vault question; "Ask a different question" moves to the next one.
+  const [qIndex, setQIndex] = useState(() =>
+    Math.floor(Math.random() * Math.max(1, data.vault.length)),
+  );
+  const question = data.vault.length ? data.vault[qIndex % data.vault.length] : undefined;
   const others = data.members.filter((m) => !m.isMe);
   const latest = [...others].sort((a, b) => (b.lastCheckIn ?? 0) - (a.lastCheckIn ?? 0))[0];
   const callee = latest ?? others[0];
+  const firstName = (name: string) => name.split(" ")[0] ?? name;
+  usePageTitle(t("titles.panic"));
 
   useEffect(() => {
     document.getElementById("panic-title")?.focus();
   }, [step]);
 
-  if (step === 1)
-    return (
-      <div className="space-y-4">
-        <ProgressDots step={1} total={3} />
-        <Breath />
-        <h1
-          id="panic-title"
-          tabIndex={-1}
-          className="text-center text-[2.2rem] font-black outline-hidden"
-        >
-          {t("panic.breathe")}
-        </h1>
-        <div className="rounded-2xl border-2 border-secondary bg-secondary-soft p-4 text-center">
-          <p className="text-xl font-bold">{t("panic.ask")}</p>
-          <p className="mt-3 text-base font-semibold text-muted-foreground">
-            {t("panic.realWord")}
-          </p>
-          <p
-            className="flex items-center justify-center gap-2 break-all text-[2.6rem] font-black leading-tight text-secondary"
-            data-testid="panic-safeword"
-          >
-            <Lock className="h-8 w-8 shrink-0" aria-hidden="true" /> {word}
-          </p>
-        </div>
-        <div className="grid gap-3">
-          <button
-            type="button"
-            className={btnClass("success", "min-h-16")}
-            onClick={() => navigate({ to: "/safe-outcome" })}
-          >
-            {t("panic.knew")}
-          </button>
-          <button
-            type="button"
-            className={btnClass("primary", "min-h-16")}
-            onClick={() => setStep(2)}
-          >
-            ⟶ {t("panic.didnt")}
-          </button>
-        </div>
-      </div>
-    );
-
-  if (step === 2)
-    return (
-      <div className="space-y-4">
-        <ProgressDots step={2} total={3} />
-        <div aria-hidden="true" className="text-center text-5xl">
-          🔍
-        </div>
-        <h1
-          id="panic-title"
-          tabIndex={-1}
-          className="text-center text-[1.9rem] font-black outline-hidden"
-        >
-          {t("panic.q2title")}
-        </h1>
-        {question ? (
-          <div className="rounded-2xl border-2 border-secondary bg-card p-4">
-            <p className="text-base font-semibold text-muted-foreground">{t("panic.q2ask")}</p>
-            <p className="mt-1 text-[1.4rem] font-extrabold">“{question.q}”</p>
-            <p className="mt-4 text-base font-semibold text-muted-foreground">
-              {t("panic.correctAnswer")}
-            </p>
-            <p className="text-[1.6rem] font-black text-secondary">{question.a}</p>
-          </div>
-        ) : (
-          <p className="rounded-2xl bg-warning-soft p-4 font-bold text-warning">
-            ⚠️ {t("panic.noVault")}
-          </p>
-        )}
-        <div className="grid gap-3">
-          {question && (
-            <button
-              type="button"
-              className={btnClass("success", "min-h-16")}
-              onClick={() => navigate({ to: "/safe-outcome" })}
-            >
-              {t("panic.correct")}
-            </button>
-          )}
-          <button
-            type="button"
-            className={btnClass("primary", "min-h-16")}
-            onClick={() => setStep(3)}
-          >
-            ⟶ {t("panic.wrong")}
-          </button>
-        </div>
-        <p className="text-center text-base text-muted-foreground">{t("panic.uncertain")}</p>
-      </div>
-    );
+  const decide = (fn: () => void) => () => {
+    buzz();
+    fn();
+  };
+  const passed = decide(() => navigate({ to: "/safe-outcome" }));
+  const decisions = (onFail: () => void) => (
+    <>
+      <Button variant="safe" icon={Check} className="min-h-16" onClick={passed}>
+        {t("panic.knew")}
+      </Button>
+      <Button variant="primary" icon={X} className="min-h-16" onClick={decide(onFail)}>
+        {t("panic.didnt")}
+      </Button>
+    </>
+  );
 
   return (
-    <div className="space-y-4">
-      <ProgressDots step={3} total={3} />
-      <div aria-hidden="true" className="animate-eg-pop text-center text-6xl">
-        ⚠️
-      </div>
-      <h1
-        id="panic-title"
-        tabIndex={-1}
-        className="text-center text-[2.4rem] font-black text-primary outline-hidden"
-      >
-        {t("panic.scam")}
-      </h1>
-      <p className="text-center text-lg font-semibold">{t("panic.scamSub")}</p>
-      {latest && latest.lastCheckIn !== null ? (
-        <div className="rounded-2xl border-l-8 border-brand-green bg-success-soft p-4">
-          <p className="text-lg font-bold text-success">
-            {t("panic.safeCard", {
-              name: latest.name.split(" ")[0] ?? latest.name,
-              ago: ago(latest.lastCheckIn),
-            })}
-            {latest.place ? t("panic.safeFrom", { place: latest.place }) : ""}
+    <>
+      <FlowBar step={step} />
+
+      {step === 1 && (
+        <StepLayout key="s1" actions={decisions(() => setStep(2))}>
+          <div className="flex items-center gap-3">
+            <BreathCircle />
+            <h1 id="panic-title" tabIndex={-1} className="text-h1 font-bold outline-hidden">
+              {t("panic.breathe")}
+            </h1>
+          </div>
+          <p className="rounded-card bg-trust-tint p-3 text-instruction font-semibold">
+            {t("panic.ask")}
           </p>
-          <p className="text-base text-muted-foreground">{t("panic.safeNote")}</p>
-        </div>
-      ) : (
-        <p className="rounded-2xl bg-secondary-soft p-4 font-semibold">{t("panic.noCheckin")}</p>
+          <div className="rounded-card border-2 border-trust bg-surface p-3">
+            <div className="flex items-center gap-2">
+              <Lock className="size-5 shrink-0 text-trust" aria-hidden="true" />
+              <p className="min-w-0 flex-1 text-small font-semibold text-ink-secondary">
+                {t("panic.onlyFamily")}
+              </p>
+              <button
+                type="button"
+                onClick={() => setHideWord((v) => !v)}
+                aria-pressed={hideWord}
+                aria-label={hideWord ? t("panic.showWord") : t("panic.hideWord")}
+                title={hideWord ? t("panic.showWord") : t("panic.hideWord")}
+                className="pressable flex size-12 shrink-0 items-center justify-center rounded-button text-trust hover:bg-trust-tint"
+              >
+                {hideWord ? <Eye aria-hidden="true" /> : <EyeOff aria-hidden="true" />}
+              </button>
+            </div>
+            {hideWord ? (
+              <p
+                className="text-safeword font-bold text-ink-secondary"
+                aria-label={t("panic.hidden")}
+              >
+                <span aria-hidden="true">• • • • •</span>
+              </p>
+            ) : (
+              <p
+                lang="en"
+                className="text-safeword-fit font-bold tracking-safeword text-trust"
+                style={{ "--chars": word.length } as CSSProperties}
+                data-testid="panic-safeword"
+              >
+                {word}
+              </p>
+            )}
+          </div>
+        </StepLayout>
       )}
-      <div className="grid gap-3">
-        <button
-          type="button"
-          className={btnClass("primary", "min-h-16")}
-          onClick={() => setHungUp(true)}
+
+      {step === 2 && (
+        <StepLayout
+          key="s2"
+          actions={
+            question ? (
+              decisions(() => setStep(3))
+            ) : (
+              <Button
+                variant="primary"
+                icon={X}
+                className="min-h-16"
+                onClick={decide(() => setStep(3))}
+              >
+                {t("panic.didnt")}
+              </Button>
+            )
+          }
         >
-          {t("panic.hangup")}
-        </button>
-        {hungUp && (
-          <p role="status" className="text-center font-bold text-success">
-            {t("panic.hangupDone")}
-          </p>
-        )}
-        {callee?.phone ? (
-          <a href={`tel:${callee.phone}`} className={btnClass("secondary", "min-h-16")}>
-            {t("panic.callReal", { name: callee.name.split(" ")[0] ?? callee.name })}
-          </a>
-        ) : (
-          callee && (
-            <p className="text-center text-muted-foreground">
-              {t("panic.noNumber", { name: callee.name })}
-            </p>
-          )
-        )}
-        <Link to="/report" className={btnClass("muted", "min-h-16")}>
-          {t("panic.report")}
-        </Link>
-      </div>
-      <p className="rounded-2xl bg-success p-4 text-center text-lg font-bold text-success-foreground">
-        {t("panic.saved")}
-      </p>
-      <InstallBanner />
-    </div>
+          <h1 id="panic-title" tabIndex={-1} className="text-h1 font-bold outline-hidden">
+            {t("panic.q2title")}
+          </h1>
+          {question ? (
+            <div className="rounded-card border-2 border-trust bg-surface p-4">
+              <p className="text-instruction font-semibold">“{question.q}”</p>
+              <div className="my-3 flex items-center gap-3" aria-hidden="true">
+                <span className="h-px flex-1 bg-line" />
+              </div>
+              <p className="text-small font-semibold text-ink-secondary">
+                {t("panic.correctAnswer")}
+              </p>
+              <p className="text-h1 font-bold text-safe">{question.a}</p>
+            </div>
+          ) : (
+            <div className="rounded-card bg-caution-tint p-4">
+              <Message tone="caution" role="status" className="text-ink">
+                {t("panic.noVault")}
+              </Message>
+            </div>
+          )}
+          {data.vault.length > 1 && (
+            <Button
+              variant="ghost"
+              icon={RefreshCw}
+              className="w-auto px-3"
+              onClick={() => setQIndex((i) => i + 1)}
+            >
+              {t("panic.otherQuestion")}
+            </Button>
+          )}
+        </StepLayout>
+      )}
+
+      {step === 3 && (
+        <>
+          {/* Danger tint behind the whole verdict screen. */}
+          <div aria-hidden="true" className="fixed inset-0 -z-10 bg-danger-tint" />
+          <div className="animate-eg-slide-in flex flex-1 flex-col gap-2 pb-3">
+            <div className="flex items-center gap-3">
+              <ShieldAlert className="size-10 shrink-0 text-danger" aria-hidden="true" />
+              <h1
+                id="panic-title"
+                tabIndex={-1}
+                className="text-h1 font-bold text-danger outline-hidden"
+              >
+                {t("panic.scam")}
+              </h1>
+            </div>
+
+            <div className="rounded-card border-2 border-safe bg-safe-tint p-3">
+              {latest && latest.lastCheckIn !== null ? (
+                <>
+                  <p className="flex items-start gap-2 font-semibold">
+                    <ShieldCheck className="shrink-0 text-safe" aria-hidden="true" />
+                    <span>
+                      {t("panic.checkedIn", {
+                        name: firstName(latest.name),
+                        ago: ago(latest.lastCheckIn),
+                      })}
+                      {latest.place ? ` · ${latest.place}` : ""}
+                    </span>
+                  </p>
+                  <p className="text-small text-ink">{t("panic.safeNote")}</p>
+                </>
+              ) : (
+                <p className="flex items-start gap-2 font-semibold">
+                  <Phone className="shrink-0 text-safe" aria-hidden="true" />
+                  <span>
+                    {callee
+                      ? t("panic.confirmCall", { name: firstName(callee.name) })
+                      : t("panic.noCheckin")}
+                  </span>
+                </p>
+              )}
+            </div>
+
+            <ol className="mt-auto grid gap-3" aria-label={t("panic.doInOrder")}>
+              <li>
+                {hungUp ? (
+                  <Message
+                    tone="safe"
+                    className="min-h-16 items-center rounded-button border-2 border-safe bg-surface px-3"
+                  >
+                    {t("panic.hangupDone")}
+                  </Message>
+                ) : (
+                  <Button
+                    variant="primary"
+                    icon={StepNumber(1)}
+                    className="min-h-16"
+                    onClick={decide(() => setHungUp(true))}
+                  >
+                    {t("panic.hangup")}
+                  </Button>
+                )}
+              </li>
+              {callee?.phone ? (
+                <li>
+                  <Button
+                    asChild
+                    variant="trust"
+                    icon={StepNumber(2)}
+                    className="min-h-16"
+                    onClick={buzz}
+                  >
+                    <a href={`tel:${callee.phone}`}>
+                      {t("panic.callReal", { name: firstName(callee.name) })}
+                    </a>
+                  </Button>
+                </li>
+              ) : (
+                callee && (
+                  <li className="flex min-h-16 items-center gap-3 rounded-button border-2 border-line bg-surface px-3 text-small">
+                    {t("panic.noNumber", { name: callee.name })}
+                  </li>
+                )
+              )}
+              <li>
+                <Button
+                  asChild
+                  variant="secondary"
+                  icon={StepNumber(callee?.phone ? 3 : 2, true)}
+                  className="min-h-16"
+                  onClick={buzz}
+                >
+                  <Link to="/report">{t("panic.report")}</Link>
+                </Button>
+              </li>
+            </ol>
+
+            <Message tone="caution" role="status" className="text-small text-ink">
+              {t("panic.never")}
+            </Message>
+            <InstallBanner />
+          </div>
+        </>
+      )}
+    </>
   );
+}
+
+/** Step number shown inside a verdict button, in place of its icon, so the order is clear. */
+function StepNumber(n: number, outline = false) {
+  return function StepNumberBadge() {
+    return (
+      <span
+        aria-hidden="true"
+        className={cn(
+          "flex size-8 shrink-0 items-center justify-center rounded-chip text-small font-bold",
+          outline ? "bg-trust text-on-color" : "bg-surface text-ink",
+        )}
+      >
+        {n}
+      </span>
+    );
+  };
 }

@@ -48,7 +48,8 @@ export async function registerOffline() {
     // even for screens this visitor has not opened yet. Same cache the SW's NetworkFirst uses.
     try {
       const cache = await caches.open(`workbox-runtime-${reg.scope}`);
-      const pages = Array.from(new Set([location.pathname, ...APP_PAGES]));
+      // Only real app pages: warming an unknown URL (a 404) logs a console error.
+      const pages = APP_PAGES;
       await Promise.all(
         pages.map(async (p) => {
           if (await cache.match(p)) return;

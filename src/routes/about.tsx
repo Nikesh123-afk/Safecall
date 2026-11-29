@@ -1,6 +1,9 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import type { ReactNode } from "react";
-import { TopBar, btnClass, Card } from "@/components/eg/Shell";
+import { CheckCircle2, ExternalLink, Lock, MicOff, ShieldOff, Trash2, XCircle } from "lucide-react";
+import { Card, PAGE, PageHeader, TopBar, usePageTitle } from "@/components/eg/Shell";
+import { Button } from "@/components/eg/Button";
+import { cn } from "@/lib/utils";
 import { SiteFooter } from "./index";
 import { useStore } from "@/lib/store";
 import { pageHead } from "@/lib/seo";
@@ -17,7 +20,7 @@ export const Route = createFileRoute("/about")({
 function Sec({ id, title, children }: { id?: string; title: string; children: ReactNode }) {
   return (
     <Card>
-      <h2 id={id} className="text-[1.5rem] font-extrabold">
+      <h2 id={id} className="text-h2 font-bold">
         {title}
       </h2>
       <div className="mt-3 space-y-3">{children}</div>
@@ -28,6 +31,7 @@ function Sec({ id, title, children }: { id?: string; title: string; children: Re
 function About() {
   const { t, eraseAll, ready, data } = useStore();
   const navigate = useNavigate();
+  usePageTitle(t("landing.about"));
   const sources = [
     {
       l: t("about.src1"),
@@ -40,48 +44,62 @@ function About() {
     },
   ];
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen bg-canvas">
       <TopBar />
-      <main id="main" className="mx-auto max-w-xl space-y-4 px-4 py-6">
-        <h1 className="text-[2rem] font-black">{t("about.title")}</h1>
+      <main id="main" className={cn(PAGE, "animate-eg-fade-in space-y-4 py-6")}>
+        <PageHeader title={t("about.title")} desc={t("about.desc")} />
         <Sec title={t("about.crisisT")}>
           <p>{t("about.crisis")}</p>
-          <ul className="space-y-2">
+          <ul className="space-y-3">
             {sources.map((s) => (
               <li key={s.h}>
                 <a
                   href={s.h}
                   target="_blank"
                   rel="noreferrer"
-                  className="font-semibold text-secondary underline underline-offset-4"
+                  className="inline-flex min-h-14 items-center gap-2 rounded-button font-semibold text-trust underline underline-offset-4 hover:bg-trust-tint"
                 >
-                  ↗ {s.l}
+                  <ExternalLink className="shrink-0" aria-hidden="true" />
+                  {s.l}
                 </a>
               </li>
             ))}
           </ul>
-          <p className="text-base text-muted-foreground">{t("about.statsNote")}</p>
+          <p className="text-small text-ink-secondary">{t("about.statsNote")}</p>
         </Sec>
         <Sec title={t("about.whyT")}>
           <p>{t("about.why")}</p>
         </Sec>
         <Sec id="privacy" title={t("about.privacyT")}>
-          <ul className="space-y-2">
-            <li>🔐 {t("about.p1")}</li>
-            <li>🎙️ {t("about.p2")}</li>
-            <li>🚫 {t("about.p3")}</li>
+          <ul className="space-y-3">
+            {[
+              { Icon: Lock, k: "p1" },
+              { Icon: MicOff, k: "p2" },
+              { Icon: ShieldOff, k: "p3" },
+            ].map(({ Icon, k }) => (
+              <li key={k} className="flex gap-3">
+                <Icon className="shrink-0 text-trust" aria-hidden="true" />
+                <span>{t(`about.${k}`)}</span>
+              </li>
+            ))}
           </ul>
         </Sec>
         <Sec title={t("about.threatT")}>
-          <ul className="space-y-2">
+          <h3 className="font-bold text-safe">{t("about.protects")}</h3>
+          <ul className="space-y-3">
             {["t1", "t2"].map((k) => (
-              <li key={k} className="font-semibold text-success">
-                ✅ {t(`about.${k}`)}
+              <li key={k} className="flex gap-3 font-semibold">
+                <CheckCircle2 className="shrink-0 text-safe" aria-hidden="true" />
+                <span>{t(`about.${k}`)}</span>
               </li>
             ))}
+          </ul>
+          <h3 className="pt-2 font-bold text-danger">{t("about.notProtects")}</h3>
+          <ul className="space-y-3">
             {["t3", "t4", "t5"].map((k) => (
-              <li key={k} className="font-semibold text-primary">
-                ❌ {t(`about.${k}`)}
+              <li key={k} className="flex gap-3 font-semibold">
+                <XCircle className="shrink-0 text-danger" aria-hidden="true" />
+                <span>{t(`about.${k}`)}</span>
               </li>
             ))}
           </ul>
@@ -101,17 +119,18 @@ function About() {
           </ul>
         </Sec>
         {ready && data.circle && (
-          <button
-            type="button"
-            className={btnClass("muted")}
+          <Button
+            variant="ghost"
+            icon={Trash2}
+            className="text-danger"
             onClick={async () => {
               if (!window.confirm(t("about.resetConfirm"))) return;
               await eraseAll();
               navigate({ to: "/" });
             }}
           >
-            🗑️ {t("about.reset")}
-          </button>
+            {t("about.reset")}
+          </Button>
         )}
       </main>
       <SiteFooter />

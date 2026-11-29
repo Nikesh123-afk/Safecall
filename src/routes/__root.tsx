@@ -13,10 +13,13 @@ import { useEffect, useState, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { StoreProvider, useStore } from "../lib/store";
 import { JudgesPanel } from "../components/eg/JudgesPanel";
+import { ToastProvider } from "../components/eg/Toast";
 import { registerOffline } from "../lib/pwa";
 import { translate, type Lang } from "../lib/i18n";
 import { FONTS_CSS } from "../lib/fonts";
 import { SHARE_DESCRIPTION, SHARE_TITLE } from "../lib/seo";
+import { Home, RotateCcw, SearchX, TriangleAlert } from "lucide-react";
+import { Button } from "../components/eg/Button";
 
 // These pages can render outside the store, so read the saved language directly.
 // Starts as English to match the server render, then switches after hydration.
@@ -31,19 +34,20 @@ function useSavedT() {
 
 function NotFoundComponent() {
   const t = useSavedT();
+  const title = t("notFound.title");
+  useEffect(() => {
+    document.title = `${title} · ${t("app.name")}`;
+  });
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
-      <div className="max-w-md text-center">
-        <h1 className="text-7xl font-bold text-foreground">404</h1>
-        <h2 className="mt-4 text-xl font-semibold text-foreground">{t("notFound.title")}</h2>
-        <p className="mt-2 text-sm text-muted-foreground">{t("notFound.text")}</p>
+    <div className="flex min-h-screen items-center justify-center bg-canvas px-5">
+      <div className="w-full max-w-content text-center">
+        <SearchX className="mx-auto size-16 text-trust" aria-hidden="true" />
+        <h1 className="mt-4 text-h1 font-bold">{t("notFound.title")}</h1>
+        <p className="mt-2 text-ink-secondary">{t("notFound.text")}</p>
         <div className="mt-6">
-          <Link
-            to="/"
-            className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
-          >
-            {t("common.goHome")}
-          </Link>
+          <Button asChild variant="trust" icon={Home}>
+            <Link to="/">{t("common.goHome")}</Link>
+          </Button>
         </div>
       </div>
     </div>
@@ -54,30 +58,31 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
   console.error(error);
   const router = useRouter();
   const t = useSavedT();
+  const title = t("errorPage.title");
+  useEffect(() => {
+    document.title = `${title} · ${t("app.name")}`;
+  });
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
-      <div className="max-w-md text-center">
-        <h1 className="text-xl font-semibold tracking-tight text-foreground">
-          {t("errorPage.title")}
-        </h1>
-        <p className="mt-2 text-sm text-muted-foreground">{t("errorPage.text")}</p>
-        <div className="mt-6 flex flex-wrap justify-center gap-2">
-          <button
+    <div className="flex min-h-screen items-center justify-center bg-canvas px-5">
+      <div className="w-full max-w-content text-center">
+        <TriangleAlert className="mx-auto size-16 text-caution" aria-hidden="true" />
+        <h1 className="mt-4 text-h1 font-bold">{t("errorPage.title")}</h1>
+        <p className="mt-2 text-ink-secondary">{t("errorPage.text")}</p>
+        <div className="mt-6 grid gap-3">
+          <Button
+            variant="trust"
+            icon={RotateCcw}
             onClick={() => {
               router.invalidate();
               reset();
             }}
-            className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
           >
             {t("errorPage.retry")}
-          </button>
-          <a
-            href="/"
-            className="inline-flex items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent"
-          >
-            {t("common.goHome")}
-          </a>
+          </Button>
+          <Button asChild variant="secondary" icon={Home}>
+            <a href="/">{t("common.goHome")}</a>
+          </Button>
         </div>
       </div>
     </div>
@@ -98,7 +103,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         content:
           "SafeCall helps families check a scary call with a daily family word that AI voice clones cannot know.",
       },
-      { name: "theme-color", content: "#B3202C" },
+      // Browser UI colour must be a literal; it matches the white header (--surface).
+      { name: "theme-color", content: "#FFFFFF" },
       { name: "color-scheme", content: "light" },
       { property: "og:title", content: SHARE_TITLE },
       { property: "og:description", content: SHARE_DESCRIPTION },
@@ -152,7 +158,7 @@ function SkipLink() {
   return (
     <a
       href="#main"
-      className="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-50 focus:rounded-2xl focus:bg-card focus:p-3"
+      className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-button focus:bg-surface focus:p-3 focus:font-semibold focus:text-trust focus:shadow-card"
     >
       {t("common.skip")}
     </a>
@@ -169,9 +175,11 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <StoreProvider>
-        <SkipLink />
-        <Outlet />
-        <JudgesPanel />
+        <ToastProvider>
+          <SkipLink />
+          <Outlet />
+          <JudgesPanel />
+        </ToastProvider>
       </StoreProvider>
     </QueryClientProvider>
   );

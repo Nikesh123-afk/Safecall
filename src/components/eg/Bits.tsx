@@ -1,9 +1,22 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { QRCodeSVG } from "qrcode.react";
-import { Lock } from "lucide-react";
+import {
+  Check,
+  Clock,
+  Copy,
+  Eye,
+  EyeOff,
+  HelpCircle,
+  Lock,
+  MessageCircle,
+  Smartphone,
+} from "lucide-react";
 import { useStore, type Member } from "@/lib/store";
 import { nextSafewordChange, safewordFor } from "@/lib/safeword";
-import { btnClass, Card } from "./Shell";
+import { Card } from "./Shell";
+import { Button } from "./Button";
+import { useToast } from "./Toast";
+import { cn } from "@/lib/utils";
 
 const LOCALES = { en: "en-IN", ne: "ne-NP", hi: "hi-IN" } as const;
 
@@ -23,23 +36,53 @@ export function useSafeword(): { word: string; changeTime: string } {
   };
 }
 
+/** Eye button that hides/shows the family word (someone may be looking at the screen). */
+export function HideWordToggle({ hidden, onToggle }: { hidden: boolean; onToggle: () => void }) {
+  const { t } = useStore();
+  const label = hidden ? t("panic.showWord") : t("panic.hideWord");
+  return (
+    <button
+      type="button"
+      onClick={onToggle}
+      aria-pressed={hidden}
+      aria-label={label}
+      title={label}
+      className="pressable flex size-12 shrink-0 items-center justify-center rounded-button text-trust hover:bg-surface"
+    >
+      {hidden ? <Eye aria-hidden="true" /> : <EyeOff aria-hidden="true" />}
+    </button>
+  );
+}
+
+/** Today's family word: trust tint, small label, the word at 32px, when it changes, hide toggle. */
 export function SafewordCard() {
   const { t } = useStore();
   const { word, changeTime } = useSafeword();
-  const label = t("home.safewordLabel", { time: changeTime });
+  const [hidden, setHidden] = useState(false);
   return (
     <section
-      className="rounded-2xl bg-secondary p-5 text-secondary-foreground shadow-soft"
-      aria-label={label}
+      className="rounded-card border-2 border-trust bg-trust-tint p-4"
+      aria-label={t("home.wordLabel")}
     >
-      <p className="text-base font-semibold">{label}</p>
-      <p
-        className="my-2 flex items-center gap-3 break-all text-[2.7rem] font-black leading-tight tracking-wide"
-        data-testid="safeword"
-      >
-        <Lock className="h-8 w-8 shrink-0" aria-hidden="true" /> {word}
-      </p>
-      <p className="text-base">{t("home.safewordHint")}</p>
+      <div className="flex items-center gap-2">
+        <Lock className="size-5 shrink-0 text-trust" aria-hidden="true" />
+        <p className="min-w-0 flex-1 text-small font-semibold">{t("home.wordLabel")}</p>
+        <HideWordToggle hidden={hidden} onToggle={() => setHidden((v) => !v)} />
+      </div>
+      {hidden ? (
+        <p className="text-display font-bold text-ink-secondary" aria-label={t("panic.hidden")}>
+          <span aria-hidden="true">• • • • •</span>
+        </p>
+      ) : (
+        <p
+          lang="en"
+          className="text-display font-bold tracking-safeword break-all text-trust"
+          data-testid="safeword"
+        >
+          {word}
+        </p>
+      )}
+      <p className="mt-1 text-small text-ink">{t("home.wordChanges", { time: changeTime })}</p>
     </section>
   );
 }
@@ -50,37 +93,61 @@ export function statusOf(m: Member, now: number): "ok" | "old" | "none" {
   return now - m.lastCheckIn < ONE_DAY ? "ok" : "old";
 }
 
+/** Status chip: icon + word, never colour alone. */
+function StatusChip({ status }: { status: "ok" | "old" | "none" }) {
+  const { t } = useStore();
+  const c = {
+    ok: { Icon: Check, cls: "border-safe bg-safe-tint text-safe", word: t("home.statusSafe") },
+    old: {
+      Icon: Clock,
+      cls: "border-caution bg-caution-tint text-caution",
+      word: t("home.chipStale"),
+    },
+    none: {
+      Icon: HelpCircle,
+      cls: "border-ink-secondary bg-canvas text-ink-secondary",
+      word: t("home.chipNone"),
+    },
+  }[status];
+  return (
+    <span
+      className={cn(
+        "inline-flex items-center gap-1 rounded-chip border-2 px-2 text-small font-semibold",
+        c.cls,
+      )}
+    >
+      <c.Icon className="size-4 shrink-0" aria-hidden="true" />
+      {c.word}
+    </span>
+  );
+}
+
+/** Family member row: avatar initial, name + role, relative time, status chip. */
 export function MemberRow({ m, children }: { m: Member; children?: React.ReactNode }) {
   const { t, ago, now } = useStore();
   const st = statusOf(m, now);
-  const dot =
-    st === "ok" ? "bg-brand-green" : st === "old" ? "bg-brand-amber" : "bg-muted-foreground";
-  const icon = st === "ok" ? "✅" : st === "old" ? "🕒" : "❔";
   return (
-    <li className="min-w-0 rounded-2xl border border-border bg-card p-4">
-      <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3">
+    <li className="min-w-0 rounded-card border border-line bg-surface p-4 shadow-card">
+      <div className="flex items-start gap-3">
         <span
           aria-hidden="true"
-          className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-secondary-soft text-2xl font-black text-secondary"
+          className="flex size-12 shrink-0 items-center justify-center rounded-chip bg-trust-tint text-h2 font-bold text-trust"
         >
           {m.name.trim().charAt(0).toUpperCase()}
         </span>
-        <div className="min-w-0">
-          <p className="truncate text-lg font-bold">
+        <div className="min-w-0 flex-1">
+          <p className="font-semibold">
             {m.name}, {t(`roles.${m.role}`)}{" "}
-            {m.isMe && <span className="font-normal text-muted-foreground">({t("home.you")})</span>}
+            {m.isMe && <span className="font-normal text-ink-secondary">({t("home.you")})</span>}
           </p>
-          <p className="flex items-center gap-2 text-base text-muted-foreground">
-            <span
-              className={`inline-block h-3 w-3 shrink-0 rounded-full ${dot}`}
-              aria-hidden="true"
-            />
-            <span>
-              {icon} {st !== "none" && `${t("home.safe")}, `}
-              {ago(m.lastCheckIn)}
-              {m.place ? ` · ${m.place}` : ""}
-            </span>
+          <p className="text-small text-ink-secondary">
+            {st !== "none" && ago(m.lastCheckIn)}
+            {st !== "none" && m.place ? " · " : ""}
+            {m.place}
           </p>
+          <div className="mt-1">
+            <StatusChip status={st} />
+          </div>
         </div>
       </div>
       {children}
@@ -88,28 +155,29 @@ export function MemberRow({ m, children }: { m: Member; children?: React.ReactNo
   );
 }
 
+/** Segmented progress bar plus "Step 2 of 5" in words. */
 export function ProgressDots({ step, total }: { step: number; total: number }) {
   const { t } = useStore();
   return (
     <div
-      className="flex items-center justify-center gap-3"
+      className="space-y-2"
       role="progressbar"
       aria-valuemin={1}
       aria-valuemax={total}
       aria-valuenow={step}
       aria-label={t("common.stepOf", { n: step, total })}
     >
-      <div className="flex gap-2" aria-hidden="true">
+      <div className="flex gap-1" aria-hidden="true">
         {Array.from({ length: total }, (_, i) => (
           <span
             key={i}
-            className={`h-3 rounded-full ${i < step ? "w-8 bg-secondary" : "w-3 bg-border"}`}
+            className={cn("h-2 flex-1 rounded-chip", i < step ? "bg-trust" : "bg-line")}
           />
         ))}
       </div>
-      <span className="text-base font-semibold text-muted-foreground">
+      <p className="text-small font-semibold text-ink-secondary" aria-hidden="true">
         {t("common.stepOf", { n: step, total })}
-      </span>
+      </p>
     </div>
   );
 }
@@ -119,49 +187,62 @@ export function shareOrCopy(text: string): Promise<"shared" | "copied"> {
   return navigator.clipboard.writeText(text).then(() => "copied" as const);
 }
 
+/**
+ * Invite: large QR on a white card, the 6-digit code as "384 · 192" in big digits, the family key,
+ * a Copy button and a WhatsApp share link (code + key + app link).
+ */
 export function InviteCard() {
   const { data, inviteCode, t } = useStore();
-  const [msg, setMsg] = useState("");
+  const toast = useToast();
   if (!data.circle) return null;
   const url = `${window.location.origin}/onboarding?join=${data.circle.seed}&code=${inviteCode}`;
   const text = t("onboarding.shareText", { key: data.circle.seed, code: inviteCode, url });
+  const pretty = `${inviteCode.slice(0, 3)} · ${inviteCode.slice(3)}`;
   return (
-    <Card className="text-center">
-      <div className="mx-auto w-fit rounded-2xl bg-card p-3 ring-2 ring-border">
-        <QRCodeSVG value={url} size={180} level="M" title={t("family.invite")} />
+    <Card className="space-y-4 text-center">
+      <div className="mx-auto w-fit rounded-card border border-line bg-surface p-3">
+        <QRCodeSVG value={url} size={208} level="M" title={t("onboarding.qrLabel")} />
       </div>
-      <dl className="mt-4 grid grid-cols-2 gap-3">
-        <div className="rounded-2xl bg-secondary-soft p-3">
-          <dt className="text-sm font-semibold text-muted-foreground">
-            {t("onboarding.familyKey")}
-          </dt>
-          <dd className="font-mono text-2xl font-black tracking-widest" data-testid="family-key">
+      <p className="text-small text-ink-secondary">{t("onboarding.qrLabel")}</p>
+      <div>
+        <p className="text-small font-semibold">{t("onboarding.inviteCode")}</p>
+        <p
+          lang="en"
+          className="font-mono text-display font-bold text-trust"
+          data-testid="invite-code"
+        >
+          {pretty}
+        </p>
+        <p className="mt-1 text-small text-ink-secondary">
+          {t("onboarding.familyKey")}:{" "}
+          <span lang="en" className="font-mono font-semibold text-ink" data-testid="family-key">
             {data.circle.seed}
-          </dd>
-        </div>
-        <div className="rounded-2xl bg-secondary-soft p-3">
-          <dt className="text-sm font-semibold text-muted-foreground">
-            {t("onboarding.inviteCode")}
-          </dt>
-          <dd className="font-mono text-2xl font-black tracking-widest" data-testid="invite-code">
-            {inviteCode}
-          </dd>
-        </div>
-      </dl>
-      <button
-        type="button"
-        className={btnClass("secondary", "mt-4")}
-        onClick={() =>
-          shareOrCopy(text)
-            .then((r) => setMsg(r === "copied" ? t("common.copied") : ""))
-            .catch(() => undefined)
-        }
-      >
-        📤 {t("common.share")}
-      </button>
-      <p role="status" className="mt-2 min-h-6 font-semibold text-success">
-        {msg}
-      </p>
+          </span>
+        </p>
+      </div>
+      <div className="grid gap-3">
+        <Button
+          variant="secondary"
+          icon={Copy}
+          onClick={() =>
+            navigator.clipboard
+              ?.writeText(text)
+              .then(() => toast(t("common.copied")))
+              .catch(() => undefined)
+          }
+        >
+          {t("onboarding.copy")}
+        </Button>
+        <Button asChild variant="trust" icon={MessageCircle}>
+          <a
+            href={`https://wa.me/?text=${encodeURIComponent(text)}`}
+            target="_blank"
+            rel="noreferrer"
+          >
+            {t("onboarding.shareWhatsApp")}
+          </a>
+        </Button>
+      </div>
     </Card>
   );
 }
@@ -171,34 +252,38 @@ export function InstallBanner() {
   const [hidden, setHidden] = useState(false);
   if (!installPrompt || hidden) return null;
   return (
-    <Card className="mt-4 border-2 border-secondary">
-      <p className="text-xl font-bold">📲 {t("install.title")}</p>
+    <Card className="mt-4 border-2 border-trust text-left">
+      <p className="flex items-center gap-2 text-h2 font-bold text-ink">
+        <Smartphone className="shrink-0 text-trust" aria-hidden="true" /> {t("install.title")}
+      </p>
       <p className="mt-1">{t("install.text")}</p>
-      <div className="mt-3 grid gap-2">
-        <button
-          type="button"
-          className={btnClass("secondary")}
-          onClick={() => installPrompt().catch(() => undefined)}
-        >
+      <div className="mt-3 grid gap-3">
+        <Button variant="trust" onClick={() => installPrompt().catch(() => undefined)}>
           {t("install.button")}
-        </button>
-        <button type="button" className={btnClass("muted")} onClick={() => setHidden(true)}>
+        </Button>
+        <Button variant="ghost" onClick={() => setHidden(true)}>
           {t("install.later")}
-        </button>
+        </Button>
       </div>
     </Card>
   );
 }
 
+/** One short, calm burst of confetti. Nothing at all when the phone asks for reduced motion. */
 export function Confetti() {
-  const colors = ["bg-brand-red", "bg-brand-blue", "bg-brand-green", "bg-brand-amber"];
+  const [show, setShow] = useState(false);
+  useEffect(() => {
+    setShow(!window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  }, []);
+  if (!show) return null;
+  const colors = ["bg-danger", "bg-trust", "bg-safe", "bg-caution"];
   return (
     <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-30 overflow-hidden">
-      {Array.from({ length: 36 }, (_, i) => (
+      {Array.from({ length: 16 }, (_, i) => (
         <span
           key={i}
-          className={`animate-eg-fall absolute top-0 h-3 w-2 rounded-sm ${colors[i % 4]}`}
-          style={{ left: `${(i * 37) % 100}%`, animationDelay: `${(i % 9) * 0.15}s` }}
+          className={cn("animate-eg-burst absolute top-0 h-3 w-2 rounded-chip", colors[i % 4])}
+          style={{ left: `${(i * 37) % 100}%`, animationDelay: `${(i % 4) * 0.08}s` }}
         />
       ))}
     </div>

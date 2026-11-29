@@ -2,6 +2,7 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef } from "react";
 import { LogoMark } from "@/components/eg/Logo";
 import { useStore } from "@/lib/store";
+import { usePageTitle } from "@/components/eg/Shell";
 import { pageHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/demo")({
@@ -22,6 +23,7 @@ function Demo() {
   const { t, startDemo, ready } = useStore();
   const navigate = useNavigate();
   const started = useRef(false);
+  usePageTitle(t("titles.demo"));
 
   useEffect(() => {
     // Wait for the store to finish loading so it can't overwrite the freshly seeded demo.
@@ -34,10 +36,10 @@ function Demo() {
   return (
     <main
       id="main"
-      className="flex min-h-screen flex-col items-center justify-center gap-4 px-6 text-center"
+      className="flex min-h-screen flex-col items-center justify-center gap-4 bg-canvas px-5 text-center"
     >
-      <LogoMark className="animate-eg-pop h-24 w-24" />
-      <p role="status" className="text-xl font-bold">
+      <LogoMark className="animate-eg-pop size-24" />
+      <p role="status" className="text-h2 font-semibold">
         {t("demo.starting")}
       </p>
     </main>

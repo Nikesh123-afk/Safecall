@@ -4,7 +4,10 @@
     "tagline": "Family safety against voice-clone scams"
   },
   "lang": {
-    "label": "Language"
+    "label": "Language",
+    "en": "English",
+    "ne": "नेपाली",
+    "hi": "हिन्दी"
   },
   "common": {
     "continue": "Continue",
@@ -30,7 +33,8 @@
   },
   "demoBanner": {
     "text": "DEMO MODE — no real data stored",
-    "exit": "Exit demo"
+    "exit": "Exit demo",
+    "chip": "Demo"
   },
   "nav": {
     "home": "Home",
@@ -58,8 +62,8 @@
     "days": "{n} days ago"
   },
   "landing": {
-    "headline": "Your family's voice is no longer proof",
-    "sub": "In 2026, scammers clone your loved one's voice from 3 seconds of audio. SafeCall protects your family with verification that AI cannot fake.",
+    "headline": "SafeCall stops voice-clone scam calls in under a minute.",
+    "sub": "Built for Nepali families with loved ones working abroad.",
     "protect": "Protect my family",
     "demo": "Try instant demo",
     "continueHome": "Open my SafeCall",
@@ -83,11 +87,16 @@
     "how3t": "Verification stops the scam",
     "how3": "Ask for today's family word. A fake voice cannot know it.",
     "footerBuilt": "Built in Nepal 🇳🇵",
-    "footerPrivacy": "Zero-knowledge privacy. Your vault never leaves your device unencrypted.",
+    "footerPrivacy": "Your family's answers stay on your phone.",
     "about": "About",
     "privacy": "Privacy",
     "github": "GitHub",
-    "report": "Report scam"
+    "report": "Report scam",
+    "seeHow": "See how it works",
+    "trust1": "Works offline",
+    "trust2": "Your answers stay locked on your phone",
+    "trust3": "No ads, no tracking",
+    "mockCaption": "What Sita sees during a scary call."
   },
   "onboarding": {
     "s1title": "Voices can be copied now",
@@ -123,9 +132,24 @@
     "aph": "Your answer",
     "qaErr": "Please fill all 3 questions and answers.",
     "saveVault": "Save vault",
-    "s5title": "You're protected 🎉",
+    "s5title": "You're protected",
     "s5text": "Share this with your family so they can join. Do it today, while things are calm.",
-    "shareText": "Join our SafeCall family circle. Family key: {key} · Invite code: {code} · {url}"
+    "shareText": "Join our SafeCall family circle. Family key: {key} · Invite code: {code} · {url}",
+    "nameHelp": "Your family will see this name.",
+    "roleHelp": "So your family knows who checked in.",
+    "familyNameHelp": "Optional. For example: Sharma.",
+    "keyHelp": "8 letters and numbers, from the invite.",
+    "codeHelp": "6 numbers, from the invite.",
+    "qHelp": "Something no stranger could find online.",
+    "aHelp": "Short and easy to say on the phone.",
+    "qMissing": "Please write a question here.",
+    "aMissing": "Please add an answer for this question.",
+    "tipTitle": "Good questions vs. bad questions",
+    "tipGood": "Good: only your family knows. A pet's name, a family nickname.",
+    "tipBad": "Bad: anything on Facebook or Instagram. Birthday, school, city.",
+    "copy": "Copy invite",
+    "shareWhatsApp": "Share on WhatsApp",
+    "qrLabel": "Scan to join the family"
   },
   "home": {
     "greeting": "Namaste, {name}",
@@ -136,41 +160,67 @@
     "circleTitle": "Your family circle",
     "you": "you",
     "safe": "safe",
-    "checkIn": "✅ I'm safe — tell my family",
-    "checkedIn": "Checked in. Your family can see you are safe.",
-    "noMembers": "No family members yet. Add them in Family."
+    "checkIn": "I'm safe — check in",
+    "checkedIn": "You're checked in.",
+    "noMembers": "No family members yet. Add them in Family.",
+    "statusSafe": "Safe",
+    "statusOld": "Check-in is old",
+    "panicTitle": "Getting a scary call?",
+    "panicTap": "Tap here now",
+    "wordLabel": "Today's family word",
+    "wordChanges": "Changes daily at {time}",
+    "chipNone": "No check-in yet",
+    "chipStale": "Not checked in today",
+    "emptyTitle": "No family members yet",
+    "emptyText": "Add the people you would call in an emergency.",
+    "inviteFamily": "Invite family"
   },
   "panic": {
-    "breathe": "STOP. Breathe.",
+    "breathe": "Breathe. You have time.",
     "breatheIn": "Breathe in",
     "breatheOut": "Breathe out",
-    "ask": "Ask the caller: “What is today's safeword?”",
+    "ask": "Ask the caller: What is our family word today?",
     "realWord": "The real word is",
-    "knew": "✅ They knew the safeword",
-    "didnt": "They DIDN'T know",
-    "q2title": "Verification question",
+    "knew": "They said it correctly",
+    "didnt": "They could not say it",
+    "q2title": "Ask one more question.",
     "q2ask": "Ask the caller this question:",
-    "correctAnswer": "Correct answer:",
-    "correct": "✅ They answered correctly",
+    "correctAnswer": "Correct answer",
+    "correct": "They answered correctly",
     "wrong": "They got it wrong",
     "noVault": "You have no vault questions yet. Treat this call as unsafe.",
-    "scam": "This is a SCAM",
+    "scam": "This call is likely a scam",
     "scamSub": "A real family member would know the word. Do not send money.",
-    "safeCard": "✅ {name} is SAFE — checked in {ago}",
+    "safeCard": "{name} is SAFE — checked in {ago}",
     "safeFrom": " from {place}",
     "safeNote": "This is their last check-in, not live location.",
     "noCheckin": "Call your family on their saved number to be sure.",
-    "hangup": "🔇 Hang up NOW",
+    "hangup": "Hang up now",
     "hangupDone": "Good. Put the phone down. You are safe.",
-    "callReal": "📞 Call {name}'s real number",
+    "callReal": "Call {name}'s real number",
     "noNumber": "No number saved for {name}. Add one in Family.",
-    "report": "🚨 Report to Nepal Cyber Bureau",
-    "saved": "Scam prevented. You just saved yourself Rs 2,00,000. 🎉",
-    "uncertain": "SafeCall cannot hear the call. You decide based on their answers. If you are unsure, hang up and call back yourself."
+    "report": "Report this call",
+    "saved": "Scam prevented. You just saved yourself Rs 2,00,000.",
+    "uncertain": "SafeCall cannot hear the call. You decide based on their answers. If you are unsure, hang up and call back yourself.",
+    "exit": "Exit",
+    "leaveTitle": "Leave the safety check?",
+    "leaveText": "The caller may still be on the line.",
+    "stay": "Stay",
+    "leave": "Leave",
+    "onlyFamily": "Only your family knows this",
+    "hideWord": "Hide word",
+    "showWord": "Show word",
+    "hidden": "Word hidden",
+    "otherQuestion": "Ask a different question",
+    "checkedIn": "{name} checked in · {ago}",
+    "confirmCall": "Call {name} on the saved number to confirm",
+    "doInOrder": "Do these in order",
+    "never": "Never send money, OTP, or gift cards on a call like this."
   },
   "safe": {
-    "title": "It's really them. Carry on safely.",
-    "note": "Still, never send money in a hurry. You can always hang up and call back."
+    "title": "It's really them.",
+    "note": "If they still ask for money urgently, call them back on their saved number first.",
+    "back": "Back to home"
   },
   "install": {
     "title": "Keep SafeCall one tap away",
@@ -185,14 +235,17 @@
     "questions": "Your vault questions",
     "add": "Add question",
     "max": "You can keep up to 5 questions.",
-    "locked": "Locked with encryption on this phone",
+    "locked": "Locked on this phone. Only you can see the answers.",
     "howTitle": "How rotating safewords work",
     "how1": "Every family has a secret key. Each day, the key makes a new word. All family phones make the same word, even without internet.",
     "how2": "Even if today's word leaks, tomorrow's is different.",
     "how3": "Never post the word or the questions online.",
     "deleteConfirm": "Delete this question?",
     "minErr": "Keep at least 1 question.",
-    "how4": "The word changes at the same moment on every family phone, even if you live in different countries."
+    "how4": "The word changes at the same moment on every family phone, even if you live in different countries.",
+    "desc": "Your family word and private questions.",
+    "emptyTitle": "No questions yet",
+    "emptyText": "Add one your real family can answer."
   },
   "family": {
     "title": "Your family circle",
@@ -211,7 +264,10 @@
     "removeTitle": "Remove {name}?",
     "removeText": "They will no longer show in your family circle on this phone.",
     "call": "Call",
-    "syncNote": "Each phone keeps its own list. Check-ins from other phones appear when you mark them safe here."
+    "syncNote": "Each phone keeps its own list. Check-ins from other phones appear when you mark them safe here.",
+    "desc": "See who checked in. Invite and call family.",
+    "emptyTitle": "Only you so far",
+    "emptyText": "Invite the family members you want to protect."
   },
   "learn": {
     "title": "Learn to spot the scam",
@@ -238,7 +294,9 @@
       "Never prevent you from calling family",
       "Never force decisions in minutes"
     ],
-    "shareIntro": "SafeCall tip:"
+    "shareIntro": "SafeCall tip:",
+    "desc": "Three short lessons. Share them with family.",
+    "card": "lesson"
   },
   "demo": {
     "title": "Instant demo",
@@ -259,7 +317,8 @@
     "emergency": "In danger now? Call Nepal Police: 100",
     "subject": "Scam call report (AI voice clone)",
     "bodyNote": "The caller used a copied (AI-cloned) voice of a family member and failed our family safeword check.",
-    "family": "Family"
+    "family": "Family",
+    "demoWarn": "Demo mode: these buttons contact the real Nepal Police. Please don't call or send while testing."
   },
   "about": {
     "title": "About SafeCall",
@@ -278,9 +337,9 @@
     "threatT": "Threat model (what we protect against)",
     "t1": "Opportunistic voice-clone scammers",
     "t2": "Organized call-center fraud rings",
-    "t3": "Not: nation-state actors with real-time video deepfakes",
-    "t4": "Not: physically coerced family members",
-    "t5": "Not: compromised devices",
+    "t3": "Nation-state actors with real-time video deepfakes",
+    "t4": "Physically coerced family members",
+    "t5": "Compromised devices",
     "limitsT": "Limitations",
     "l1": "Requires both parent and child to set it up",
     "l2": "Safeword only works if the receiver uses it",
@@ -294,7 +353,10 @@
     "c3": "Built with AI assistance (Claude), reviewed by humans.",
     "c4": "Nepali and Hindi text was machine-assisted; native speaker review welcome.",
     "reset": "Erase all my SafeCall data",
-    "resetConfirm": "This deletes your family circle and vault from this phone. Continue?"
+    "resetConfirm": "This deletes your family circle and vault from this phone. Continue?",
+    "desc": "How SafeCall works, what it protects, and its limits.",
+    "protects": "Protects against",
+    "notProtects": "Does not protect against"
   },
   "notFound": {
     "title": "Page not found",
@@ -315,10 +377,10 @@
     "openDemo": "Open the demo",
     "scenarioT": "Test scenario",
     "steps": [
-      "On Home, tap the red “I'm getting a scary call RIGHT NOW” button.",
-      "Step 1: the caller does not know today's safeword. Tap “They DIDN'T know”.",
-      "Step 2: the caller fails the vault question. Tap “They got it wrong”.",
-      "Step 3: see “This is a SCAM”. Rajesh checked in safe from Dubai. Rs 2,00,000 saved."
+      "On Home, tap the red “Getting a scary call?” button.",
+      "Step 1: tap “They could not say it” (the caller did not know the family word).",
+      "Step 2: tap “They could not say it” again (wrong answer to the vault question).",
+      "Step 3: see “This call is likely a scam”, and that Rajesh checked in safe from Dubai."
     ],
     "threatT": "Threat model",
     "threat": "What SafeCall protects against, what it does not, and its limits:",
@@ -327,5 +389,16 @@
     "statsT": "Stats",
     "stat": "projected global losses to AI voice scams in 2026",
     "statNote": "A projection from public reports, not a live counter. Sources are on /about."
+  },
+  "toast": {
+    "dismiss": "Dismiss"
+  },
+  "offline": {
+    "banner": "You're offline — your family word still works"
+  },
+  "titles": {
+    "panic": "Safety check",
+    "onboarding": "Set up your family",
+    "demo": "Instant demo"
   }
 }

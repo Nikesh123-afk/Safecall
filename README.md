@@ -4,6 +4,9 @@
 
 Built for SafeSpace Hacks. Built in Nepal 🇳🇵.
 
+- **Live demo:** _add your Vercel link here_ → open `/demo`
+- **Source:** https://github.com/Nikesh123-afk/Safecall
+
 ## The problem, for one real kind of person
 
 Sita Sharma is 58 and lives in Kathmandu. Her son Rajesh works in Dubai. Her phone rings, showing Rajesh's number (it is spoofed). She hears his voice crying: *"Aamaa, I'm in jail, send Rs 2 lakh in 10 minutes."* The voice was cloned from a 3-second TikTok clip.
@@ -16,7 +19,9 @@ Nobody can reliably tell a cloned voice by ear. SafeCall changes the test from *
 
 ## Try it in 10 seconds
 
-Open **`/demo`**. It instantly loads the Sharma family and takes you to `/home`: you are Sita, Rajesh (son) checked in 1 hour ago from Dubai, Priya (daughter) 3 hours ago, and the vault questions are filled in. Then tap the red **"I'm getting a scary call RIGHT NOW"** button and step through the three-step check.
+Open **`/demo`**. It instantly loads the Sharma family and takes you to `/home`: you are Sita, Rajesh (son) checked in 1 hour ago from Dubai, Priya (daughter) 3 hours ago, and the vault questions are filled in. Then tap the red **"Getting a scary call?"** button and step through the three-step check: tap **"They could not say it"** twice to see the scam verdict, or **"They said it correctly"** to see the safe outcome.
+
+All demo data is synthetic. The demo family's phone numbers are all-zero numbers, so tapping "Call" never rings a real person. The Report page shows a warning in demo mode, because its buttons contact the real Nepal Police.
 
 The demo is stored in `localStorage` (`userName`, `familySeed` = `sharma01`, `familyMembers`, `vaultQuestions`, plus `userRole` and `userLastCheckIn` for Sita). It is kept apart from a real family's encrypted data, survives reloads, and a "DEMO MODE — no real data stored" banner stays at the top of every screen. Visiting `/demo` again resets it. **Exit demo** deletes every demo key.
 
@@ -29,15 +34,33 @@ On a desktop screen, a **For judges** button in the bottom-right corner opens th
 | `/` | Landing page, impact stats, how it works |
 | `/onboarding` | 5 steps: welcome → name and role → create or join a circle → 3 vault questions → invite (QR code + 6-digit code) |
 | `/home` | Panic button, today's word, family check-ins, "I'm safe" button |
-| `/panic` | 3 steps, one action per screen: breathe and ask the word → vault question → verdict |
+| `/panic` | Full-screen safety check, one instruction per screen, no scrolling on a 360×640 phone: ask the family word → ask a vault question → verdict with numbered actions. Exit asks before leaving |
 | `/safe-outcome` | The caller passed the check |
 | `/vault` | Today's and tomorrow's word, edit questions (up to 5) |
 | `/family` | Members, check-ins, real phone numbers, invite, remove (with confirmation) |
-| `/learn` | 3 swipeable lessons, shareable on WhatsApp |
+| `/learn` | 3 lessons in a swipe carousel with Previous/Next buttons, each shareable on WhatsApp |
 | `/report` | Pre-filled email report to Nepal Police Cyber Bureau |
 | `/about` | Sources, privacy, threat model, limitations, credits |
 
 The whole app is in English, नेपाली and हिन्दी (`src/locales/*.json`). A test makes sure every string exists in all three languages.
+
+## How SafeCall meets the judging criteria
+
+| Criterion | Where to look |
+| --- | --- |
+| **Safety benefit** | A named user (Sita, 58) and a named moment (a cloned voice demanding Rs 2 lakh). The check moves from "does it sound like him?" to "does the caller know our word?", which a voice clone cannot fake. The verdict tells her what to do, in order: hang up, call the real number, report |
+| **Practical functionality** | `/demo` works in seconds. The whole panic flow works offline. 18 automated tests cover the safeword algorithm, encryption, demo data and translations |
+| **Trust & responsible design** | No accounts, no analytics, no voice recording, vault encrypted on the phone, strict security headers. `/about` shows the threat model as "Protects against / Does not protect against", plus honest limitations. The verdict says "likely a scam" and "last check-in, not live location" rather than overclaiming |
+| **Clarity & UX** | Built for an older, stressed user: big type (16px minimum), 56px buttons, one instruction per panic screen in under 12 words, full Nepali and Hindi, works at 200% text size. Details below |
+
+## Design and accessibility
+
+- **One design system** (`src/design-tokens.css`): every colour, size, radius, shadow and timing is a token. Colour meaning is fixed: red = danger, blue = trust/safeword, green = safe, amber = caution. Status is never shown by colour alone; there is always an icon and a word.
+- **Checked in a browser at 320 and 360px wide, in all three languages:** no text under 16px, buttons at least 56px tall, tap targets at least 48px, WCAG AA contrast on every text element (body text 14:1), no sideways scrolling even at 200% text size, one h1 per page, no console errors.
+- **Panic flow:** fits a 360×640 screen (and 320×640) without scrolling. Decision buttons sit in the bottom 40% for one-handed use, with a short vibration on each tap and a "Hide word" eye toggle.
+- **Nepali and Hindi:** Noto Sans Devanagari, 15% taller lines, never letter-spaced. Page titles, buttons, errors, toasts and screen-reader labels are all translated.
+- **Motion:** only the panic button pulses. Everything respects "reduce motion".
+- **States:** loading skeletons, friendly empty states with one action, plain-language errors, an offline banner ("your family word still works"), and toasts that screen readers announce.
 
 ## How it works
 

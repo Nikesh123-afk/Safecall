@@ -1,6 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useRef, useState } from "react";
-import { AppShell, btnClass } from "@/components/eg/Shell";
+import { ArrowLeft, ArrowRight, Flag, MessageCircle, Mic, ShieldCheck } from "lucide-react";
+import { AppShell, PageHeader, usePageTitle } from "@/components/eg/Shell";
+import { Button } from "@/components/eg/Button";
+import { cn } from "@/lib/utils";
 import { useStore } from "@/lib/store";
 import { pageHead } from "@/lib/seo";
 
@@ -21,22 +24,25 @@ function Learn() {
   const { t, tl } = useStore();
   const cards = [
     {
-      e: "🎙️",
+      Icon: Mic,
       title: t("learn.c1t"),
       items: tl("learn.c1"),
-      tone: "bg-secondary-soft border-brand-blue",
+      tone: "border-trust bg-trust-tint",
+      icon: "text-trust",
     },
     {
-      e: "🚩",
+      Icon: Flag,
       title: t("learn.c2t"),
       items: tl("learn.c2"),
-      tone: "bg-primary-soft border-brand-red",
+      tone: "border-danger bg-danger-tint",
+      icon: "text-danger",
     },
     {
-      e: "👮",
+      Icon: ShieldCheck,
       title: t("learn.c3t"),
       items: tl("learn.c3"),
-      tone: "bg-success-soft border-brand-green",
+      tone: "border-safe bg-safe-tint",
+      icon: "text-safe",
     },
   ];
   const [i, setI] = useState(0);
@@ -47,20 +53,24 @@ function Learn() {
     setDx(0);
     setI((n + cards.length) % cards.length);
   };
+  usePageTitle(t("nav.learn"));
   const share = `https://wa.me/?text=${encodeURIComponent(`${t("learn.shareIntro")} ${card.title}\n• ${card.items.join("\n• ")}\n— SafeCall`)}`;
 
   return (
     <div className="space-y-4">
-      <h1 className="text-[2rem] font-black">{t("learn.title")}</h1>
-      <p className="text-muted-foreground">{t("learn.swipe")}</p>
+      <PageHeader title={t("learn.title")} desc={t("learn.desc")} />
+      <p className="text-small text-ink-secondary">{t("learn.swipe")}</p>
       <div className="overflow-hidden py-2" aria-live="polite">
         <article
-          className={`touch-pan-y select-none rounded-2xl border-2 p-5 shadow-soft ${card.tone}`}
+          className={cn("touch-pan-y select-none rounded-card border-2 p-4 shadow-card", card.tone)}
           style={{
             transform: `translateX(${dx}px) rotate(${dx / 25}deg)`,
-            transition: start.current === null ? "transform 200ms ease" : "none",
+            transition:
+              start.current === null ? "transform var(--duration-fade) var(--ease-out)" : "none",
           }}
           onPointerDown={(e) => {
+            // Let taps on the card's own button through; only drags on the card swipe it.
+            if ((e.target as HTMLElement).closest("a,button")) return;
             start.current = e.clientX;
             e.currentTarget.setPointerCapture(e.pointerId);
           }}
@@ -76,42 +86,42 @@ function Learn() {
             start.current = null;
             setDx(0);
           }}
-          aria-roledescription="card"
+          aria-roledescription={t("learn.card")}
           aria-label={`${i + 1} / ${cards.length}: ${card.title}`}
         >
-          <div aria-hidden="true" className="text-5xl">
-            {card.e}
-          </div>
-          <h2 className="mt-2 text-[1.6rem] font-extrabold leading-tight">{card.title}</h2>
+          <card.Icon className={cn("size-12", card.icon)} aria-hidden="true" />
+          <h2 className="mt-2 text-h2 font-bold">{card.title}</h2>
           <ul className="mt-4 space-y-3">
             {card.items.map((x) => (
-              <li key={x} className="grid grid-cols-[auto_minmax(0,1fr)] gap-3 text-lg">
+              <li key={x} className="flex gap-3">
                 <span aria-hidden="true">•</span>
-                <span>{x}</span>
+                <span className="min-w-0">{x}</span>
               </li>
             ))}
           </ul>
+          <Button asChild variant="trust" icon={MessageCircle} className="mt-4">
+            <a href={share} target="_blank" rel="noreferrer">
+              {t("common.share")} (WhatsApp)
+            </a>
+          </Button>
         </article>
       </div>
       <div className="flex justify-center gap-2" aria-hidden="true">
         {cards.map((_, k) => (
           <span
             key={k}
-            className={`h-3 rounded-full ${k === i ? "w-8 bg-secondary" : "w-3 bg-border"}`}
+            className={cn("h-3 rounded-chip", k === i ? "w-8 bg-trust" : "w-3 bg-line")}
           />
         ))}
       </div>
-      <div className="grid grid-cols-2 gap-2">
-        <button type="button" className={btnClass("muted")} onClick={() => go(i - 1)}>
-          ← {t("common.previous")}
-        </button>
-        <button type="button" className={btnClass("outline")} onClick={() => go(i + 1)}>
-          {t("common.next")} →
-        </button>
+      <div className="grid grid-cols-2 gap-3">
+        <Button variant="ghost" icon={ArrowLeft} onClick={() => go(i - 1)}>
+          {t("common.previous")}
+        </Button>
+        <Button variant="secondary" icon={ArrowRight} onClick={() => go(i + 1)}>
+          {t("common.next")}
+        </Button>
       </div>
-      <a href={share} target="_blank" rel="noreferrer" className={btnClass("success")}>
-        💬 {t("common.share")} (WhatsApp)
-      </a>
     </div>
   );
 }

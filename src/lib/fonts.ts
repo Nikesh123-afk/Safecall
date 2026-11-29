@@ -1,6 +1,7 @@
-// Inter for English, Noto Sans Devanagari for Nepali and Hindi (applied via :lang() in styles.css).
+// Inter for English, Noto Sans Devanagari for Nepali and Hindi (switched via :lang() in
+// design-tokens.css). Only the three weights the design uses; font-display: swap.
 export const FONTS_CSS =
-  "https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=Noto+Sans+Devanagari:wght@400;600;700;800;900&display=swap";
+  "https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap";
 
 /** Same cache name the service worker's StaleWhileRevalidate font route reads from. */
 const FONT_CACHE = "eg-fonts";

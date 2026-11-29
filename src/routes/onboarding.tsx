@@ -1,6 +1,29 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useId, useState, type ReactNode } from "react";
-import { TopBar, btnClass, Card } from "@/components/eg/Shell";
+import {
+  ArrowLeft,
+  ArrowRight,
+  CheckCircle2,
+  Home,
+  Lightbulb,
+  Lock,
+  Plus,
+  ShieldCheck,
+  Users,
+  XCircle,
+} from "lucide-react";
+import {
+  Card,
+  HELP,
+  INPUT,
+  LABEL,
+  Message,
+  PAGE,
+  TopBar,
+  usePageTitle,
+} from "@/components/eg/Shell";
+import { Button } from "@/components/eg/Button";
+import { cn } from "@/lib/utils";
 import { Confetti, InviteCard, ProgressDots } from "@/components/eg/Bits";
 import { LogoMark } from "@/components/eg/Logo";
 import { ROLES, useStore, type Role } from "@/lib/store";
@@ -16,30 +39,39 @@ export const Route = createFileRoute("/onboarding")({
   component: Onboarding,
 });
 
-const inputCls =
-  "min-h-14 w-full rounded-2xl border-2 border-input bg-card px-4 text-lg text-foreground placeholder:text-muted-foreground";
+const inputCls = INPUT;
 
+/** Label above (never placeholder-only), the input, helper text below, then any error. */
 function Field({
   label,
+  help,
   error,
   children,
 }: {
   label: string;
+  help?: string;
   error?: string;
-  children: (id: string, errId: string) => ReactNode;
+  children: (id: string, describedBy: string | undefined) => ReactNode;
 }) {
   const id = useId();
+  const helpId = `${id}-help`;
   const errId = `${id}-err`;
+  const describedBy = [help && helpId, error && errId].filter(Boolean).join(" ") || undefined;
   return (
     <div className="space-y-1">
-      <label htmlFor={id} className="block text-lg font-bold">
+      <label htmlFor={id} className={LABEL}>
         {label}
       </label>
-      {children(id, errId)}
-      {error && (
-        <p id={errId} role="alert" className="font-semibold text-primary">
-          ⚠️ {error}
+      {children(id, describedBy)}
+      {help && (
+        <p id={helpId} className={HELP}>
+          {help}
         </p>
+      )}
+      {error && (
+        <Message tone="danger" id={errId}>
+          {error}
+        </Message>
       )}
     </div>
   );
@@ -116,55 +148,54 @@ function Onboarding() {
     }
   };
 
+  const missing = errors["qa"] === t("onboarding.qaErr");
+  usePageTitle(t("titles.onboarding"));
+
   const title = (txt: string) => (
-    <h1
-      id="step-title"
-      tabIndex={-1}
-      className="text-[1.75rem] font-black leading-tight outline-hidden"
-    >
+    <h1 id="step-title" tabIndex={-1} className="text-h1 font-bold outline-hidden">
       {txt}
     </h1>
   );
 
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen bg-canvas">
       <TopBar />
-      <main id="main" className="mx-auto max-w-xl space-y-5 px-4 py-6">
+      <main id="main" className={cn(PAGE, "animate-eg-fade-in space-y-6 py-6")}>
         <ProgressDots step={step} total={5} />
 
         {step === 1 && (
-          <div className="space-y-5 text-center">
-            <LogoMark className="animate-eg-pop mx-auto h-28 w-28" />
+          <div className="space-y-6 text-center">
+            <LogoMark className="animate-eg-pop mx-auto size-28" />
             {title(t("onboarding.s1title"))}
-            <p className="text-lg">{t("onboarding.s1text")}</p>
+            <p>{t("onboarding.s1text")}</p>
             <div className="grid gap-3">
-              <button
-                type="button"
-                className={btnClass("primary")}
+              <Button
+                variant="trust"
+                icon={Plus}
                 onClick={() => {
                   setMode("create");
                   setStep(2);
                 }}
               >
                 {t("onboarding.startNew")}
-              </button>
-              <button
-                type="button"
-                className={btnClass("outline")}
+              </Button>
+              <Button
+                variant="secondary"
+                icon={Users}
                 onClick={() => {
                   setMode("join");
                   setStep(2);
                 }}
               >
                 {t("onboarding.joinExisting")}
-              </button>
+              </Button>
             </div>
           </div>
         )}
 
         {step === 2 && (
           <form
-            className="space-y-5"
+            className="space-y-6"
             onSubmit={(e) => {
               e.preventDefault();
               s2();
@@ -174,6 +205,7 @@ function Onboarding() {
             {title(t("onboarding.s2title"))}
             <Field
               label={t("onboarding.nameLabel")}
+              help={t("onboarding.nameHelp")}
               {...(errors["name"] ? { error: errors["name"] } : {})}
             >
               {(id, errId) => (
@@ -185,13 +217,14 @@ function Onboarding() {
                   autoComplete="given-name"
                   className={inputCls}
                   aria-invalid={!!errors["name"]}
-                  aria-describedby={errors["name"] ? errId : undefined}
+                  aria-describedby={errId}
                   maxLength={40}
                 />
               )}
             </Field>
             <Field
               label={t("onboarding.roleLabel")}
+              help={t("onboarding.roleHelp")}
               {...(errors["role"] ? { error: errors["role"] } : {})}
             >
               {(id, errId) => (
@@ -201,7 +234,7 @@ function Onboarding() {
                   onChange={(e) => setRole(e.target.value as Role)}
                   className={inputCls}
                   aria-invalid={!!errors["role"]}
-                  aria-describedby={errors["role"] ? errId : undefined}
+                  aria-describedby={errId}
                 >
                   <option value="">{t("onboarding.rolePh")}</option>
                   {ROLES.map((r) => (
@@ -218,34 +251,33 @@ function Onboarding() {
 
         {step === 3 && mode === "create" && (
           <form
-            className="space-y-5"
+            className="space-y-6"
             onSubmit={(e) => {
               e.preventDefault();
               s3();
             }}
           >
             {title(t("onboarding.s3createTitle"))}
-            <p className="text-lg">{t("onboarding.s3createText")}</p>
+            <p>{t("onboarding.s3createText")}</p>
             <Card className="grid grid-cols-2 gap-3 text-center">
               <div>
-                <p className="text-sm font-semibold text-muted-foreground">
+                <p className="text-small font-semibold text-ink-secondary">
                   {t("onboarding.familyKey")}
                 </p>
-                <p className="font-mono text-2xl font-black tracking-widest">{seed}</p>
+                <p className="font-mono text-h2 font-bold text-trust">{seed}</p>
               </div>
               <div>
-                <p className="text-sm font-semibold text-muted-foreground">
+                <p className="text-small font-semibold text-ink-secondary">
                   {t("onboarding.inviteCode")}
                 </p>
-                <p className="font-mono text-2xl font-black tracking-widest">
-                  {inviteCodeFor(seed)}
-                </p>
+                <p className="font-mono text-h2 font-bold text-trust">{inviteCodeFor(seed)}</p>
               </div>
             </Card>
-            <Field label={t("onboarding.familyNameLabel")}>
-              {(id) => (
+            <Field label={t("onboarding.familyNameLabel")} help={t("onboarding.familyNameHelp")}>
+              {(id, d) => (
                 <input
                   id={id}
+                  aria-describedby={d}
                   value={familyName}
                   onChange={(e) => setFamilyName(e.target.value)}
                   placeholder={t("onboarding.familyNamePh")}
@@ -260,7 +292,7 @@ function Onboarding() {
 
         {step === 3 && mode === "join" && (
           <form
-            className="space-y-5"
+            className="space-y-6"
             onSubmit={(e) => {
               e.preventDefault();
               s3();
@@ -268,9 +300,10 @@ function Onboarding() {
             noValidate
           >
             {title(t("onboarding.s3joinTitle"))}
-            <p className="text-lg">{t("onboarding.s3joinText")}</p>
+            <p>{t("onboarding.s3joinText")}</p>
             <Field
               label={t("onboarding.keyLabel")}
+              help={t("onboarding.keyHelp")}
               {...(errors["key"] ? { error: errors["key"] } : {})}
             >
               {(id, errId) => (
@@ -281,14 +314,15 @@ function Onboarding() {
                   maxLength={8}
                   autoCapitalize="characters"
                   autoComplete="off"
-                  className={`${inputCls} font-mono tracking-widest`}
+                  className={`${inputCls} font-mono`}
                   aria-invalid={!!errors["key"]}
-                  aria-describedby={errors["key"] ? errId : undefined}
+                  aria-describedby={errId}
                 />
               )}
             </Field>
             <Field
               label={t("onboarding.codeLabel")}
+              help={t("onboarding.codeHelp")}
               {...(errors["code"] ? { error: errors["code"] } : {})}
             >
               {(id, errId) => (
@@ -299,9 +333,9 @@ function Onboarding() {
                   maxLength={6}
                   inputMode="numeric"
                   autoComplete="one-time-code"
-                  className={`${inputCls} font-mono tracking-widest`}
+                  className={`${inputCls} font-mono`}
                   aria-invalid={!!errors["code"]}
-                  aria-describedby={errors["code"] ? errId : undefined}
+                  aria-describedby={errId}
                 />
               )}
             </Field>
@@ -311,7 +345,7 @@ function Onboarding() {
 
         {step === 4 && (
           <form
-            className="space-y-5"
+            className="space-y-6"
             onSubmit={(e) => {
               e.preventDefault();
               void s4();
@@ -319,13 +353,33 @@ function Onboarding() {
             noValidate
           >
             {title(t("onboarding.s4title"))}
-            <p className="text-lg">{t("onboarding.s4text")}</p>
+            <p>{t("onboarding.s4text")}</p>
+            <div className="space-y-2 rounded-card border-2 border-trust bg-trust-tint p-4">
+              <p className="flex items-center gap-2 font-bold">
+                <Lightbulb className="shrink-0 text-trust" aria-hidden="true" />
+                {t("onboarding.tipTitle")}
+              </p>
+              <p className="flex gap-2">
+                <CheckCircle2 className="shrink-0 text-safe" aria-hidden="true" />
+                <span>{t("onboarding.tipGood")}</span>
+              </p>
+              <p className="flex gap-2">
+                <XCircle className="shrink-0 text-danger" aria-hidden="true" />
+                <span>{t("onboarding.tipBad")}</span>
+              </p>
+            </div>
             {qa.map((x, i) => (
-              <Card key={i} className="space-y-3">
-                <Field label={t("onboarding.q", { n: i + 1 })}>
-                  {(id) => (
+              <Card key={i} className="space-y-4">
+                <Field
+                  label={t("onboarding.q", { n: i + 1 })}
+                  help={t("onboarding.qHelp")}
+                  {...(missing && !x.q.trim() ? { error: t("onboarding.qMissing") } : {})}
+                >
+                  {(id, d) => (
                     <input
                       id={id}
+                      aria-describedby={d}
+                      aria-invalid={missing && !x.q.trim()}
                       value={x.q}
                       onChange={(e) =>
                         setQa(qa.map((y, j) => (j === i ? { ...y, q: e.target.value } : y)))
@@ -336,10 +390,16 @@ function Onboarding() {
                     />
                   )}
                 </Field>
-                <Field label={t("onboarding.a", { n: i + 1 })}>
-                  {(id) => (
+                <Field
+                  label={t("onboarding.a", { n: i + 1 })}
+                  help={t("onboarding.aHelp")}
+                  {...(missing && !x.a.trim() ? { error: t("onboarding.aMissing") } : {})}
+                >
+                  {(id, d) => (
                     <input
                       id={id}
+                      aria-describedby={d}
+                      aria-invalid={missing && !x.a.trim()}
                       value={x.a}
                       onChange={(e) =>
                         setQa(qa.map((y, j) => (j === i ? { ...y, a: e.target.value } : y)))
@@ -353,31 +413,28 @@ function Onboarding() {
                 </Field>
               </Card>
             ))}
-            {errors["qa"] && (
-              <p role="alert" className="font-semibold text-primary">
-                ⚠️ {errors["qa"]}
-              </p>
-            )}
+            {errors["qa"] && !missing && <Message tone="danger">{errors["qa"]}</Message>}
             <NavButtons
               onBack={() => setStep(3)}
-              label={saving ? t("common.saving") : `🔒 ${t("onboarding.saveVault")}`}
-              disabled={saving}
+              label={t("onboarding.saveVault")}
+              icon={Lock}
+              loading={saving}
             />
           </form>
         )}
 
         {step === 5 && (
-          <div className="space-y-5 text-center">
+          <div className="space-y-6 text-center">
             <Confetti />
-            <div aria-hidden="true" className="animate-eg-pop text-7xl">
-              🛡️
-            </div>
+            <span className="mx-auto flex size-20 items-center justify-center rounded-chip bg-safe-tint">
+              <ShieldCheck className="size-10 text-safe" aria-hidden="true" />
+            </span>
             {title(t("onboarding.s5title"))}
-            <p className="text-lg">{t("onboarding.s5text")}</p>
+            <p>{t("onboarding.s5text")}</p>
             <InviteCard />
-            <Link to="/home" className={btnClass("primary")}>
-              {t("common.goHome")}
-            </Link>
+            <Button asChild variant="trust" icon={Home}>
+              <Link to="/home">{t("common.goHome")}</Link>
+            </Button>
           </div>
         )}
       </main>
@@ -388,21 +445,23 @@ function Onboarding() {
 function NavButtons({
   onBack,
   label,
-  disabled,
+  icon = ArrowRight,
+  loading = false,
 }: {
   onBack: () => void;
   label: string;
-  disabled?: boolean;
+  icon?: typeof ArrowRight;
+  loading?: boolean;
 }) {
   const { t } = useStore();
   return (
     <div className="grid gap-3 pt-2">
-      <button type="submit" className={btnClass("primary")} disabled={disabled}>
+      <Button type="submit" variant="trust" icon={icon} loading={loading}>
         {label}
-      </button>
-      <button type="button" className={btnClass("muted")} onClick={onBack} disabled={disabled}>
-        ← {t("common.back")}
-      </button>
+      </Button>
+      <Button variant="ghost" icon={ArrowLeft} onClick={onBack} disabled={loading}>
+        {t("common.back")}
+      </Button>
     </div>
   );
 }

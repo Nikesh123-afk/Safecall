@@ -83,7 +83,9 @@ export function seedDemoStorage(now: number): void {
       name: "Rajesh",
       role: "Son",
       place: "Dubai",
-      phone: "+971501234567",
+      // Synthetic demo numbers (all-zero subscriber part): a judge tapping "Call" must never
+      // ring a real person. Hackathon rule: synthetic examples only.
+      phone: "+971500000000",
       lastCheckIn: now - 60 * 60000,
     },
     {
@@ -91,7 +93,7 @@ export function seedDemoStorage(now: number): void {
       name: "Priya",
       role: "Daughter",
       place: "Kathmandu",
-      phone: "+9779801234567",
+      phone: "+9779800000000",
       lastCheckIn: now - 3 * 3600000,
     },
   ];
