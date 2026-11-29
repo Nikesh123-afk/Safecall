@@ -1,0 +1,115 @@
+/*
+ * The panic flow as Sita uses it, with the real screens, in demo mode (the Sharma family).
+ * Covers the safety rules: a correct word alone never passes, missing the word but answering
+ * the question asks for a call-back first, and "Warn my family" appears after hanging up.
+ */
+import { beforeEach, describe, expect, it } from "vitest";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { webcrypto } from "node:crypto";
+import {
+  Outlet,
+  RouterProvider,
+  createMemoryHistory,
+  createRootRoute,
+  createRoute,
+  createRouter,
+} from "@tanstack/react-router";
+import { StoreProvider, seedDemoStorage } from "@/lib/store";
+import { ToastProvider } from "@/components/eg/Toast";
+import { Route as PanicRoute } from "@/routes/panic";
+import { Route as SafeRoute } from "@/routes/safe-outcome";
+import en from "@/locales/en.json";
+
+if (!globalThis.crypto?.subtle) Object.defineProperty(globalThis, "crypto", { value: webcrypto });
+
+/** The real panic and outcome screens in a small router (no HTML shell, no service worker). */
+async function open(path = "/panic") {
+  const root = createRootRoute({
+    component: () => (
+      <StoreProvider>
+        <ToastProvider>
+          <Outlet />
+        </ToastProvider>
+      </StoreProvider>
+    ),
+  });
+  const stub = (p: string) =>
+    createRoute({ getParentRoute: () => root, path: p, component: () => <p>{p}</p> });
+  const tree = root.addChildren([
+    createRoute({
+      getParentRoute: () => root,
+      path: "/panic",
+      component: PanicRoute.options.component!,
+    }),
+    createRoute({
+      getParentRoute: () => root,
+      path: "/safe-outcome",
+      validateSearch: SafeRoute.options.validateSearch!,
+      component: SafeRoute.options.component!,
+    }),
+    stub("/home"),
+    stub("/report"),
+  ]);
+  const router = createRouter({
+    routeTree: tree,
+    history: createMemoryHistory({ initialEntries: [path] }),
+  });
+  await act(async () => {
+    render(<RouterProvider router={router} />);
+  });
+  return router;
+}
+
+const tap = async (name: string) => {
+  const el = await screen.findByRole("button", { name: new RegExp(name, "i") });
+  await act(async () => {
+    fireEvent.click(el);
+  });
+};
+
+beforeEach(() => {
+  cleanup();
+  localStorage.clear();
+  seedDemoStorage(Date.now());
+});
+
+describe("panic flow", () => {
+  it("asks a backup question even when the word was right", async () => {
+    await open();
+    await screen.findByText(en.panic.breathe);
+    await tap(en.panic.knew);
+    expect(await screen.findByText(en.panic.q2titleOk)).toBeTruthy();
+    // The backup answer is shown so Sita can check it.
+    expect(screen.getByText(/Hari Bahadur|Captain Kera|Pani puri/)).toBeTruthy();
+  });
+
+  it("word right + answer right: it's really them", async () => {
+    const router = await open();
+    await tap(en.panic.knew);
+    await screen.findByText(en.panic.q2titleOk);
+    await tap(en.panic.knew);
+    expect(await screen.findByText(en.safe.title)).toBeTruthy();
+    expect(router.state.location.search).toEqual({});
+  });
+
+  it("word wrong + answer right: call them back first", async () => {
+    await open();
+    await tap(en.panic.didnt);
+    await screen.findByText(en.panic.q2title);
+    await tap(en.panic.knew);
+    expect(await screen.findByText(en.safe.partialTitle)).toBeTruthy();
+    expect(screen.getByText(en.safe.partialNote)).toBeTruthy();
+  });
+
+  it("word right + answer wrong: likely a scam, then warn the family", async () => {
+    await open();
+    await tap(en.panic.knew);
+    await tap(en.panic.didnt);
+    expect(await screen.findByText(en.panic.scam)).toBeTruthy();
+    // Rajesh's latest check-in from the demo family.
+    expect(screen.getByText(/Rajesh checked in/)).toBeTruthy();
+    await tap(en.panic.hangup);
+    await tap(en.panic.warn);
+    expect((await screen.findAllByText(en.panic.warnedDemo)).length).toBeGreaterThan(0);
+  });
+});

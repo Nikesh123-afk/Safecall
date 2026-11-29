@@ -48,7 +48,7 @@ It is built for Sita: 58, a basic Android phone, reading Nepali first, hands sha
 - **Privacy:** everything private is encrypted on the phone (AES-GCM 256 with the Web Crypto API). No accounts, no analytics, no voice recording. Strict security headers block third-party scripts.
 - **Design system:** a single token file defines every colour, size and timing, with fixed colour meanings: red for danger, blue for the family word, green for safe. We checked it in a browser at 320px and 360px wide in all three languages: no text under 16px, contrast above WCAG AA everywhere, and no sideways scrolling even at 200% text size.
 - **Languages:** every screen, button, error, toast and screen-reader label is translated, with Mukta and Noto Serif Devanagari and extra line height for Nepali and Hindi.
-- **Tests:** 28 automated tests cover the word algorithm (checked against Node's crypto), encryption, demo data and translation coverage. GitHub Actions runs lint, type checks, tests and a build on every push.
+- **Tests:** 34 automated tests cover the word algorithm (checked against Node's crypto), encryption, two phones syncing through a stand-in server (join, check-ins, alerts, code changes, removal, offline catch-up), the panic flow screens, demo data and translation coverage. GitHub Actions runs lint, type checks, tests and a build on every push.
 
 ## Challenges we ran into
 
