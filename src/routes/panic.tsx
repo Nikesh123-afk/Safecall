@@ -199,7 +199,11 @@ function Panic() {
   const [warned, setWarned] = useState(false);
   const [warning, setWarning] = useState(false);
   const grace = data.circle ? graceWord(data.circle.seed, now) : null;
-  const [hideWord, setHideWord] = useState(false);
+  // Hidden until Sita taps: a scammer may say "I forgot, read it to me", and a word in big
+  // letters on screen is easy to read out by mistake. The caller must always say it first.
+  const [hideWord, setHideWord] = useState(true);
+  // "They asked ME for the word": a real family member never does, so it goes straight to scam.
+  const [askedMe, setAskedMe] = useState(false);
   const { word } = useSafeword();
   // Start on a random vault question; "Ask a different question" moves to the next one.
   const [qIndex, setQIndex] = useState(() =>
@@ -265,7 +269,25 @@ function Panic() {
       <FlowBar step={step} />
 
       {step === 1 && (
-        <StepLayout key="s1" actions={decisions(afterWord(false), afterWord(true))}>
+        <StepLayout
+          key="s1"
+          actions={
+            <>
+              {decisions(afterWord(false), afterWord(true))}
+              <Button
+                variant="ghost"
+                icon={ShieldAlert}
+                className="text-on-color hover:bg-trust-hover"
+                onClick={decide(() => {
+                  setAskedMe(true);
+                  setStep(3);
+                })}
+              >
+                {t("panic.askedMe")}
+              </Button>
+            </>
+          }
+        >
           <div className="flex items-center gap-3">
             <BreathCircle />
             <h1
@@ -280,27 +302,30 @@ function Panic() {
           <div className="rounded-card bg-surface p-3 shadow-card">
             <div className="flex items-center gap-2">
               <Lock className="size-5 shrink-0 text-trust" aria-hidden="true" />
-              <p className="min-w-0 flex-1 text-small font-semibold text-ink-secondary">
-                {t("panic.onlyFamily")}
+              <p className="min-w-0 flex-1 text-small font-semibold text-ink">
+                {t("panic.neverSay")}
               </p>
-              <button
-                type="button"
-                onClick={() => setHideWord((v) => !v)}
-                aria-pressed={hideWord}
-                aria-label={hideWord ? t("panic.showWord") : t("panic.hideWord")}
-                title={hideWord ? t("panic.showWord") : t("panic.hideWord")}
-                className="pressable flex size-12 shrink-0 items-center justify-center rounded-button text-trust hover:bg-trust-tint"
-              >
-                {hideWord ? <Eye aria-hidden="true" /> : <EyeOff aria-hidden="true" />}
-              </button>
+              {!hideWord && (
+                <button
+                  type="button"
+                  onClick={() => setHideWord(true)}
+                  aria-label={t("panic.hideWord")}
+                  title={t("panic.hideWord")}
+                  className="pressable flex size-12 shrink-0 items-center justify-center rounded-button text-trust hover:bg-trust-tint"
+                >
+                  <EyeOff aria-hidden="true" />
+                </button>
+              )}
             </div>
             {hideWord ? (
-              <p
-                className="text-safeword font-bold text-ink-secondary"
-                aria-label={t("panic.hidden")}
+              <Button
+                variant="secondary"
+                icon={Eye}
+                className="mt-2"
+                onClick={() => setHideWord(false)}
               >
-                <span aria-hidden="true">• • • • •</span>
-              </p>
+                {t("panic.showWord")}
+              </Button>
             ) : (
               <p
                 lang="en"
@@ -394,6 +419,7 @@ function Panic() {
                 {t("panic.scam")}
               </h1>
             </div>
+            {askedMe && <p className="font-semibold text-ink">{t("panic.askedMeWhy")}</p>}
 
             <div className="rounded-card border-2 border-safe bg-safe-tint p-3">
               {latest && latest.lastCheckIn !== null ? (

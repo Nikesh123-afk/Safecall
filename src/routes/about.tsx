@@ -43,6 +43,18 @@ function About() {
       l: t("about.src3"),
       h: "https://www.mcafee.com/blogs/privacy-identity-protection/artificial-imposters-cybercriminals-turn-to-ai-voice-cloning-for-a-new-breed-of-scam/",
     },
+    {
+      l: t("about.src4"),
+      h: "https://english.onlinekhabar.com/cyber-fraud-surges-targeting-nepalis.html",
+    },
+    {
+      l: t("about.src5"),
+      h: "https://www.lokmattimes.com/maharashtra/mumbai-businessman-loses-rs-80000-in-ai-voice-cloning-scam-a505",
+    },
+    {
+      l: t("about.src6"),
+      h: "https://www.malwarebytes.com/blog/news/2026/06/americans-lost-nearly-900-million-to-ai-powered-scams-fbi-says",
+    },
   ];
   return (
     <div className="min-h-screen bg-canvas">
@@ -88,7 +100,7 @@ function About() {
         <Sec title={t("about.threatT")}>
           <h3 className="font-bold text-safe">{t("about.protects")}</h3>
           <ul className="space-y-3">
-            {["t1", "t2"].map((k) => (
+            {["t1", "t6", "t2"].map((k) => (
               <li key={k} className="flex gap-3 font-semibold">
                 <CheckCircle2 className="shrink-0 text-safe" aria-hidden="true" />
                 <span>{t(`about.${k}`)}</span>
@@ -107,7 +119,7 @@ function About() {
         </Sec>
         <Sec title={t("about.limitsT")}>
           <ul className="list-disc space-y-2 pl-6">
-            {["l1", "l2", "l3", "l4", "l5", "l6"].map((k) => (
+            {["l1", "l2", "l3", "l7", "l8", "l4", "l5", "l6"].map((k) => (
               <li key={k}>{t(`about.${k}`)}</li>
             ))}
           </ul>

@@ -68,6 +68,20 @@ describe("safeword rotation", () => {
     expect(graceWord(seed, Date.parse("2026-11-29T15:00:00Z"))).toBeNull();
   });
 
+  it("gives Kathmandu and Dubai the same word even when their calendar dates differ", () => {
+    const seed = "ABCD2345EFGH6789";
+    // The same moment: 01:00 on 30 Nov in Kathmandu (UTC+5:45) is 23:15 on 29 Nov in Dubai (UTC+4).
+    const kathmandu = Date.parse("2026-11-30T01:00:00+05:45");
+    const dubai = Date.parse("2026-11-29T23:15:00+04:00");
+    expect(kathmandu).toBe(dubai);
+    expect(safewordFor(seed, kathmandu)).toBe(safewordFor(seed, dubai));
+    // Both phones also switch together at 00:00 UTC: 05:45 in Kathmandu, 04:00 in Dubai.
+    const ktmSwitch = nextSafewordChange(Date.parse("2026-11-30T05:00:00+05:45"));
+    const dxbSwitch = nextSafewordChange(Date.parse("2026-11-30T03:15:00+04:00"));
+    expect(ktmSwitch.toISOString()).toBe("2026-11-30T00:00:00.000Z");
+    expect(dxbSwitch.toISOString()).toBe(ktmSwitch.toISOString());
+  });
+
   it("has a pool of exactly 500 unique, easy-to-say words", () => {
     expect(WORDS).toHaveLength(500);
     expect(new Set(WORDS).size).toBe(500);

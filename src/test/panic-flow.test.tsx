@@ -101,6 +101,21 @@ describe("panic flow", () => {
     expect(screen.getByText(en.safe.partialNote)).toBeTruthy();
   });
 
+  it("hides the family word until Sita taps to see it", async () => {
+    await open();
+    await screen.findByText(en.panic.neverSay);
+    expect(screen.queryByTestId("panic-safeword")).toBeNull();
+    await tap(en.panic.showWord);
+    expect(screen.getByTestId("panic-safeword").textContent).toBeTruthy();
+  });
+
+  it("caller asks Sita for the word: straight to likely scam", async () => {
+    await open();
+    await tap(en.panic.askedMe);
+    expect(await screen.findByText(en.panic.scam)).toBeTruthy();
+    expect(screen.getByText(en.panic.askedMeWhy)).toBeTruthy();
+  });
+
   it("word right + answer wrong: likely a scam, then warn the family", async () => {
     await open();
     await tap(en.panic.knew);

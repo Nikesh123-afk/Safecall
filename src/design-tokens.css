@@ -40,20 +40,18 @@
   --shadow: 0 2px 8px rgb(20 33 61 / 0.08);
 
   /* ---- Type. ----
-     Body: Atkinson Hyperlegible Next, drawn by the Braille Institute for readers with low
-     vision (Sita, 58). Nepali/Hindi body: Mukta, a humanist Devanagari face.
-     Headings: Fraunces, a warm serif; Nepali/Hindi headings: Noto Serif Devanagari.
-     Devanagari fallbacks are only fonts that ship Devanagari (Nirmala UI / Mangal on Windows,
-     Kohinoor on Apple, Noto on Android). */
-  --font-latin: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", system-ui, sans-serif;
+     The phone's own system font everywhere, nothing downloaded: San Francisco on iPhone
+     (-apple-system), Roboto on Android, Segoe UI on Windows. These fonts have no Devanagari,
+     so Nepali and Hindi letters fall through to the phone's own Devanagari font
+     (Kohinoor on Apple, Noto Sans Devanagari on Android, Nirmala UI on Windows). */
+  --font-latin:
+    -apple-system, BlinkMacSystemFont, system-ui, "SF Pro Text", Roboto, "Segoe UI",
+    "Helvetica Neue", Arial, sans-serif;
   --font-devanagari:
-    "Mukta", "Noto Sans Devanagari", "Nirmala UI", "Mangal", "Kohinoor Devanagari", system-ui,
-    sans-serif;
-  --font-display-latin: "Fraunces", Georgia, "Times New Roman", serif;
-  --font-display-devanagari:
-    "Noto Serif Devanagari", "Mukta", "Nirmala UI", "Kohinoor Devanagari", Georgia, serif;
+    -apple-system, BlinkMacSystemFont, system-ui, Roboto, "Kohinoor Devanagari",
+    "Noto Sans Devanagari", "Nirmala UI", "Mangal", sans-serif;
   --font-body: var(--font-latin);
-  --font-heading: var(--font-display-latin);
+  --font-heading: var(--font-latin);
   /* Line-height multiplier: 1 for English, 1.15 for Nepali and Hindi (see :lang below). */
   --lh-scale: 1;
 
@@ -65,11 +63,11 @@
   --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
-/* Nepali and Hindi: Devanagari font first, and 15% more line height for tall vowel marks. */
+/* Nepali and Hindi: Devanagari fonts in the stack, and 15% more line height for tall vowel marks. */
 :root:lang(ne),
 :root:lang(hi) {
   --font-body: var(--font-devanagari);
-  --font-heading: var(--font-display-devanagari);
+  --font-heading: var(--font-devanagari);
   --lh-scale: 1.15;
 }
 

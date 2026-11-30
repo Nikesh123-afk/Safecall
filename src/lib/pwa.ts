@@ -1,5 +1,3 @@
-import { cacheFontsForOffline } from "./fonts";
-
 // Single registration point for the offline service worker. Never registers in dev or inside
 // iframes, and unregisters stale workers there. Add ?sw=off to any URL to turn it off.
 function refused(): boolean {
@@ -59,7 +57,8 @@ export async function registerOffline() {
     } catch {
       /* page cache is best effort */
     }
-    await cacheFontsForOffline().catch(() => undefined);
+    // Old versions downloaded Google Fonts; the app now uses the phone's own fonts.
+    await caches.delete("eg-fonts").catch(() => undefined);
   } catch (err) {
     console.warn("SafeCall offline mode unavailable", err);
   }

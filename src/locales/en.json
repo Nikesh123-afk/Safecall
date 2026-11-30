@@ -62,8 +62,8 @@
     "days": "{n} days ago"
   },
   "landing": {
-    "headline": "SafeCall stops voice-clone scam calls in under a minute.",
-    "sub": "Built for Nepali families with loved ones working abroad.",
+    "headline": "Is it really your family calling? Check in under a minute.",
+    "sub": "For Nepali families with loved ones abroad. It works whether the caller uses a cloned voice, a hacked WhatsApp or a fake embassy number.",
     "protect": "Protect my family",
     "demo": "Try instant demo",
     "continueHome": "Open my SafeCall",
@@ -74,8 +74,8 @@
     "withTitle": "With SafeCall",
     "with": "Sita taps one big button. She asks for today's family word. The caller cannot say it. She sees Rajesh checked in from Dubai. She hangs up. Nothing is lost.",
     "statsTitle": "Why this matters now",
-    "stat1": "Projected 2026 losses to AI voice scams",
-    "stat2": "South Asians affected by AI scams",
+    "stat1": "AI-related scam losses reported to the FBI in 2025",
+    "stat2": "of Indian adults faced, or know someone who faced, an AI voice scam (2023 survey)",
     "stat3": "Audio needed to clone your voice",
     "stat3v": "3 seconds",
     "statsNote": "Figures from public reports. See sources on the About page.",
@@ -84,8 +84,8 @@
     "how1": "Set a few questions only your family can answer. They stay on your phone, locked.",
     "how2t": "A scary call comes in",
     "how2": "Someone sounds like your child and asks for money fast. Tap the big red button.",
-    "how3t": "Verification stops the scam",
-    "how3": "Ask for today's family word. A fake voice cannot know it.",
+    "how3t": "The check catches the scam",
+    "how3": "Ask for today's family word. A scammer won't know it, whatever voice or account they use.",
     "footerBuilt": "Built in Nepal",
     "footerPrivacy": "Your family's answers stay on your phone.",
     "about": "About",
@@ -240,7 +240,6 @@
     "leaveText": "The caller may still be on the line.",
     "stay": "Stay",
     "leave": "Leave",
-    "onlyFamily": "Only your family knows this",
     "hideWord": "Hide word",
     "showWord": "Show word",
     "hidden": "Word hidden",
@@ -254,7 +253,10 @@
     "warn": "Warn my family",
     "warned": "Your family has been warned.",
     "warnedDemo": "Demo: your family would now see a warning on their phones.",
-    "warnFail": "Could not send. Check the internet and try again."
+    "warnFail": "Could not send. Check the internet and try again.",
+    "neverSay": "Never say it first. The caller must say it.",
+    "askedMe": "They asked ME for the word",
+    "askedMeWhy": "Your real family would never ask you for the word."
   },
   "safe": {
     "title": "It's really them.",
@@ -373,14 +375,14 @@
   },
   "about": {
     "title": "About SafeCall",
-    "crisisT": "The 2026 crisis",
-    "crisis": "Voice-cloning tools are cheap and easy. Scammers copy a voice from a short clip and call parents pretending to be their child in trouble.",
+    "crisisT": "The problem",
+    "crisis": "Nepalis abroad are already targeted. Their WhatsApp accounts are hacked, then relatives at home get calls and messages saying \"I am in trouble, send money now\", sometimes from people pretending to be the Nepal Embassy. Cheap voice-cloning tools are the next step: a scammer can copy a voice from a short clip. We have not yet found a reported case in Nepal of money stolen with a cloned family voice. SafeCall is built so one check works against all of these.",
     "src1": "Deloitte: generative AI could push US fraud losses to $40B by 2027",
     "src2": "FBI IC3 public warning on AI voice and video fraud",
     "src3": "McAfee “Beware the Artificial Impostor” voice-clone survey",
     "statsNote": "The figures on our home page come from these and similar public reports. Exact numbers vary by source; treat them as estimates.",
     "whyT": "Why safewords work",
-    "why": "AI can copy how someone sounds. It cannot copy what only your family knows. SafeCall checks knowledge, not voice. A word that changes every day is useless to a scammer even if one leaks.",
+    "why": "AI can copy how someone sounds. A hacker can take over their WhatsApp. Neither gives them today's family word or the answer to a private question. SafeCall checks knowledge, not voice. The word changes every day, so a word that leaks stops working the next day.",
     "privacyT": "Our privacy commitment",
     "p1": "Your vault is encrypted on your phone (AES-256). When family sync is on, only locked data is sent: the server never sees your family key, words, names or answers.",
     "p2": "Voice samples are never recorded or stored.",
@@ -400,14 +402,20 @@
     "l6": "Demo statistics are estimates from public reports",
     "creditsT": "Credits",
     "c1": "Built with React, TanStack, Tailwind CSS, Radix UI, Lucide icons, qrcode.react, Workbox and Supabase.",
-    "c2": "Fonts: Atkinson Hyperlegible Next (made for low vision), Mukta, Fraunces and Noto Serif Devanagari (Google Fonts).",
+    "c2": "Fonts: your phone's own fonts (San Francisco on iPhone, Roboto on Android). Nothing is downloaded.",
     "c3": "AI tools used: Lovable generated the first version of the code; Claude helped with code, design and translation. Everything was reviewed by humans.",
     "c4": "Nepali and Hindi text was machine-assisted; native speaker review welcome.",
     "reset": "Erase all my SafeCall data",
     "resetConfirm": "This deletes your family circle and vault from this phone. Continue?",
     "desc": "How SafeCall works, what it protects, and its limits.",
     "protects": "Protects against",
-    "notProtects": "Does not protect against"
+    "notProtects": "Does not protect against",
+    "src4": "Onlinekhabar: hacked WhatsApp accounts of Nepalis abroad used to ask relatives for money",
+    "src5": "Mumbai, 2024: a father paid Rs 80,000 after hearing his Dubai-based son's cloned voice",
+    "src6": "FBI 2025 report: $893M in AI-related losses, over $5M from voice-clone \"distress\" calls",
+    "t6": "Hacked WhatsApp or Facebook accounts asking for money",
+    "l7": "Anyone who sees your family code or its QR code can work out every future word. Keep it private. If it leaks, use \"Change family code\".",
+    "l8": "Someone guessing at random gets the word right about 1 time in 500. That is why SafeCall always asks a private question too."
   },
   "notFound": {
     "title": "Page not found",
@@ -417,29 +425,6 @@
     "title": "This page did not open",
     "text": "Something went wrong. Please try again or go home.",
     "retry": "Try again"
-  },
-  "judges": {
-    "button": "For judges",
-    "title": "For judges",
-    "intro": "Test SafeCall in under a minute.",
-    "close": "Close",
-    "quickT": "Quick start",
-    "quick": "Open /demo. It loads the Sharma family instantly. You are Sita, a mother in Kathmandu.",
-    "openDemo": "Open the demo",
-    "scenarioT": "Test scenario",
-    "steps": [
-      "On Home, tap the red “Getting a scary call?” button.",
-      "Step 1: tap “They could not say it” (the caller did not know the family word).",
-      "Step 2: tap “They could not say it” again (wrong answer to the vault question).",
-      "Step 3: see “This call is likely a scam”, and that Rajesh checked in safe from Dubai."
-    ],
-    "threatT": "Threat model",
-    "threat": "What SafeCall protects against, what it does not, and its limits:",
-    "sourceT": "Source code",
-    "source": "View on GitHub",
-    "statsT": "Stats",
-    "stat": "projected global losses to AI voice scams in 2026",
-    "statNote": "A projection from public reports, not a live counter. Sources are on /about."
   },
   "toast": {
     "dismiss": "Dismiss"

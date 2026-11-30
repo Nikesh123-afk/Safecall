@@ -1,9 +1,11 @@
 // Social-sharing card. The server rewrites these relative image paths to absolute URLs on
 // every page (src/server.ts), because WhatsApp, Facebook and X ignore relative og:image paths.
 export const SHARE_IMAGE = "/og-image.png";
-export const SHARE_TITLE = "SafeCall — Defeating AI voice-clone scams";
-export const SHARE_DESCRIPTION = "Your family's voice is no longer proof. Protect them.";
-const SHARE_ALT = "A white SafeCall shield on a red background: Defeating AI voice-clone scams.";
+export const SHARE_TITLE = "SafeCall — Is it really your family calling?";
+export const SHARE_DESCRIPTION =
+  "Check a scary 'family emergency' call in under a minute: cloned voice, hacked WhatsApp or fake embassy call.";
+const SHARE_ALT =
+  "A white SafeCall shield on a red background: Is it really your family calling? Check a scary call in under a minute.";
 
 /**
  * Page <title>, description and the full OpenGraph + Twitter card. Every page carries the shield

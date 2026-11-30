@@ -12,11 +12,9 @@ import { useEffect, useState, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { StoreProvider, useStore } from "../lib/store";
-import { JudgesPanel } from "../components/eg/JudgesPanel";
 import { ToastProvider } from "../components/eg/Toast";
 import { registerOffline } from "../lib/pwa";
 import { translate, type Lang } from "../lib/i18n";
-import { FONTS_CSS } from "../lib/fonts";
 import { SHARE_DESCRIPTION, SHARE_TITLE } from "../lib/seo";
 import { Home, RotateCcw, SearchX, TriangleAlert } from "lucide-react";
 import { Button } from "../components/eg/Button";
@@ -119,11 +117,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
       { rel: "apple-touch-icon", href: "/icon-192.png" },
       { rel: "manifest", href: "/manifest.webmanifest" },
-      { rel: "preconnect", href: "https://fonts.googleapis.com" },
-      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
-      // Google Fonts: Atkinson Hyperlegible Next + Fraunces (English), Mukta + Noto Serif Devanagari (Nepali, Hindi). See src/lib/fonts.ts.
-      { rel: "preload", as: "style", href: FONTS_CSS },
-      { rel: "stylesheet", href: FONTS_CSS },
     ],
   }),
   shellComponent: RootShell,
@@ -178,7 +171,6 @@ function RootComponent() {
         <ToastProvider>
           <SkipLink />
           <Outlet />
-          <JudgesPanel />
         </ToastProvider>
       </StoreProvider>
     </QueryClientProvider>

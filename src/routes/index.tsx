@@ -123,7 +123,7 @@ function Landing() {
     { tt: t("landing.how3t"), d: t("landing.how3") },
   ];
   const stats = [
-    { v: "$16B", l: t("landing.stat1") },
+    { v: "$893M", l: t("landing.stat1") },
     { v: "47%", l: t("landing.stat2") },
     { v: t("landing.stat3v"), l: t("landing.stat3") },
   ];

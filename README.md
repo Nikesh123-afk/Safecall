@@ -1,6 +1,6 @@
 # SafeCall
 
-**Your family's voice is no longer proof.** SafeCall protects South Asian families from AI voice-clone scam calls. It checks what the caller _knows_, not how they _sound_.
+**Is it really your family calling?** When a call or message says a relative abroad is in trouble, SafeCall helps a parent check in under a minute, whether it's a cloned voice, a hacked WhatsApp or a fake embassy call. It checks what the caller _knows_, not how they _sound_.
 
 Built for SafeSpace Hacks. Built in Nepal.
 
@@ -25,8 +25,6 @@ All demo data is synthetic. The demo family's phone numbers are all-zero numbers
 
 The demo is stored in `localStorage` (`userName`, `familySeed` = `sharma01`, `familyMembers`, `vaultQuestions`, plus `userRole` and `userLastCheckIn` for Sita). It is kept apart from a real family's encrypted data, survives reloads, and a "DEMO MODE — no real data stored" banner stays at the top of every screen. Visiting `/demo` again resets it. **Exit demo** deletes every demo key.
 
-On a desktop screen, a **For judges** button in the bottom-right corner opens the same quick guide: the demo, the test scenario, the threat model and the source code. Phones never show it.
-
 ## Screens
 
 | Route           | Purpose                                                                                                                                                                                     |
@@ -46,19 +44,20 @@ The whole app is in English, नेपाली and हिन्दी (`src/loc
 
 ## How SafeCall meets the judging criteria
 
-| Criterion                      | Where to look                                                                                                                                                                                                                                                                                                     |
-| ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Safety benefit**             | A named user (Sita, 58) and a named moment (a cloned voice demanding Rs 2 lakh). The check moves from "does it sound like him?" to "does the caller know our word?", which a voice clone cannot fake. The verdict tells her what to do, in order: hang up, call the real number, report                           |
-| **Practical functionality**    | `/demo` works in seconds. The whole panic flow works offline. 18 automated tests cover the safeword algorithm, encryption, demo data and translations                                                                                                                                                             |
-| **Trust & responsible design** | No accounts, no analytics, no voice recording, vault encrypted on the phone, strict security headers. `/about` shows the threat model as "Protects against / Does not protect against", plus honest limitations. The verdict says "likely a scam" and "last check-in, not live location" rather than overclaiming |
-| **Clarity & UX**               | Built for an older, stressed user: big type (16px minimum), 56px buttons, one instruction per panic screen in under 12 words, full Nepali and Hindi, works at 200% text size. Details below                                                                                                                       |
+| Criterion                      | Where to look                                                                                                                                                                                                                                                                                                                                                                                                              |
+| ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Safety benefit**             | A named user (Sita, 58) and a named moment (a cloned voice demanding Rs 2 lakh). The check moves from "does it sound like him?" to "does the caller know our word?", which a cloned voice or a hacked WhatsApp account doesn't reveal. The word stays hidden until tapped, and a caller who asks Sita for the word is treated as a scam. The verdict tells her what to do, in order: hang up, call the real number, report |
+| **Practical functionality**    | `/demo` works in seconds. The whole panic flow works offline. 37 automated tests cover the safeword algorithm, encryption, two-phone sync, the panic flow, demo data and translations                                                                                                                                                                                                                                      |
+| **Trust & responsible design** | No accounts, no analytics, no voice recording, vault encrypted on the phone, strict security headers. `/about` shows the threat model as "Protects against / Does not protect against", plus honest limitations. The verdict says "likely a scam" and "last check-in, not live location" rather than overclaiming                                                                                                          |
+| **Clarity & UX**               | Built for an older, stressed user: big type (16px minimum), 56px buttons, one instruction per panic screen in under 12 words, full Nepali and Hindi, works at 200% text size. Details below                                                                                                                                                                                                                                |
 
 ## Design and accessibility
 
 - **One design system** (`src/design-tokens.css`): every colour, size, radius, shadow and timing is a token. Colour meaning is fixed: red = danger, blue = trust/safeword, green = safe, amber = caution. Status is never shown by colour alone; there is always an icon and a word.
 - **Checked in a browser at 320 and 360px wide, in all three languages:** no text under 16px, buttons at least 56px tall, tap targets at least 48px, WCAG AA contrast on every text element (body text 14:1), no sideways scrolling even at 200% text size, one h1 per page, no console errors.
 - **Panic flow:** fits a 360×640 screen (and 320×640) without scrolling. Decision buttons sit in the bottom 40% for one-handed use, with a short vibration on each tap and a "Hide word" eye toggle.
-- **Nepali and Hindi:** Mukta (body) and Noto Serif Devanagari (headings), 15% taller lines, never letter-spaced. Page titles, buttons, errors, toasts and screen-reader labels are all translated.
+- **Fonts:** the phone's own system font, nothing downloaded: San Francisco on iPhone, Roboto on Android. It loads instantly, works offline and matches the rest of the phone.
+- **Nepali and Hindi:** the phone's own Devanagari font (Kohinoor on iPhone, Noto Sans Devanagari on Android), 15% taller lines, never letter-spaced. Page titles, buttons, errors, toasts and screen-reader labels are all translated.
 - **Motion:** only the panic button pulses. Everything respects "reduce motion".
 - **States:** loading skeletons, friendly empty states with one action, plain-language errors, an offline banner ("your family word still works"), and toasts that screen readers announce.
 
@@ -75,12 +74,15 @@ The whole app is in English, नेपाली and हिन्दी (`src/loc
 
 ## Threat model and limitations
 
-SafeCall protects against opportunistic voice-clone scammers and call-center fraud rings. It does **not** protect against real-time video deepfakes by well-funded attackers, family members being physically forced to cooperate, or compromised phones.
+SafeCall protects against opportunistic voice-clone scammers, hacked WhatsApp or Facebook accounts asking for money, and call-center fraud rings. It does **not** protect against real-time video deepfakes by well-funded attackers, family members being physically forced to cooperate, or compromised phones.
 
 Honest limitations (also shown in the app on `/about`):
 
 - Both parent and child need to set it up, and the person receiving the call has to actually use it.
 - SafeCall does not listen to calls and cannot detect fake voices.
+- A random guess matches the word about 1 time in 500, so SafeCall always asks a private question too.
+- Anyone who sees the family code or its QR code can work out every future word. "Change family code" locks them out.
+- Similar apps exist (for example Trust Onion, with rotating codewords). SafeCall's focus is the guided panic script, Nepali and Hindi, Gulf–Nepal time zones, and no app store.
 - Check-ins sync between phones only when the app is built with Supabase configured. The server can see which anonymous phones share a circle and when they check in, but nothing else.
 - Daily reminders are shown by the browser only while SafeCall is open or in the background; some phones stop them when the app is closed.
 - The vault is encrypted, but the family key is stored on the same phone. Anyone who unlocks the phone can read the vault.
@@ -88,7 +90,7 @@ Honest limitations (also shown in the app on `/about`):
 
 ## Before submitting
 
-- Source code: https://github.com/Nikesh123-afk/Safecall (set in `src/lib/links.ts`, used by the footer and the For judges popup).
+- Source code: https://github.com/Nikesh123-afk/Safecall (set in `src/lib/links.ts`, used by the footer).
 - The share card (`public/og-image.png`) gets an absolute URL automatically on whatever domain serves the site.
 
 ## Development
@@ -129,7 +131,7 @@ The build detects the host by itself, so no config file is needed.
 
 ## Credits
 
-React, TanStack Start/Router, Tailwind CSS, Radix UI, Lucide icons, qrcode.react, Workbox (vite-plugin-pwa), Supabase. Fonts: Atkinson Hyperlegible Next (made for low vision), Mukta, Fraunces and Noto Serif Devanagari. Research sources are linked on `/about`.
+React, TanStack Start/Router, Tailwind CSS, Radix UI, Lucide icons, qrcode.react, Workbox (vite-plugin-pwa), Supabase. Fonts: the phone's system fonts (San Francisco, Roboto). Research sources are linked on `/about`.
 
 **AI tools used:** the first version of the code was generated with **Lovable**, then the Lovable tooling was removed and the app was reworked with **Claude** (Anthropic) for code, design and translation. Everything was reviewed by humans. All work was done during the hackathon, starting 29 November 2026 (see the commit history).
 

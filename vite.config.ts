@@ -105,13 +105,6 @@ export default defineConfig({
               handler: "NetworkFirst",
               options: { networkTimeoutSeconds: 3 },
             },
-            {
-              urlPattern: ({ url }) =>
-                url.origin === "https://fonts.googleapis.com" ||
-                url.origin === "https://fonts.gstatic.com",
-              handler: "StaleWhileRevalidate",
-              options: { cacheName: "eg-fonts" },
-            },
           ],
         },
       }),
