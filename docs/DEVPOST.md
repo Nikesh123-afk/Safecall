@@ -30,7 +30,7 @@ Telling people to "listen carefully" doesn't work when the voice is cloned, or w
 SafeCall changes the question from "does this sound like my son?" to "does the caller know what only my family knows?"
 
 - **A family word that changes every day.** Every phone in the family works out the same word on its own, with no internet. A scammer can clone a voice or hijack a WhatsApp account, but that doesn't tell them today's word.
-- **Built so the word can't leak in panic.** The word stays hidden until Sita taps "Show word", and the screen says "Never say it first. The caller must say it." If the caller says "I forgot, tell me the word", one button ("They asked ME for the word") goes straight to "This call is likely a scam".
+- **Built so the word can't leak in panic.** The word (and the backup answer) stays hidden until Sita taps "Show word", hides again by itself after 10 seconds or when the phone locks, and the screen says "Never say it first. The caller must say it." If the caller says "I forgot, tell me the word", one button ("They asked ME for the word") goes straight to "This call is likely a scam".
 - **Private questions** that the family sets up together during calm times, such as the first dog's name. Never things that are on Facebook.
 - **A big red button for the scary moment.** Sita taps "Getting a scary call?" and SafeCall walks her through it, one instruction per screen:
   1. Breathe. Ask the caller for today's family word.
@@ -51,8 +51,8 @@ It is built for Sita: 58, a basic Android phone, reading Nepali first, hands sha
 - **Privacy:** everything private is encrypted on the phone (AES-GCM 256 with the Web Crypto API). No accounts, no analytics, no voice recording. Strict security headers block third-party scripts.
 - **Design system:** a single token file defines every colour, size and timing, with fixed colour meanings: red for danger, blue for the family word, green for safe. We checked it in a browser at 320px and 360px wide in all three languages: no text under 16px, contrast above WCAG AA everywhere, and no sideways scrolling even at 200% text size.
 - **Languages:** every screen, button, error, toast and screen-reader label is translated, with extra line height for Nepali and Hindi.
-- **Fonts:** the phone's own system font (San Francisco on iPhone, Roboto on Android), so nothing is downloaded and text appears instantly, even offline.
-- **Tests:** 37 automated tests cover the Kathmandu–Dubai midnight case, the word algorithm (checked against Node's crypto), encryption, two phones syncing through a stand-in server (join, check-ins, alerts, code changes, removal, offline catch-up), the panic flow screens, demo data and translation coverage. GitHub Actions runs lint, type checks, tests and a build on every push.
+- **Fonts:** Inter for English and Noto Sans Devanagari for Nepali and Hindi, bundled with the app so they load offline and nothing is fetched from Google.
+- **Tests:** 45 automated tests cover the Kathmandu–Dubai midnight case, the word algorithm (checked against Node's crypto), encryption, two phones syncing through a stand-in server (join, check-ins, alerts, code changes, removal, offline catch-up), the panic flow screens, the eye button (hidden by default, auto-hide after 10 s, hide on lock), Help search and its word-leak guard, demo data and translation coverage. GitHub Actions runs lint, type checks, tests and a build on every push.
 
 ## Challenges we ran into
 

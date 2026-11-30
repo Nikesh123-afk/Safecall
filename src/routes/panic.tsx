@@ -2,8 +2,6 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import {
   Check,
-  Eye,
-  EyeOff,
   FlaskConical,
   Lock,
   Phone,
@@ -31,6 +29,7 @@ import { useStore } from "@/lib/store";
 import { useToast } from "@/components/eg/Toast";
 import { formatTime } from "@/lib/i18n";
 import { graceWord } from "@/lib/safeword";
+import { SecretReveal } from "@/components/eg/SecretReveal";
 import { pageHead } from "@/lib/seo";
 import { cn } from "@/lib/utils";
 
@@ -101,7 +100,7 @@ function FlowBar({ step }: { step: number }) {
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel variant="trust">{t("panic.stay")}</AlertDialogCancel>
-            <AlertDialogAction variant="secondary" onClick={() => navigate({ to: "/home" })}>
+            <AlertDialogAction variant="outline" onClick={() => navigate({ to: "/home" })}>
               {t("panic.leave")}
             </AlertDialogAction>
           </AlertDialogFooter>
@@ -199,9 +198,6 @@ function Panic() {
   const [warned, setWarned] = useState(false);
   const [warning, setWarning] = useState(false);
   const grace = data.circle ? graceWord(data.circle.seed, now) : null;
-  // Hidden until Sita taps: a scammer may say "I forgot, read it to me", and a word in big
-  // letters on screen is easy to read out by mistake. The caller must always say it first.
-  const [hideWord, setHideWord] = useState(true);
   // "They asked ME for the word": a real family member never does, so it goes straight to scam.
   const [askedMe, setAskedMe] = useState(false);
   const { word } = useSafeword();
@@ -256,7 +252,7 @@ function Panic() {
       <Button variant="safe" icon={Check} className="min-h-16" onClick={onPass}>
         {t("panic.knew")}
       </Button>
-      <Button variant="primary" icon={X} className="min-h-16" onClick={decide(onFail)}>
+      <Button variant="danger" icon={X} className="min-h-16" onClick={decide(onFail)}>
         {t("panic.didnt")}
       </Button>
     </>
@@ -305,45 +301,29 @@ function Panic() {
               <p className="min-w-0 flex-1 text-small font-semibold text-ink">
                 {t("panic.neverSay")}
               </p>
-              {!hideWord && (
-                <button
-                  type="button"
-                  onClick={() => setHideWord(true)}
-                  aria-label={t("panic.hideWord")}
-                  title={t("panic.hideWord")}
-                  className="pressable flex size-12 shrink-0 items-center justify-center rounded-button text-trust hover:bg-trust-tint"
-                >
-                  <EyeOff aria-hidden="true" />
-                </button>
-              )}
             </div>
-            {hideWord ? (
-              <Button
-                variant="secondary"
-                icon={Eye}
-                className="mt-2"
-                onClick={() => setHideWord(false)}
-              >
-                {t("panic.showWord")}
-              </Button>
-            ) : (
-              <p
-                lang="en"
-                className="text-safeword-fit font-bold tracking-safeword text-trust"
-                style={{ "--chars": word.length } as CSSProperties}
-                data-testid="panic-safeword"
-              >
-                {word}
-              </p>
-            )}
-            {grace && !hideWord && (
-              <p className="text-small text-ink-secondary">
-                {t("panic.graceWord", {
-                  time: formatTime(lang, grace.until),
-                  word: grace.word,
-                })}
-              </p>
-            )}
+            {/* Hidden until Sita taps: a scammer may say "I forgot, read it to me", and a word in
+                big letters on screen is easy to read out by mistake. */}
+            <SecretReveal
+              className="mt-2"
+              style={{ "--chars": word.length } as CSSProperties}
+              secret={word}
+              secretLang="en"
+              showLabel={t("panic.showWord")}
+              hideLabel={t("panic.hideWord")}
+              hiddenLabel={t("panic.hidden")}
+              secretClassName="text-safeword-fit font-bold tracking-safeword text-trust"
+              testId="panic-safeword"
+            >
+              {grace && (
+                <p className="text-small text-ink-secondary">
+                  {t("panic.graceWord", {
+                    time: formatTime(lang, grace.until),
+                    word: grace.word,
+                  })}
+                </p>
+              )}
+            </SecretReveal>
           </div>
         </StepLayout>
       )}
@@ -356,7 +336,7 @@ function Panic() {
               decisions(() => setStep(3))
             ) : (
               <Button
-                variant="primary"
+                variant="danger"
                 icon={X}
                 className="min-h-16"
                 onClick={decide(() => setStep(3))}
@@ -382,7 +362,17 @@ function Panic() {
               <p className="text-small font-semibold text-ink-secondary">
                 {t("panic.correctAnswer")}
               </p>
-              <p className="text-h1 font-bold text-safe">{question.a}</p>
+              {/* Keyed by question, so "Ask a different question" hides the answer again. */}
+              <SecretReveal
+                key={question.id}
+                secret={question.a}
+                showLabel={t("panic.showAnswer")}
+                hideLabel={t("panic.hideAnswer")}
+                hiddenLabel={t("panic.answerHidden")}
+                caution={t("reveal.caution")}
+                secretClassName="text-h1 font-bold text-safe"
+                testId="panic-answer"
+              />
             </div>
           ) : (
             <div className="rounded-card bg-caution-tint p-4">
@@ -453,7 +443,7 @@ function Panic() {
                 {/* After hanging up, the same place offers "Warn my family" (synced or demo). */}
                 {hungUp && (synced || demo) && !warned ? (
                   <Button
-                    variant="primary"
+                    variant="danger"
                     icon={Siren}
                     className="min-h-16"
                     loading={warning}
@@ -470,7 +460,7 @@ function Panic() {
                   </Message>
                 ) : (
                   <Button
-                    variant="primary"
+                    variant="danger"
                     icon={StepNumber(1)}
                     className="min-h-16"
                     onClick={decide(() => {
@@ -506,7 +496,7 @@ function Panic() {
               <li>
                 <Button
                   asChild
-                  variant="secondary"
+                  variant="outline"
                   icon={StepNumber(callee?.phone ? 3 : 2, true)}
                   className="min-h-16"
                   onClick={buzz}

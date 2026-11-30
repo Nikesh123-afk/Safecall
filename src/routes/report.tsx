@@ -51,7 +51,7 @@ function Report() {
             </Message>
           </div>
         )}
-        <Button asChild variant="primary" icon={Phone}>
+        <Button asChild variant="danger" icon={Phone}>
           <a href="tel:100">{t("report.emergency")}</a>
         </Button>
         <label className="block space-y-1">

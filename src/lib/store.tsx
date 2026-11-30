@@ -69,8 +69,9 @@ const DISMISSED_KEY = "eg:dismissedAlerts";
 export const DEMO_SEED = "sharma01";
 
 /*
- * Demo mode lives in localStorage under these keys, separate from the real family's encrypted
- * IndexedDB data, so it survives reloads and new tabs and never touches real data.
+ * The demo family lives in localStorage under these keys, separate from the real family's
+ * encrypted IndexedDB data, so it never touches real data. The "demo on" flag is per tab
+ * (sessionStorage): the demo survives reloads, but opening the link fresh shows the real app.
  * The family is fictional, so plain text is fine here. Demo mode never syncs.
  */
 export const DEMO_FLAG = "eg:demo";
@@ -133,7 +134,7 @@ export function seedDemoStorage(now: number): void {
   localStorage.setItem(DEMO_KEYS.familySeed, DEMO_SEED);
   localStorage.setItem(DEMO_KEYS.familyMembers, JSON.stringify(members));
   localStorage.setItem(DEMO_KEYS.vaultQuestions, JSON.stringify(vault));
-  localStorage.setItem(DEMO_FLAG, "1");
+  sessionStorage.setItem(DEMO_FLAG, "1");
 }
 
 /** Read the demo family back from localStorage; null if missing or damaged. */
@@ -201,10 +202,10 @@ function writeDemoStorage(d: Data): void {
 
 export function clearDemoStorage(): void {
   for (const k of [DEMO_FLAG, ...Object.values(DEMO_KEYS)]) localStorage.removeItem(k);
-  sessionStorage.removeItem(DEMO_FLAG); // older builds kept the flag here
+  sessionStorage.removeItem(DEMO_FLAG);
 }
 
-const isDemo = () => localStorage.getItem(DEMO_FLAG) === "1";
+const isDemo = () => sessionStorage.getItem(DEMO_FLAG) === "1";
 
 const profileOf = (m: Member): sync.Profile => ({
   name: m.name,
@@ -286,6 +287,8 @@ type Store = {
   /** "off": this build has no sync server; "ok"/"offline": the last sync worked or didn't. */
   syncState: "off" | "ok" | "offline";
   synced: boolean;
+  /** True while a change to the family's shared data (e.g. questions) waits for internet. */
+  circlePending: boolean;
   lostAccess: LostAccess;
   installPrompt: (() => Promise<void>) | null;
   reminder: string | null;
@@ -377,6 +380,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [dismissed, setDismissed] = useState<string[]>([]);
   const dataRef = useRef(data);
   const pending = useRef({ me: false, circle: false });
+  // Mirrors pending.current.circle so screens can show "waiting to send" / "shared".
+  const [circlePending, setCirclePending] = useState(false);
   const syncing = useRef<Promise<void> | null>(null);
   dataRef.current = data;
 
@@ -411,6 +416,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         if (pending.current.circle) {
           await sync.pushCircle(remote.circleId, seed, circleData(d));
           pending.current.circle = false;
+          setCirclePending(false);
         }
         let p = await sync.pull(remote.circleId, seeds());
         if (p.keyVersion > remote.keyVersion) {
@@ -456,7 +462,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       if (isDemo()) return writeDemoStorage(next);
       if (next.circle?.remote) {
         if (changed.me) pending.current.me = true;
-        if (changed.circle) pending.current.circle = true;
+        if (changed.circle) {
+          pending.current.circle = true;
+          setCirclePending(true);
+        }
       }
       await persist(next, pending.current);
       if (next.circle?.remote && (changed.me || changed.circle)) void syncNow();
@@ -481,7 +490,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     const tick = setInterval(() => setNow(Date.now()), 30000);
     (async () => {
       try {
-        sessionStorage.removeItem(DEMO_FLAG); // older builds kept the flag here
+        // Older builds kept the flag in localStorage, which trapped phones in the demo.
+        localStorage.removeItem(DEMO_FLAG);
         if (isDemo()) {
           const d = readDemoStorage();
           if (d) {
@@ -493,6 +503,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         const saved = await load();
         if (saved) {
           pending.current = saved.pending;
+          setCirclePending(saved.pending.circle);
           dataRef.current = saved.data;
           setData(saved.data);
         }
@@ -574,6 +585,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       inviteCode: data.circle ? inviteCodeFor(data.circle.seed) : "",
       syncState: demo ? "off" : syncState,
       synced: !demo && !!remote,
+      circlePending: !demo && !!remote && circlePending,
       lostAccess: demo ? null : lostAccess,
       installPrompt: deferred
         ? async () => {
@@ -655,6 +667,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           next = { ...next, circle, members: [{ ...meMember, id: r.memberId, app: true }] };
         }
         pending.current = { me: false, circle: false };
+        setCirclePending(false);
         await update(next);
         if (next.circle?.remote) void syncNow();
       },
@@ -762,6 +775,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           .then((saved) => {
             if (!saved) return;
             pending.current = saved.pending;
+            setCirclePending(saved.pending.circle);
             dataRef.current = saved.data;
             setData(saved.data);
           })
@@ -773,6 +787,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         clearDemoStorage();
         await idbDel(KEY);
         pending.current = { me: false, circle: false };
+        setCirclePending(false);
         dataRef.current = EMPTY;
         setDemo(false);
         setData(EMPTY);
@@ -793,6 +808,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     seedDemo,
     syncNow,
     syncState,
+    circlePending,
     lostAccess,
     reminder,
     reminderDue,

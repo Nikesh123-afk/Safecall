@@ -78,7 +78,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
           >
             {t("errorPage.retry")}
           </Button>
-          <Button asChild variant="secondary" icon={Home}>
+          <Button asChild variant="outline" icon={Home}>
             <a href="/">{t("common.goHome")}</a>
           </Button>
         </div>

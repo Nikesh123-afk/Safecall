@@ -258,6 +258,19 @@ describe("family sync between two phones", () => {
     const sita = A().data.members.find((m) => m.name === "Sita")!;
     expect(sita.lastCheckIn).toBeGreaterThanOrEqual(offlineAt);
 
+    // Sita adds a question while offline: it waits on her phone, then reaches Rajesh.
+    expect(B().circlePending).toBe(false);
+    const added = [...vault, { id: "v2", q: "Our silly word for rain?", a: "Pani puri" }];
+    server.offline = true;
+    await act(() => B().saveVault(added));
+    expect(B().circlePending).toBe(true);
+    expect(A().data.vault).toEqual(vault);
+    server.offline = false;
+    await act(() => B().syncNow());
+    expect(B().circlePending).toBe(false);
+    await act(() => A().syncNow());
+    expect(A().data.vault).toEqual(added);
+
     // Rajesh removes Sita's phone: the code changes again and her phone is locked out.
     const seedBeforeRemove = A().data.circle!.seed;
     await act(() => A().removeMember(sita.id));

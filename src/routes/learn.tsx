@@ -1,6 +1,14 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, Flag, MessageCircle, Mic, ShieldCheck } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  Flag,
+  HelpCircle,
+  MessageCircle,
+  Mic,
+  ShieldCheck,
+} from "lucide-react";
 import { AppShell, PageHeader, usePageTitle } from "@/components/eg/Shell";
 import { Button } from "@/components/eg/Button";
 import { cn } from "@/lib/utils";
@@ -118,10 +126,13 @@ function Learn() {
         <Button variant="ghost" icon={ArrowLeft} onClick={() => go(i - 1)}>
           {t("common.previous")}
         </Button>
-        <Button variant="secondary" icon={ArrowRight} onClick={() => go(i + 1)}>
+        <Button variant="outline" icon={ArrowRight} onClick={() => go(i + 1)}>
           {t("common.next")}
         </Button>
       </div>
+      <Button asChild variant="outline" icon={HelpCircle}>
+        <Link to="/help">{t("help.more")}</Link>
+      </Button>
     </div>
   );
 }

@@ -29,10 +29,11 @@
     "stepOf": "Step {n} of {total}",
     "error": "Something went wrong. Please try again.",
     "offline": "You are offline. SafeCall still works.",
-    "skip": "Skip to main content"
+    "skip": "Skip to main content",
+    "needsHttps": "Saving needs a secure link. Open SafeCall from its https:// address and try again."
   },
   "demoBanner": {
-    "text": "DEMO MODE — no real data stored",
+    "text": "Demo · nothing is saved",
     "exit": "Exit demo",
     "chip": "Demo"
   },
@@ -80,12 +81,12 @@
     "stat3v": "3 seconds",
     "statsNote": "Figures from public reports. See sources on the About page.",
     "howTitle": "How it works",
-    "how1t": "Family creates a shared vault",
-    "how1": "Set a few questions only your family can answer. They stay on your phone, locked.",
+    "how1t": "Set it up together, once",
+    "how1": "Your family shares a secret word that changes every day, plus a few private questions. Every phone works out the word on its own, even offline.",
     "how2t": "A scary call comes in",
-    "how2": "Someone sounds like your child and asks for money fast. Tap the big red button.",
-    "how3t": "The check catches the scam",
-    "how3": "Ask for today's family word. A scammer won't know it, whatever voice or account they use.",
+    "how2": "It sounds like your son, or comes from his WhatsApp, and wants money fast. Tap the big red button.",
+    "how3t": "Ask. Never tell.",
+    "how3": "SafeCall walks you through it. If they cannot say today’s word, it is likely a scam, and you see when your son last checked in.",
     "footerBuilt": "Built in Nepal",
     "footerPrivacy": "Your family's answers stay on your phone.",
     "about": "About",
@@ -102,7 +103,13 @@
     "callLine3": "“…Just send the money, Aamaa!”",
     "callCaption": "The call Sita got. One question turned it around.",
     "ctaTitle": "Set up your family word today.",
-    "ctaText": "It takes five minutes, together, on a calm day."
+    "ctaText": "It takes five minutes, together, on a calm day.",
+    "gNew": "New word every day",
+    "gPhones": "Same word on every family phone",
+    "gForgot": "“I forgot the word, Aamaa. Just tell me!”",
+    "callCaptions": "Live captions",
+    "callNotif": "The caller didn't know the family word. Hang up.",
+    "howSwipe": "Swipe to see all 3 steps →"
   },
   "onboarding": {
     "s1title": "Voices can be copied now",
@@ -256,7 +263,10 @@
     "warnFail": "Could not send. Check the internet and try again.",
     "neverSay": "Never say it first. The caller must say it.",
     "askedMe": "They asked ME for the word",
-    "askedMeWhy": "Your real family would never ask you for the word."
+    "askedMeWhy": "Your real family would never ask you for the word.",
+    "showAnswer": "Show answer",
+    "hideAnswer": "Hide answer",
+    "answerHidden": "Answer hidden"
   },
   "safe": {
     "title": "It's really them.",
@@ -288,7 +298,11 @@
     "how4": "The word changes at the same moment on every family phone, even if you live in different countries.",
     "desc": "Your family word and private questions.",
     "emptyTitle": "No questions yet",
-    "emptyText": "Add one your real family can answer."
+    "emptyText": "Add one your real family can answer.",
+    "shareWait": "Waiting for internet. Your questions will reach your family automatically.",
+    "shareSending": "Sending your questions to your family…",
+    "shared": "Shared with your family",
+    "localOnly": "Saved on this phone only. Family sync is off, so add the same questions on each family phone."
   },
   "family": {
     "title": "Your family circle",
@@ -402,7 +416,7 @@
     "l6": "Demo statistics are estimates from public reports",
     "creditsT": "Credits",
     "c1": "Built with React, TanStack, Tailwind CSS, Radix UI, Lucide icons, qrcode.react, Workbox and Supabase.",
-    "c2": "Fonts: your phone's own fonts (San Francisco on iPhone, Roboto on Android). Nothing is downloaded.",
+    "c2": "Fonts: Inter and Noto Sans Devanagari, bundled with the app so they work offline.",
     "c3": "AI tools used: Lovable generated the first version of the code; Claude helped with code, design and translation. Everything was reviewed by humans.",
     "c4": "Nepali and Hindi text was machine-assisted; native speaker review welcome.",
     "reset": "Erase all my SafeCall data",
@@ -448,5 +462,64 @@
     "note": "Works while SafeCall is open or in the background. Some phones stop it when the app is closed.",
     "notifTitle": "SafeCall check-in",
     "notifText": "Tap to let your family know you're safe today."
+  },
+  "help": {
+    "title": "Help",
+    "desc": "Answers to common questions, and a way to tell us about a problem.",
+    "open": "Help",
+    "urgentT": "A scary call is happening now?",
+    "urgentText": "Don't search here. Open the scary-call steps, or call the police.",
+    "urgentSteps": "Open scary-call steps",
+    "police": "Call police: 100",
+    "search": "Search help",
+    "searchPh": "For example: lost phone",
+    "found": "{n} answers found",
+    "found1": "1 answer found",
+    "none": "No answer found. Try other words, or write to us below.",
+    "g1t": "Getting started",
+    "g1": [
+      "What is SafeCall?|A family safety word that changes every day. When a scary call comes, you ask the caller for today's word. A real family member knows it. A cloned voice does not.",
+      "How do I add my family?|Open Family and tap Invite family member. They scan the QR code or type the 12-letter code on their phone. The code works once, for 10 minutes.",
+      "Do I need an account or email?|No. SafeCall never asks for your email, phone number or a password."
+    ],
+    "g2t": "During a scary call",
+    "g2": [
+      "What if I forget the family word?|Open SafeCall and tap the eye on Home to see it. No phone with you? Ask one of your backup questions that only family can answer.",
+      "The caller asks me for the word. What do I do?|Never say it. Your real family says the word first. A caller who asks you for it is almost always a scammer.",
+      "The caller says it's urgent and I must not hang up.|That is a scam sign. Hang up and call your family on their real number, saved in Family. A real emergency can wait two minutes."
+    ],
+    "g3t": "Family and phones",
+    "g3": [
+      "Does it work without internet?|Yes. The family word and the scary-call steps work offline. Check-ins and warnings to family need internet.",
+      "My word is different from my family's word.|Check that both phones show the correct date and time. Then open Family on both phones: the same people should be listed. If not, join again with a new invite.",
+      "My phone was lost or stolen. What now?|On another family phone, open Family, remove the lost phone, then tap Change family code. The old words stop working."
+    ],
+    "g4t": "Privacy",
+    "g4": [
+      "Does SafeCall listen to or record my calls?|No. SafeCall never touches your calls, your microphone or your phone contacts.",
+      "Who can see my family's answers?|Only your family. Names, questions and answers are locked on the phone before they are sent. The server cannot read them."
+    ],
+    "g5t": "Fixing problems",
+    "g5": [
+      "It says saving needs a secure link.|Phones only allow locking (encryption) on https:// addresses. Open SafeCall from its https:// link, not from a number like 192.168…",
+      "How do I put SafeCall on my home screen?|Android: open the browser menu (⋮) and tap Install app or Add to Home screen. iPhone: tap Share, then Add to Home Screen.",
+      "Reminders don't appear.|Allow notifications for SafeCall in your phone settings. On iPhone, first add SafeCall to the Home Screen."
+    ],
+    "fbT": "Tell us about a problem or an idea",
+    "fbText": "Your message opens on GitHub, where the SafeCall team reads it.",
+    "fbType": "What is it about?",
+    "fbProblem": "Problem",
+    "fbIdea": "Idea",
+    "fbQuestion": "Question",
+    "fbMsg": "Your message",
+    "fbPh": "What happened? What did you expect?",
+    "fbDevice": "Add phone details (browser, screen size, language). No personal data.",
+    "fbNever": "Never write your family word or backup answers here.",
+    "fbLeak": "Your message contains your family word or a backup answer. Remove it before sending.",
+    "fbSend": "Send on GitHub",
+    "more": "More questions? Open Help"
+  },
+  "reveal": {
+    "caution": "Don't say it out loud. They must say it first."
   }
 }

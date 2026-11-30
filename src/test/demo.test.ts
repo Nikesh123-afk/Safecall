@@ -28,7 +28,9 @@ describe("demo seeding", () => {
     const vault = JSON.parse(localStorage.getItem("vaultQuestions")!);
     expect(vault).toHaveLength(3);
     expect(vault[0]).toMatchObject({ q: "What did Buwa name the old radio?", a: "Hari Bahadur" });
-    expect(localStorage.getItem(DEMO_FLAG)).toBe("1");
+    // Per tab: a fresh visit to the link opens the real app, not the demo.
+    expect(sessionStorage.getItem(DEMO_FLAG)).toBe("1");
+    expect(localStorage.getItem(DEMO_FLAG)).toBeNull();
   });
 
   it("reads back a complete, working family", () => {
@@ -57,6 +59,7 @@ describe("demo seeding", () => {
     for (const k of ["userName", "familySeed", "familyMembers", "vaultQuestions", DEMO_FLAG]) {
       expect(localStorage.getItem(k)).toBeNull();
     }
+    expect(sessionStorage.getItem(DEMO_FLAG)).toBeNull();
   });
 
   it("uses a family key the app accepts for safewords and joining", () => {

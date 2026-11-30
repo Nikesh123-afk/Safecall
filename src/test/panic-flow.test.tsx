@@ -79,8 +79,12 @@ describe("panic flow", () => {
     await screen.findByText(en.panic.breathe);
     await tap(en.panic.knew);
     expect(await screen.findByText(en.panic.q2titleOk)).toBeTruthy();
-    // The backup answer is shown so Sita can check it.
-    expect(screen.getByText(/Hari Bahadur|Captain Kera|Pani puri/)).toBeTruthy();
+    // The backup answer is hidden until Sita taps, then shown so she can check it.
+    expect(screen.queryByTestId("panic-answer")).toBeNull();
+    await tap(en.panic.showAnswer);
+    expect(screen.getByTestId("panic-answer").textContent).toMatch(
+      /Hari Bahadur|Captain Kera|Pani puri/,
+    );
   });
 
   it("word right + answer right: it's really them", async () => {

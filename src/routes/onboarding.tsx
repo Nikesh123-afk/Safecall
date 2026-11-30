@@ -27,6 +27,7 @@ import { cn } from "@/lib/utils";
 import { Confetti, InviteCard, ProgressDots } from "@/components/eg/Bits";
 import { LogoMark } from "@/components/eg/Logo";
 import { ROLES, useStore, type JoinResult, type Role } from "@/lib/store";
+import { saveErrorKey } from "@/lib/vault-crypto";
 import {
   formatSeed,
   inviteCodeFor,
@@ -156,7 +157,9 @@ function Onboarding() {
       });
       setStep(5);
     } catch {
-      setErrors({ [errKey]: t(syncEnabled ? "onboarding.needsInternet" : "common.error") });
+      setErrors({
+        [errKey]: t(saveErrorKey(syncEnabled ? "onboarding.needsInternet" : "common.error")),
+      });
     } finally {
       setSaving(false);
     }
@@ -233,7 +236,7 @@ function Onboarding() {
                 {t("onboarding.startNew")}
               </Button>
               <Button
-                variant="secondary"
+                variant="outline"
                 icon={Users}
                 onClick={() => {
                   setMode("join");

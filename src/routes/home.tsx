@@ -15,6 +15,7 @@ import { Button } from "@/components/eg/Button";
 import { MemberRow, SafewordCard } from "@/components/eg/Bits";
 import { useToast } from "@/components/eg/Toast";
 import { useStore } from "@/lib/store";
+import { saveErrorKey } from "@/lib/vault-crypto";
 import { pageHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/home")({
@@ -192,7 +193,7 @@ function HomeScreen() {
         >
           {t("home.checkIn")}
         </Button>
-        {failed && <Message tone="danger">{t("common.error")}</Message>}
+        {failed && <Message tone="danger">{t(saveErrorKey())}</Message>}
         {synced && syncState === "offline" && (
           <p className="flex items-start gap-2 text-small text-ink-secondary">
             <WifiOff className="size-5 shrink-0" aria-hidden="true" />

@@ -97,7 +97,8 @@ export default defineConfig({
         devOptions: { enabled: false },
         workbox: {
           navigateFallback: null,
-          globPatterns: ["**/*.{js,css,svg,png,ico,webmanifest}"],
+          // woff2: the bundled Inter and Noto Sans Devanagari fonts, so text looks right offline.
+          globPatterns: ["**/*.{js,css,svg,png,ico,webmanifest,woff2}"],
           additionalManifestEntries: publicFilesForOffline(),
           runtimeCaching: [
             {

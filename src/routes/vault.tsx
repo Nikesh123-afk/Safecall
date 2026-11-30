@@ -2,6 +2,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import {
   ArrowRight,
+  CheckCircle2,
+  Clock,
   KeyRound,
   Lightbulb,
   Lock,
@@ -9,6 +11,7 @@ import {
   Pencil,
   Plus,
   Save,
+  Smartphone,
   Trash2,
   X,
 } from "lucide-react";
@@ -20,6 +23,7 @@ import {
   LABEL,
   Message,
   PageHeader,
+  useOnline,
   usePageTitle,
 } from "@/components/eg/Shell";
 import {
@@ -35,6 +39,7 @@ import {
 import { Button } from "@/components/eg/Button";
 import { SafewordCard, useSafeword } from "@/components/eg/Bits";
 import { useStore, type VaultItem } from "@/lib/store";
+import { saveErrorKey } from "@/lib/vault-crypto";
 import { isWeakAnswer } from "@/lib/safeword";
 import { pageHead } from "@/lib/seo";
 
@@ -65,7 +70,7 @@ function VaultScreen() {
       await saveVault(next);
       setEditing(null);
     } catch {
-      setErr(t("common.error"));
+      setErr(t(saveErrorKey()));
     } finally {
       setBusy(false);
     }
@@ -122,7 +127,7 @@ function VaultScreen() {
                 </p>
                 <div className="mt-3 grid grid-cols-2 gap-3">
                   <Button
-                    variant="secondary"
+                    variant="outline"
                     icon={Pencil}
                     onClick={() => setEditing(it)}
                     aria-label={`${t("common.edit")}: ${it.q}`}
@@ -161,6 +166,7 @@ function VaultScreen() {
         {items.length === 0 && !editing && (
           <EmptyState Icon={KeyRound} title={t("vault.emptyTitle")} text={t("vault.emptyText")} />
         )}
+        {items.length > 0 && <ShareStatus />}
         <Message tone="danger">{err}</Message>
         <AlertDialog open={!!confirmDelete} onOpenChange={(o) => !o && setConfirmDelete(null)}>
           <AlertDialogContent>
@@ -210,6 +216,33 @@ function VaultScreen() {
         </div>
       </details>
     </div>
+  );
+}
+
+/**
+ * Whether the family's questions have reached the other phones: waiting for internet, sending,
+ * shared, or (no sync server) kept on this phone only. The demo family counts as synced.
+ */
+function ShareStatus() {
+  const { t, demo, synced, circlePending, syncState } = useStore();
+  const online = useOnline();
+  const [Icon, text, tone] =
+    !synced && !demo
+      ? [Smartphone, t("vault.localOnly"), "text-ink-secondary"]
+      : circlePending
+        ? online && syncState !== "offline"
+          ? [Clock, t("vault.shareSending"), "text-ink-secondary"]
+          : [Clock, t("vault.shareWait"), "text-caution"]
+        : [CheckCircle2, t("vault.shared"), "text-safe"];
+  return (
+    <p
+      role="status"
+      data-testid="share-status"
+      className={`flex items-start gap-2 text-small font-semibold ${tone}`}
+    >
+      <Icon className="mt-0.5 size-5 shrink-0" aria-hidden="true" />
+      {text}
+    </p>
   );
 }
 

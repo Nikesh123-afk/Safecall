@@ -27,6 +27,7 @@ import { useToast } from "@/components/eg/Toast";
 import { Button } from "@/components/eg/Button";
 import { InviteCard, MemberRow } from "@/components/eg/Bits";
 import { ROLES, useStore, type Member, type Role } from "@/lib/store";
+import { saveErrorKey } from "@/lib/vault-crypto";
 import { pageHead } from "@/lib/seo";
 import {
   AlertDialog,
@@ -72,7 +73,7 @@ function FamilyScreen() {
       setMsg("");
       if (ok) toast(ok);
     } catch {
-      setMsg(t("common.error"));
+      setMsg(t(saveErrorKey()));
     } finally {
       setBusy(false);
     }
@@ -196,7 +197,7 @@ function FamilyScreen() {
           </div>
         </Card>
       ) : (
-        <Button variant="secondary" icon={UserPlus} onClick={() => setAdding(true)}>
+        <Button variant="outline" icon={UserPlus} onClick={() => setAdding(true)}>
           {t("family.add")}
         </Button>
       )}
@@ -278,7 +279,7 @@ function ChangeCode({ onDone }: { onDone: () => void }) {
     <div className="space-y-2">
       <AlertDialog>
         <AlertDialogTrigger asChild>
-          <Button variant="secondary" icon={KeyRound} loading={busy}>
+          <Button variant="outline" icon={KeyRound} loading={busy}>
             {t("family.changeCode")}
           </Button>
         </AlertDialogTrigger>
@@ -331,13 +332,13 @@ function MemberActions({
   return (
     <div className="mt-4 grid gap-3">
       {m.phone && (
-        <Button asChild variant="secondary" icon={Phone}>
+        <Button asChild variant="outline" icon={Phone}>
           <a href={`tel:${m.phone}`}>
             {t("family.call")} {m.phone}
           </a>
         </Button>
       )}
-      <Button variant="secondary" icon={CheckCircle2} disabled={busy} onClick={onSafe}>
+      <Button variant="outline" icon={CheckCircle2} disabled={busy} onClick={onSafe}>
         {t("family.markSafe")}
       </Button>
       <AlertDialog>

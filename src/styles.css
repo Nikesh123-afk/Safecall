@@ -1,11 +1,20 @@
 /*
  * Tailwind v4 entry. All design values live in design-tokens.css; this file only holds base
  * element styles, motion, and a few utilities built from those tokens.
- * Keep every @import at the top. Web fonts are loaded with a <link> in src/routes/__root.tsx.
+ * Keep every @import at the top.
  */
 @import "tailwindcss" source(none);
 @source "../src";
 @import "tw-animate-css";
+/* Fonts are bundled with the app (no Google Fonts), so they work offline. Only the subsets and
+   weights the design uses: Inter for English, Noto Sans Devanagari for Nepali and Hindi;
+   400 body, 600 labels, 700 headings. */
+@import "@fontsource/inter/latin-400.css";
+@import "@fontsource/inter/latin-600.css";
+@import "@fontsource/inter/latin-700.css";
+@import "@fontsource/noto-sans-devanagari/devanagari-400.css";
+@import "@fontsource/noto-sans-devanagari/devanagari-600.css";
+@import "@fontsource/noto-sans-devanagari/devanagari-700.css";
 @import "./design-tokens.css";
 
 @layer base {
@@ -156,6 +165,22 @@
   }
 }
 
+/* Landing page phone mockup: the soft glow of an in-call screen. */
+@utility call-screen {
+  background: radial-gradient(120% 70% at 50% 0%, var(--phone-glow), var(--phone-screen) 65%);
+}
+/* SecretReveal: the line that counts down to auto-hide. */
+@keyframes eg-countdown {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+@utility animate-eg-countdown {
+  animation: eg-countdown linear forwards;
+}
 @utility animate-eg-panic {
   animation: eg-panic 2s ease-in-out infinite;
 }

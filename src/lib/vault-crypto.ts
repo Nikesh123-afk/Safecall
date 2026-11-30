@@ -7,6 +7,17 @@ const dec = new TextDecoder();
 const b64 = (u: Uint8Array) => btoa(String.fromCharCode(...u));
 const unb64 = (s: string) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
 
+/**
+ * Browsers switch Web Crypto off on plain-http pages that are not localhost (for example
+ * http://192.168.x.x when testing on a phone over Wi-Fi). Saving the vault then cannot work,
+ * so screens use this to say "open the secure https link" instead of a vague error.
+ */
+export const canEncrypt = () => typeof crypto !== "undefined" && !!crypto.subtle;
+
+/** The error message key to show after a failed save: the https hint when encryption is off. */
+export const saveErrorKey = (fallback = "common.error") =>
+  canEncrypt() ? fallback : "common.needsHttps";
+
 // Kept from before the rename to SafeCall: changing the salt would lock every saved vault.
 const VAULT_SALT = "echoguard-vault-v1";
 

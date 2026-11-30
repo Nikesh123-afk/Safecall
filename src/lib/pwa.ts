@@ -16,6 +16,7 @@ const APP_PAGES = [
   "/learn",
   "/demo",
   "/about",
+  "/help",
   "/onboarding",
   "/report",
 ];

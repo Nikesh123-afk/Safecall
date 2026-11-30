@@ -1,5 +1,26 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Check, CheckCircle2, Home, Play, Shield, ShieldAlert, XCircle } from "lucide-react";
+import { useEffect, useState } from "react";
+import {
+  BatteryFull,
+  Captions,
+  Check,
+  CheckCircle2,
+  Grid3x3,
+  Home,
+  Lock,
+  MicOff,
+  PhoneIncoming,
+  PhoneOff,
+  Play,
+  Shield,
+  ShieldAlert,
+  ShieldCheck,
+  Signal,
+  Volume2,
+  Wifi,
+  XCircle,
+} from "lucide-react";
+import { LogoMark } from "@/components/eg/Logo";
 import { PAGE, TopBar, WIDE, usePageTitle } from "@/components/eg/Shell";
 import { Button } from "@/components/eg/Button";
 import { useStore } from "@/lib/store";
@@ -11,7 +32,7 @@ export const Route = createFileRoute("/")({
   head: () =>
     pageHead(
       "SafeCall",
-      "Your family's voice is no longer proof. SafeCall stops AI voice-clone scam calls with a daily family word.",
+      "Is it really your family calling? Check a scary call in under a minute with a daily family word, whether it's a cloned voice, a hacked WhatsApp or a fake embassy call.",
       { share: true },
     ),
   component: Landing,
@@ -58,6 +79,11 @@ export function SiteFooter({ wide = false }: { wide?: boolean }) {
             </a>
           </li>
           <li>
+            <Link to="/help" className={FOOTER_LINK}>
+              {t("help.title")}
+            </Link>
+          </li>
+          <li>
             <Link to="/report" className={FOOTER_LINK}>
               {t("landing.report")}
             </Link>
@@ -68,44 +94,214 @@ export function SiteFooter({ wide = false }: { wide?: boolean }) {
   );
 }
 
+/** The call timer: starts at 0:47 (the scam is already under way) and counts like a real call. */
+function useCallTimer(start = 47) {
+  const [sec, setSec] = useState(start);
+  useEffect(() => {
+    const id = setInterval(() => setSec((s) => s + 1), 1000);
+    return () => clearInterval(id);
+  }, []);
+  return `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}`;
+}
+
+const CALL_BUTTONS = [
+  { Icon: MicOff, label: "mute", end: false },
+  { Icon: Grid3x3, label: "keypad", end: false },
+  { Icon: Volume2, label: "speaker", end: false },
+  { Icon: PhoneOff, label: "end", end: true },
+] as const;
+
 /**
- * The scam call, as it happens: the cloned voice (red), Sita's one question (blue), the caller
- * failing it, and SafeCall's verdict. Real text, so it is read out by screen readers too.
+ * The scam call as Sita sees it on her phone: an in-call screen with live captions of the cloned
+ * voice (red) and Sita's one question (blue), then SafeCall's verdict arriving as a notification.
+ * The words are real text for screen readers; the phone chrome around them is decorative.
  */
 function CallTranscript() {
   const { t } = useStore();
+  const timer = useCallTimer();
   return (
-    <figure className="w-full">
-      <div className="rounded-card bg-ink p-5 text-on-color shadow-card">
-        <div className="flex items-center gap-3 border-b border-ink-secondary pb-4">
-          <span
+    <figure className="mx-auto w-full max-w-sm">
+      {/* Phones: just the call card (a phone drawn inside a phone looks odd). Desktop: the phone. */}
+      <div className="rounded-card shadow-card lg:rounded-phone lg:bg-phone-bezel lg:p-2">
+        <div className="call-screen relative overflow-hidden rounded-card px-4 py-4 text-on-color antialiased lg:rounded-phone lg:pt-3">
+          {/* Status bar and camera cut-out. */}
+          <div
             aria-hidden="true"
-            className="flex size-12 shrink-0 items-center justify-center rounded-chip bg-trust font-display text-h2 font-bold"
+            className="hidden items-center justify-between px-2 text-small font-semibold lg:flex"
           >
-            R
-          </span>
-          <div className="min-w-0">
-            <p className="text-small text-trust-tint">{t("landing.callIncoming")}</p>
-            <p className="font-semibold">Rajesh · {t("roles.son")}</p>
+            <span>7:42</span>
+            <span className="h-7 w-24 rounded-chip bg-phone-bezel" />
+            <span className="flex items-center gap-1">
+              <Signal className="size-4" />
+              <Wifi className="size-4" />
+              <BatteryFull className="size-5" />
+            </span>
           </div>
+
+          {/* Caller: the name his phone number shows, which the scammer has spoofed. */}
+          <div className="text-center lg:mt-3">
+            <p className="text-h2 font-normal">
+              Rajesh <span className="text-on-color/70">· {t("roles.son")}</span>
+            </p>
+            <p aria-hidden="true" className="font-mono text-phone text-on-color/70">
+              {timer}
+            </p>
+          </div>
+
+          {/* Live captions: what was said on the call. */}
+          <div className="mt-3 rounded-card bg-on-color/10 p-3 text-phone">
+            <p className="flex items-center gap-2 font-semibold text-on-color/70">
+              <Captions className="size-4 shrink-0" aria-hidden="true" />
+              {t("landing.callCaptions")}
+            </p>
+            <ol className="mt-2 space-y-2">
+              <li className="mr-6 rounded-card rounded-tl-none bg-danger px-3 py-2">
+                {t("landing.callLine1")}
+              </li>
+              <li className="ml-6 rounded-card rounded-tr-none bg-trust px-3 py-2">
+                <span className="font-semibold text-on-color/80">Sita: </span>
+                {t("landing.callAsk")}
+              </li>
+              <li className="mr-6 rounded-card rounded-tl-none bg-danger px-3 py-2">
+                {t("landing.callLine3")}
+              </li>
+            </ol>
+          </div>
+
+          {/* SafeCall's verdict, arriving like a phone notification. */}
+          <div
+            role="note"
+            className="animate-eg-screen-in mt-3 flex items-start gap-3 rounded-card bg-surface p-3 text-phone text-ink shadow-card"
+          >
+            <LogoMark className="size-8 shrink-0" />
+            <div className="min-w-0 flex-1">
+              <p className="flex items-baseline justify-between gap-2 text-ink-secondary">
+                <span className="font-semibold">SafeCall</span>
+                <span>{t("time.justNow")}</span>
+              </p>
+              <p className="font-bold text-danger">{t("panic.scam")}</p>
+              <p>{t("landing.callNotif")}</p>
+            </div>
+          </div>
+
+          {/* Call controls. */}
+          <ul aria-hidden="true" className="mt-3 hidden grid-cols-4 gap-2 text-center lg:grid">
+            {CALL_BUTTONS.map(({ Icon, label, end }) => (
+              <li key={label} className="flex justify-center">
+                <span
+                  className={cn(
+                    "flex size-12 items-center justify-center rounded-chip",
+                    end ? "bg-danger" : "bg-on-color/15",
+                  )}
+                >
+                  <Icon className="size-6" />
+                </span>
+              </li>
+            ))}
+          </ul>
         </div>
-        <ol className="mt-4 space-y-3">
-          <li className="mr-8 rounded-card bg-danger p-3">{t("landing.callLine1")}</li>
-          <li className="ml-8 rounded-card bg-trust-tint p-3 text-ink">
-            <span className="block text-small font-semibold text-trust">Sita</span>
-            {t("landing.callAsk")}
-          </li>
-          <li className="mr-8 rounded-card bg-danger p-3">{t("landing.callLine3")}</li>
-          <li className="flex items-center gap-2 rounded-button bg-surface p-3 font-semibold text-danger">
-            <ShieldAlert className="shrink-0" aria-hidden="true" />
-            {t("panic.scam")}
-          </li>
-        </ol>
       </div>
-      <figcaption className="mt-3 text-small text-ink-secondary">
+      <figcaption className="mt-3 text-center text-small text-ink-secondary">
         {t("landing.callCaption")}
       </figcaption>
     </figure>
+  );
+}
+
+/*
+ * "How it works" glimpses: small versions of SafeCall's real screens, built from the same tokens,
+ * so the steps show the product instead of describing it. Decorative (the step text says it all).
+ * Every glimpse has the same shape: a screen on top (it stretches, so the three line up) and one
+ * result row at the bottom.
+ */
+
+/** A small dark call screen, matching the phone at the top of the page. */
+function MiniCall({ line }: { line: string }) {
+  const { t } = useStore();
+  return (
+    <div className="call-screen flex flex-col justify-center gap-3 rounded-card p-4 text-phone text-on-color antialiased">
+      <div className="flex items-center gap-3">
+        <span className="flex size-10 shrink-0 items-center justify-center rounded-chip bg-on-color/20 text-small font-semibold">
+          R
+        </span>
+        <div className="min-w-0">
+          <p className="text-on-color/70">{t("landing.callIncoming")}</p>
+          <p className="text-small font-semibold">Rajesh · {t("roles.son")}</p>
+        </div>
+      </div>
+      <p className="mr-4 rounded-card rounded-tl-none bg-danger px-3 py-2">{line}</p>
+    </div>
+  );
+}
+
+/** Step 1: the hidden family word card, and the family phones that share it. */
+function GlimpseWord() {
+  const { t } = useStore();
+  return (
+    <>
+      <div className="flex flex-col justify-center rounded-card border-2 border-trust bg-trust-tint p-4">
+        <p className="flex items-center gap-2 text-small font-semibold">
+          <Lock className="size-4 shrink-0 text-trust" />
+          {t("home.wordLabel")}
+        </p>
+        <p lang="en" className="mt-1 text-display font-bold tracking-safeword text-trust">
+          • • • • •
+        </p>
+        <p className="text-small text-ink-secondary">{t("landing.gNew")}</p>
+      </div>
+      <div className="flex min-h-16 items-center gap-3 rounded-card bg-surface px-4 py-3">
+        <div className="flex shrink-0 -space-x-2">
+          {["S", "R", "P"].map((n, i) => (
+            <span
+              key={n}
+              className={cn(
+                "flex size-9 items-center justify-center rounded-chip border-2 border-surface text-small font-bold text-on-color",
+                i === 0 ? "bg-trust" : i === 1 ? "bg-safe" : "bg-caution",
+              )}
+            >
+              {n}
+            </span>
+          ))}
+        </div>
+        <p className="text-small font-semibold">{t("landing.gPhones")}</p>
+      </div>
+    </>
+  );
+}
+
+/** Step 2: the call arrives, and the one big red button on Home. */
+function GlimpseCall() {
+  const { t } = useStore();
+  return (
+    <>
+      <MiniCall line={t("landing.callLine1")} />
+      <div className="flex min-h-16 items-center gap-3 rounded-card bg-danger px-4 py-3 text-on-color shadow-card">
+        <PhoneIncoming className="shrink-0" />
+        <span className="font-bold">{t("home.panicTitle")}</span>
+      </div>
+    </>
+  );
+}
+
+/** Step 3: the caller dodges the question; the verdict and Rajesh's real last check-in. */
+function GlimpseVerdict({ checkedIn }: { checkedIn: string }) {
+  const { t } = useStore();
+  return (
+    <>
+      <MiniCall line={t("landing.gForgot")} />
+      <div className="min-h-16 space-y-1 rounded-card bg-surface px-4 py-3">
+        <p className="flex items-center gap-2 font-bold text-danger">
+          <ShieldAlert className="size-5 shrink-0" />
+          {t("panic.scam")}
+        </p>
+        <p className="flex items-start gap-2 text-small font-semibold text-safe">
+          <ShieldCheck className="mt-0.5 size-5 shrink-0" />
+          <span className="text-ink">
+            {t("panic.checkedIn", { name: "Rajesh", ago: checkedIn })} · Dubai
+          </span>
+        </p>
+      </div>
+    </>
   );
 }
 
@@ -115,12 +311,16 @@ function CallTranscript() {
  * large figures, the story in two columns, and one closing call to action. Phones: one column.
  */
 function Landing() {
-  const { t, ready, data } = useStore();
+  const { t, ready, data, ago, now } = useStore();
   usePageTitle(t("app.name"));
   const steps = [
-    { tt: t("landing.how1t"), d: t("landing.how1") },
-    { tt: t("landing.how2t"), d: t("landing.how2") },
-    { tt: t("landing.how3t"), d: t("landing.how3") },
+    { tt: t("landing.how1t"), d: t("landing.how1"), glimpse: <GlimpseWord /> },
+    { tt: t("landing.how2t"), d: t("landing.how2"), glimpse: <GlimpseCall /> },
+    {
+      tt: t("landing.how3t"),
+      d: t("landing.how3"),
+      glimpse: <GlimpseVerdict checkedIn={ago(now - 3600000)} />,
+    },
   ];
   const stats = [
     { v: "$893M", l: t("landing.stat1") },
@@ -147,18 +347,15 @@ function Landing() {
         <section
           className={cn(
             WIDE,
-            "grid gap-10 pt-8 pb-12 lg:grid-cols-12 lg:items-center lg:gap-12 lg:py-20",
+            "grid gap-10 pt-8 pb-12 lg:grid-cols-12 lg:items-start lg:gap-12 lg:pt-4 lg:pb-8",
           )}
         >
-          <div className="lg:col-span-7">
-            <p className="text-small font-semibold text-trust">
-              <BuiltInNepal />
-            </p>
-            <h1 className="mt-3 text-display font-bold lg:text-hero">{t("landing.headline")}</h1>
+          <div className="lg:col-span-7 lg:pt-16">
+            <h1 className="text-display font-bold lg:text-hero">{t("landing.headline")}</h1>
             <p className="mt-4 lg:max-w-prose">{t("landing.sub")}</p>
             <div className="mt-6 grid gap-3 lg:flex lg:flex-wrap">
               {start}
-              <Button asChild variant="secondary" icon={Play} className="lg:w-auto lg:px-6">
+              <Button asChild variant="outline" icon={Play} className="lg:w-auto lg:px-6">
                 <Link to="/demo">{t("landing.seeHow")}</Link>
               </Button>
             </div>
@@ -176,20 +373,56 @@ function Landing() {
           </div>
         </section>
 
-        {/* How it works: numbered steps on hairline rules. */}
+        {/* How it works: three steps joined by a line, each with a glimpse of the real screen. */}
         <section aria-labelledby="how" className="border-t border-line bg-surface py-12 lg:py-16">
           <div className={WIDE}>
             <h2 id="how" className="text-h1 font-bold">
               {t("landing.howTitle")}
             </h2>
-            <ol className="mt-8 grid gap-8 lg:grid-cols-3 lg:gap-12">
+            <p className="mt-2 text-small text-ink-secondary lg:hidden">{t("landing.howSwipe")}</p>
+            {/* Phones: a swipe row (the next step peeks in), so the page stays short. Desktop: 3 columns. */}
+            <ol
+              tabIndex={0}
+              aria-label={t("landing.howTitle")}
+              className="-mx-5 mt-6 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-4 lg:mx-0 lg:mt-8 lg:grid lg:snap-none lg:grid-cols-3 lg:gap-8 lg:overflow-visible lg:px-0 lg:pb-0"
+            >
               {steps.map((s, i) => (
-                <li key={s.tt} className="min-w-0 border-t-2 border-ink pt-4">
-                  <span aria-hidden="true" className="font-display text-hero font-bold text-trust">
-                    {i + 1}
-                  </span>
-                  <p className="mt-2 font-semibold">{s.tt}</p>
-                  <p className="mt-1 text-ink-secondary">{s.d}</p>
+                <li
+                  key={s.tt}
+                  className="flex w-[85%] min-w-0 shrink-0 snap-center flex-col lg:w-auto"
+                >
+                  {/* Number centred over its panel; the line joins the steps on wide screens. */}
+                  <div className="flex items-center justify-center gap-3" aria-hidden="true">
+                    <span
+                      className={cn(
+                        "hidden h-0.5 flex-1 lg:block",
+                        i > 0 ? "bg-line" : "bg-transparent",
+                      )}
+                    />
+                    <span
+                      className={cn(
+                        "flex size-12 shrink-0 items-center justify-center rounded-chip text-h2 font-bold text-on-color",
+                        i === 2 ? "bg-danger" : "bg-trust",
+                      )}
+                    >
+                      {i + 1}
+                    </span>
+                    <span
+                      className={cn(
+                        "hidden h-0.5 flex-1 lg:block",
+                        i < 2 ? "bg-line" : "bg-transparent",
+                      )}
+                    />
+                  </div>
+                  {/* Picture first, so all three line up whatever the text length. */}
+                  <div
+                    aria-hidden="true"
+                    className="mt-4 flex flex-col gap-3 rounded-card bg-canvas p-4 lg:h-80 [&>:first-child]:flex-1 lg:[&>:last-child]:h-28"
+                  >
+                    {s.glimpse}
+                  </div>
+                  <h3 className="mt-5 text-h2 font-bold">{s.tt}</h3>
+                  <p className="mt-2 text-ink-secondary">{s.d}</p>
                 </li>
               ))}
             </ol>
@@ -248,7 +481,7 @@ function Landing() {
             <div className="mt-6 grid gap-3 lg:mt-0 lg:flex lg:shrink-0">
               <Button
                 asChild
-                variant="secondary"
+                variant="outline"
                 icon={Shield}
                 className="border-surface lg:w-auto lg:px-6"
               >

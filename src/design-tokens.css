@@ -35,21 +35,25 @@
   --canvas: #f7f7f5;
   --line: #e2e8f0;
   --overlay: rgb(20 33 61 / 0.6);
+  /* phone mockup on the landing page only: the bezel and the in-call screen behind the text */
+  --phone-bezel: #0b0d12;
+  --phone-screen: #1a2233;
+  --phone-glow: #2e4468;
 
   /* ---- Shadow: one style only. ---- */
   --shadow: 0 2px 8px rgb(20 33 61 / 0.08);
 
   /* ---- Type. ----
-     The phone's own system font everywhere, nothing downloaded: San Francisco on iPhone
-     (-apple-system), Roboto on Android, Segoe UI on Windows. These fonts have no Devanagari,
-     so Nepali and Hindi letters fall through to the phone's own Devanagari font
-     (Kohinoor on Apple, Noto Sans Devanagari on Android, Nirmala UI on Windows). */
+     Inter (English) and Noto Sans Devanagari (Nepali, Hindi), bundled with the app in
+     styles.css so they work offline. Inter has no Devanagari letters, so in English mode any
+     Nepali text (names, the language switch) falls through to Noto Sans Devanagari.
+     The phone's own fonts are the fallback while the files load (font-display: swap). */
   --font-latin:
-    -apple-system, BlinkMacSystemFont, system-ui, "SF Pro Text", Roboto, "Segoe UI",
-    "Helvetica Neue", Arial, sans-serif;
+    "Inter", "Noto Sans Devanagari", -apple-system, BlinkMacSystemFont, system-ui, Roboto,
+    "Segoe UI", Arial, sans-serif;
   --font-devanagari:
-    -apple-system, BlinkMacSystemFont, system-ui, Roboto, "Kohinoor Devanagari",
-    "Noto Sans Devanagari", "Nirmala UI", "Mangal", sans-serif;
+    "Noto Sans Devanagari", "Inter", -apple-system, BlinkMacSystemFont, system-ui, Roboto,
+    "Nirmala UI", "Mangal", sans-serif;
   --font-body: var(--font-latin);
   --font-heading: var(--font-latin);
   /* Line-height multiplier: 1 for English, 1.15 for Nepali and Hindi (see :lang below). */
@@ -92,6 +96,8 @@
   --color-canvas: var(--canvas);
   --color-line: var(--line);
   --color-overlay: var(--overlay);
+  --color-phone-bezel: var(--phone-bezel);
+  --color-phone-screen: var(--phone-screen);
 
   /* Fonts. */
   --font-*: initial;
@@ -117,6 +123,10 @@
   --text-instruction--line-height: calc(2rem * var(--lh-scale)); /* 32 */
   --text-small: 1rem; /* 16: the floor, including captions */
   --text-small--line-height: calc(1.5rem * var(--lh-scale)); /* 24 */
+  /* Landing page phone mockup only: phone-sized text inside the drawn screen (an illustration,
+     not app UI). The app's own screens never go below text-small. */
+  --text-phone: 0.875rem; /* 14 */
+  --text-phone--line-height: calc(1.25rem * var(--lh-scale)); /* 20 */
   /* Today's family word, read out loud on a scary call with weaker eyesight. Latin letters
      only (marked lang="en"), so it is letter-spaced and never needs Devanagari line height. */
   --text-safeword: 2.5rem; /* 40 */
@@ -137,6 +147,7 @@
   --radius-card: 1rem; /* 16 */
   --radius-button: 0.875rem; /* 14 */
   --radius-chip: 999px; /* chips, dots, avatars */
+  --radius-phone: 2.75rem; /* the landing page's phone mockup */
 
   /* Shadow. */
   --shadow-*: initial;

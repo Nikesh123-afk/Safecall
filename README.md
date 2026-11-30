@@ -23,7 +23,7 @@ Open **`/demo`**. It instantly loads the Sharma family and takes you to `/home`:
 
 All demo data is synthetic. The demo family's phone numbers are all-zero numbers, so tapping "Call" never rings a real person. The Report page shows a warning in demo mode, because its buttons contact the real Nepal Police.
 
-The demo is stored in `localStorage` (`userName`, `familySeed` = `sharma01`, `familyMembers`, `vaultQuestions`, plus `userRole` and `userLastCheckIn` for Sita). It is kept apart from a real family's encrypted data, survives reloads, and a "DEMO MODE — no real data stored" banner stays at the top of every screen. Visiting `/demo` again resets it. **Exit demo** deletes every demo key.
+The demo is stored in `localStorage` (`userName`, `familySeed` = `sharma01`, `familyMembers`, `vaultQuestions`, plus `userRole` and `userLastCheckIn` for Sita). It is kept apart from a real family's encrypted data. The "demo on" flag is per tab (`sessionStorage`): the demo survives reloads, but opening the link fresh shows the real app. A "Demo · nothing is saved" banner stays at the top of every screen. Visiting `/demo` again resets it. **Exit demo** deletes every demo key.
 
 ## Screens
 
@@ -47,7 +47,7 @@ The whole app is in English, नेपाली and हिन्दी (`src/loc
 | Criterion                      | Where to look                                                                                                                                                                                                                                                                                                                                                                                                              |
 | ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Safety benefit**             | A named user (Sita, 58) and a named moment (a cloned voice demanding Rs 2 lakh). The check moves from "does it sound like him?" to "does the caller know our word?", which a cloned voice or a hacked WhatsApp account doesn't reveal. The word stays hidden until tapped, and a caller who asks Sita for the word is treated as a scam. The verdict tells her what to do, in order: hang up, call the real number, report |
-| **Practical functionality**    | `/demo` works in seconds. The whole panic flow works offline. 37 automated tests cover the safeword algorithm, encryption, two-phone sync, the panic flow, demo data and translations                                                                                                                                                                                                                                      |
+| **Practical functionality**    | `/demo` works in seconds. The whole panic flow works offline. 45 automated tests cover the safeword algorithm, encryption, two-phone sync, the panic flow, the hide/show eye button, the Help page, demo data and translations                                                                                                                                                                                             |
 | **Trust & responsible design** | No accounts, no analytics, no voice recording, vault encrypted on the phone, strict security headers. `/about` shows the threat model as "Protects against / Does not protect against", plus honest limitations. The verdict says "likely a scam" and "last check-in, not live location" rather than overclaiming                                                                                                          |
 | **Clarity & UX**               | Built for an older, stressed user: big type (16px minimum), 56px buttons, one instruction per panic screen in under 12 words, full Nepali and Hindi, works at 200% text size. Details below                                                                                                                                                                                                                                |
 
@@ -55,9 +55,9 @@ The whole app is in English, नेपाली and हिन्दी (`src/loc
 
 - **One design system** (`src/design-tokens.css`): every colour, size, radius, shadow and timing is a token. Colour meaning is fixed: red = danger, blue = trust/safeword, green = safe, amber = caution. Status is never shown by colour alone; there is always an icon and a word.
 - **Checked in a browser at 320 and 360px wide, in all three languages:** no text under 16px, buttons at least 56px tall, tap targets at least 48px, WCAG AA contrast on every text element (body text 14:1), no sideways scrolling even at 200% text size, one h1 per page, no console errors.
-- **Panic flow:** fits a 360×640 screen (and 320×640) without scrolling. Decision buttons sit in the bottom 40% for one-handed use, with a short vibration on each tap and a "Hide word" eye toggle.
-- **Fonts:** the phone's own system font, nothing downloaded: San Francisco on iPhone, Roboto on Android. It loads instantly, works offline and matches the rest of the phone.
-- **Nepali and Hindi:** the phone's own Devanagari font (Kohinoor on iPhone, Noto Sans Devanagari on Android), 15% taller lines, never letter-spaced. Page titles, buttons, errors, toasts and screen-reader labels are all translated.
+- **Panic flow:** fits a 360×640 screen (and 320×640) without scrolling. Decision buttons sit in the bottom 40% for one-handed use, with a short vibration on each tap. The word and the backup answer sit behind a Show/Hide eye button: hidden by default, hidden again after 10 seconds, and hidden when the phone locks or the app goes to the background.
+- **Fonts:** Inter for English and Noto Sans Devanagari for Nepali and Hindi, bundled with the app (no Google Fonts), so they work offline. Only the weights used (400, 600, 700) are included.
+- **Nepali and Hindi:** Noto Sans Devanagari, 15% taller lines, never letter-spaced. Page titles, buttons, errors, toasts and screen-reader labels are all translated.
 - **Motion:** only the panic button pulses. Everything respects "reduce motion".
 - **States:** loading skeletons, friendly empty states with one action, plain-language errors, an offline banner ("your family word still works"), and toasts that screen readers announce.
 
@@ -131,7 +131,7 @@ The build detects the host by itself, so no config file is needed.
 
 ## Credits
 
-React, TanStack Start/Router, Tailwind CSS, Radix UI, Lucide icons, qrcode.react, Workbox (vite-plugin-pwa), Supabase. Fonts: the phone's system fonts (San Francisco, Roboto). Research sources are linked on `/about`.
+React, TanStack Start/Router, Tailwind CSS, Radix UI, Lucide icons, qrcode.react, Workbox (vite-plugin-pwa), Supabase. Fonts: Inter and Noto Sans Devanagari (via Fontsource, SIL Open Font License). Research sources are linked on `/about`.
 
 **AI tools used:** the first version of the code was generated with **Lovable**, then the Lovable tooling was removed and the app was reworked with **Claude** (Anthropic) for code, design and translation. Everything was reviewed by humans. All work was done during the hackathon, starting 29 November 2026 (see the commit history).
 

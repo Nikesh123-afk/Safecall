@@ -4,8 +4,6 @@ import {
   Check,
   Clock,
   Copy,
-  Eye,
-  EyeOff,
   HelpCircle,
   Lock,
   MessageCircle,
@@ -16,6 +14,7 @@ import { useStore, type Member } from "@/lib/store";
 import { formatDay, formatTime } from "@/lib/i18n";
 import { formatSeed, nextSafewordChange, safewordFor } from "@/lib/safeword";
 import { Card, Message } from "./Shell";
+import { SecretReveal } from "./SecretReveal";
 import { Button } from "./Button";
 import { useToast } from "./Toast";
 import { cn } from "@/lib/utils";
@@ -33,29 +32,10 @@ export function useSafeword(): { word: string; changeTime: string } {
   };
 }
 
-/** Eye button that hides/shows the family word (someone may be looking at the screen). */
-export function HideWordToggle({ hidden, onToggle }: { hidden: boolean; onToggle: () => void }) {
-  const { t } = useStore();
-  const label = hidden ? t("panic.showWord") : t("panic.hideWord");
-  return (
-    <button
-      type="button"
-      onClick={onToggle}
-      aria-pressed={hidden}
-      aria-label={label}
-      title={label}
-      className="pressable flex size-12 shrink-0 items-center justify-center rounded-button text-trust hover:bg-surface"
-    >
-      {hidden ? <Eye aria-hidden="true" /> : <EyeOff aria-hidden="true" />}
-    </button>
-  );
-}
-
 /** Today's family word: trust tint, small label, the word at 32px, when it changes, hide toggle. */
 export function SafewordCard() {
   const { t, lang, now } = useStore();
   const { word, changeTime } = useSafeword();
-  const [hidden, setHidden] = useState(false);
   return (
     <section
       className="rounded-card border-2 border-trust bg-trust-tint p-4"
@@ -67,21 +47,18 @@ export function SafewordCard() {
           <span className="font-semibold">{t("home.wordLabel")}</span>
           <span className="block text-ink">{formatDay(lang, new Date(now))}</span>
         </p>
-        <HideWordToggle hidden={hidden} onToggle={() => setHidden((v) => !v)} />
       </div>
-      {hidden ? (
-        <p className="text-display font-bold text-ink-secondary" aria-label={t("panic.hidden")}>
-          <span aria-hidden="true">• • • • •</span>
-        </p>
-      ) : (
-        <p
-          lang="en"
-          className="font-display text-display font-bold tracking-safeword break-all text-trust"
-          data-testid="safeword"
-        >
-          {word}
-        </p>
-      )}
+      <SecretReveal
+        className="mt-2"
+        secret={word}
+        secretLang="en"
+        showLabel={t("panic.showWord")}
+        hideLabel={t("panic.hideWord")}
+        hiddenLabel={t("panic.hidden")}
+        caution={t("reveal.caution")}
+        secretClassName="font-display text-display font-bold tracking-safeword break-all text-trust"
+        testId="safeword"
+      />
       <p className="mt-1 text-small text-ink">{t("home.wordChanges", { time: changeTime })}</p>
     </section>
   );
@@ -247,7 +224,7 @@ function SyncedInvite() {
           </div>
           <div className="grid gap-3">
             <Button
-              variant="secondary"
+              variant="outline"
               icon={Copy}
               onClick={() =>
                 navigator.clipboard
@@ -274,7 +251,7 @@ function SyncedInvite() {
       )}
       {err && <Message tone="danger">{t("onboarding.needsInternet")}</Message>}
       {(!inv || left <= 1 || err) && (
-        <Button variant="secondary" icon={RefreshCw} loading={busy} onClick={make}>
+        <Button variant="outline" icon={RefreshCw} loading={busy} onClick={make}>
           {t("onboarding.newCode")}
         </Button>
       )}

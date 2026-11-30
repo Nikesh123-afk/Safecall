@@ -7,10 +7,10 @@ import { cn } from "@/lib/utils";
  * The one button for the whole app.
  *
  * Variants (colour meaning is fixed by the design tokens):
- * - primary: danger red, for the scary-call path and "this is a scam" actions
+ * - danger: red, for the scary-call path and "this is a scam" actions
  * - trust: blue, for neutral main actions (continue, save, share)
  * - safe: green, for "it's really them" and "I'm safe"
- * - secondary: blue outline, for the second choice on a screen
+ * - outline: blue outline, for the second choice on a screen
  * - ghost: no fill, for back / cancel / quiet actions
  *
  * Every variant: 56px minimum height, full width, 18px semibold label, optional leading icon,
@@ -19,17 +19,17 @@ import { cn } from "@/lib/utils";
  *
  * Use `asChild` to style a <Link> or <a> as a button.
  */
-export type ButtonVariant = "primary" | "trust" | "safe" | "secondary" | "ghost";
+export type ButtonVariant = "danger" | "trust" | "safe" | "outline" | "ghost";
 
 const VARIANTS: Record<ButtonVariant, string> = {
-  primary: "bg-danger text-on-color hover:bg-danger-hover",
+  danger: "bg-danger text-on-color hover:bg-danger-hover",
   trust: "bg-trust text-on-color hover:bg-trust-hover",
   safe: "bg-safe text-on-color hover:bg-safe-hover",
-  secondary: "border-2 border-trust bg-surface text-trust hover:bg-trust-tint",
+  outline: "border-2 border-trust bg-surface text-trust hover:bg-trust-tint",
   ghost: "bg-transparent text-trust underline underline-offset-4 hover:bg-trust-tint",
 };
 
-export function buttonClasses(variant: ButtonVariant = "primary", className?: string) {
+export function buttonClasses(variant: ButtonVariant = "danger", className?: string) {
   return cn(
     "pressable inline-flex min-h-14 w-full min-w-0 items-center justify-center gap-2 rounded-button px-4 py-3",
     "text-center text-body font-semibold break-words",
@@ -49,7 +49,7 @@ type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
   {
-    variant = "primary",
+    variant = "danger",
     icon: Icon,
     loading = false,
     asChild = false,
