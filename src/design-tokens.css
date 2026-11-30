@@ -105,7 +105,7 @@
   --font-display: var(--font-heading);
   --font-mono: ui-monospace, "SFMono-Regular", "Roboto Mono", monospace;
 
-  /* Type scale (mobile). Nothing below 16px. Line heights grow 15% for Devanagari. */
+  /* Type scale (mobile). Nothing below 16px except --text-phone (landing call picture only). Line heights grow 15% for Devanagari. */
   --text-*: initial;
   --text-display: 2rem; /* 32 */
   --text-display--line-height: calc(2.5rem * var(--lh-scale)); /* 40 */

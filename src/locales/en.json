@@ -240,7 +240,6 @@
     "callReal": "Call {name}'s real number",
     "noNumber": "No number saved for {name}. Add one in Family.",
     "report": "Report this call",
-    "saved": "Scam prevented. You just saved yourself Rs 2,00,000.",
     "uncertain": "SafeCall cannot hear the call. You decide based on their answers. If you are unsure, hang up and call back yourself.",
     "exit": "Exit",
     "leaveTitle": "Leave the safety check?",
@@ -269,8 +268,8 @@
     "answerHidden": "Answer hidden"
   },
   "safe": {
-    "title": "It's really them.",
-    "note": "If they still ask for money urgently, call them back on their saved number first.",
+    "title": "They passed both checks.",
+    "note": "It is very likely really them. If they still ask for money in a hurry, hang up and call them back on their saved number first.",
     "back": "Back to home",
     "partialTitle": "They answered, but did not know the word.",
     "partialNote": "Before you send anything, hang up and call them back on their saved number."

@@ -49,7 +49,7 @@ It is built for Sita: 58, a basic Android phone, reading Nepali first, hands sha
 - **The family word:** each family has a 16-character secret key. Today's word is HMAC-SHA256(key, day number), mapped onto a list of 500 easy-to-say English, Nepali and Hindi words. Every phone computes it on its own, so the word itself is never sent anywhere, and hearing past words reveals nothing about tomorrow's.
 - **Family sync:** Supabase (Postgres, anonymous sign-in, Row Level Security, Realtime). Check-ins, members, questions and "Warn my family" alerts are encrypted on the phone before sending, so the server only ever stores scrambled text. Invites are 12-character codes that work once, for 10 minutes. "Change family code" locks out a lost phone or removed member.
 - **Privacy:** everything private is encrypted on the phone (AES-GCM 256 with the Web Crypto API). No accounts, no analytics, no voice recording. Strict security headers block third-party scripts.
-- **Design system:** a single token file defines every colour, size and timing, with fixed colour meanings: red for danger, blue for the family word, green for safe. We checked it in a browser at 320px and 360px wide in all three languages: no text under 16px, contrast above WCAG AA everywhere, and no sideways scrolling even at 200% text size.
+- **Design system:** a single token file defines every colour, size and timing, with fixed colour meanings: red for danger, blue for the family word, green for safe. We checked it in a browser at 320px and 360px wide in all three languages: no app text under 16px (only the small call picture on the landing page uses 14px), contrast above WCAG AA everywhere, and no sideways scrolling even at 200% text size.
 - **Languages:** every screen, button, error, toast and screen-reader label is translated, with extra line height for Nepali and Hindi.
 - **Fonts:** Inter for English and Noto Sans Devanagari for Nepali and Hindi, bundled with the app so they load offline and nothing is fetched from Google.
 - **Tests:** 45 automated tests cover the Kathmandu–Dubai midnight case, the word algorithm (checked against Node's crypto), encryption, two phones syncing through a stand-in server (join, check-ins, alerts, code changes, removal, offline catch-up), the panic flow screens, the eye button (hidden by default, auto-hide after 10 s, hide on lock), Help search and its word-leak guard, demo data and translation coverage. GitHub Actions runs lint, type checks, tests and a build on every push.
@@ -64,7 +64,7 @@ It is built for Sita: 58, a basic Android phone, reading Nepali first, hands sha
 ## Accomplishments that we're proud of
 
 - The whole check takes under a minute and works in airplane mode.
-- It never overclaims: the verdict says "likely a scam", and the check-in card says "last check-in, not live location".
+- It never overclaims: the verdict says "likely a scam", a passed check says "very likely really them" and still tells you to call back before sending money, and the check-in card says "last check-in, not live location".
 - The About page shows an honest threat model: what SafeCall protects against, and what it does not.
 
 ## How SafeCall compares to similar apps
