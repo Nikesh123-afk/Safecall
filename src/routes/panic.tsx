@@ -302,7 +302,7 @@ function Panic() {
                 {t("panic.neverSay")}
               </p>
             </div>
-            {/* Hidden until Sita taps: a scammer may say "I forgot, read it to me", and a word in
+            {/* Hidden until Linda taps: a scammer may say "I forgot, read it to me", and a word in
                 big letters on screen is easy to read out by mistake. */}
             <SecretReveal
               className="mt-2"

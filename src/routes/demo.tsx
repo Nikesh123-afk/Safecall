@@ -9,14 +9,14 @@ export const Route = createFileRoute("/demo")({
   head: () =>
     pageHead(
       "Instant demo",
-      "Try SafeCall in 10 seconds with the Sharma family: a scam call check from start to finish.",
+      "Try SafeCall in 10 seconds with the Carter family: a scam call check from start to finish.",
       { share: true },
     ),
   component: Demo,
 });
 
 /**
- * Judges land here: seed the Sharma family into localStorage straight away and go to /home.
+ * Judges land here: seed the Carter family into localStorage straight away and go to /home.
  * Visiting /demo again always resets the demo to a fresh state (check-ins 1h and 3h ago).
  */
 function Demo() {

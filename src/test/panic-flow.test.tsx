@@ -1,5 +1,5 @@
 /*
- * The panic flow as Sita uses it, with the real screens, in demo mode (the Sharma family).
+ * The panic flow as Linda uses it, with the real screens, in demo mode (the Carter family).
  * Covers the safety rules: a correct word alone never passes, missing the word but answering
  * the question asks for a call-back first, and "Warn my family" appears after hanging up.
  */
@@ -79,11 +79,11 @@ describe("panic flow", () => {
     await screen.findByText(en.panic.breathe);
     await tap(en.panic.knew);
     expect(await screen.findByText(en.panic.q2titleOk)).toBeTruthy();
-    // The backup answer is hidden until Sita taps, then shown so she can check it.
+    // The backup answer is hidden until Linda taps, then shown so she can check it.
     expect(screen.queryByTestId("panic-answer")).toBeNull();
     await tap(en.panic.showAnswer);
     expect(screen.getByTestId("panic-answer").textContent).toMatch(
-      /Hari Bahadur|Captain Kera|Pani puri/,
+      /Captain Crackle|Sir Nibbles|Sky soup/,
     );
   });
 
@@ -105,7 +105,7 @@ describe("panic flow", () => {
     expect(screen.getByText(en.safe.partialNote)).toBeTruthy();
   });
 
-  it("hides the family word until Sita taps to see it", async () => {
+  it("hides the family word until Linda taps to see it", async () => {
     await open();
     await screen.findByText(en.panic.neverSay);
     expect(screen.queryByTestId("panic-safeword")).toBeNull();
@@ -113,7 +113,7 @@ describe("panic flow", () => {
     expect(screen.getByTestId("panic-safeword").textContent).toBeTruthy();
   });
 
-  it("caller asks Sita for the word: straight to likely scam", async () => {
+  it("caller asks Linda for the word: straight to likely scam", async () => {
     await open();
     await tap(en.panic.askedMe);
     expect(await screen.findByText(en.panic.scam)).toBeTruthy();
@@ -125,8 +125,8 @@ describe("panic flow", () => {
     await tap(en.panic.knew);
     await tap(en.panic.didnt);
     expect(await screen.findByText(en.panic.scam)).toBeTruthy();
-    // Rajesh's latest check-in from the demo family.
-    expect(screen.getByText(/Rajesh checked in/)).toBeTruthy();
+    // Jake's latest check-in from the demo family.
+    expect(screen.getByText(/Jake checked in/)).toBeTruthy();
     await tap(en.panic.hangup);
     await tap(en.panic.warn);
     expect((await screen.findAllByText(en.panic.warnedDemo)).length).toBeGreaterThan(0);

@@ -148,7 +148,7 @@ function HomeScreen() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-h1 font-bold">🙏 {t("home.greeting", { name: first })}</h1>
+      <h1 className="text-h1 font-bold">{t("home.greeting", { name: first })}</h1>
       <Notices />
 
       {/* Directly under the greeting: top third of the screen, within thumb reach. */}

@@ -1,8 +1,10 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { Home, Mail, Phone } from "lucide-react";
+import { Copy, ExternalLink, Home, Mail } from "lucide-react";
 import { INPUT, LABEL, Message, PAGE, TopBar, usePageTitle } from "@/components/eg/Shell";
 import { Button } from "@/components/eg/Button";
+import { EmergencyNumbers } from "@/components/eg/EmergencyNumbers";
+import { useToast } from "@/components/eg/Toast";
 import { cn } from "@/lib/utils";
 import { useStore } from "@/lib/store";
 import { pageHead } from "@/lib/seo";
@@ -11,16 +13,37 @@ export const Route = createFileRoute("/report")({
   head: () =>
     pageHead(
       "Report a scam call",
-      "Send a ready-made report of a voice-clone scam call to Nepal Police Cyber Bureau.",
+      "Write up a voice-clone scam call and report it to the police or fraud office in your country.",
     ),
   component: Report,
 });
 
-const CYBER_EMAIL = "cyberbureau@nepalpolice.gov.np";
+const NEPAL_EMAIL = "cyberbureau@nepalpolice.gov.np";
 const inputCls = INPUT;
+
+/** Official places to report, by country. SafeCall does not know where the user is, so it lists
+ * the countries its families most often live in. */
+const PLACES = [
+  {
+    country: "report.us",
+    links: [
+      { label: "report.usFbi", href: "https://www.ic3.gov/" },
+      { label: "report.usFtc", href: "https://reportfraud.ftc.gov/" },
+    ],
+  },
+  {
+    country: "report.uk",
+    links: [{ label: "report.ukRf", href: "https://www.reportfraud.police.uk/" }],
+  },
+  { country: "report.in", links: [{ label: "report.inCc", href: "https://cybercrime.gov.in/" }] },
+] as const;
+
+const LINK =
+  "inline-flex min-h-12 items-center gap-2 rounded-button font-semibold text-trust underline underline-offset-4 hover:bg-trust-tint";
 
 function Report() {
   const { t, data, demo } = useStore();
+  const toast = useToast();
   usePageTitle(t("report.title"));
   const [when, setWhen] = useState(() => "");
   const [number, setNumber] = useState("");
@@ -35,7 +58,13 @@ function Report() {
     t("report.bodyNote"),
     data.circle?.familyName ? `${t("report.family")}: ${data.circle.familyName}` : "",
   ].join("\n");
-  const href = `mailto:${CYBER_EMAIL}?subject=${encodeURIComponent(t("report.subject"))}&body=${encodeURIComponent(body)}`;
+  const mail = (to = "") =>
+    `mailto:${to}?subject=${encodeURIComponent(t("report.subject"))}&body=${encodeURIComponent(body)}`;
+  const copy = () =>
+    navigator.clipboard
+      .writeText(body)
+      .then(() => toast(t("report.copied")))
+      .catch(() => toast(t("report.copyFail")));
 
   return (
     <div className="min-h-screen bg-canvas">
@@ -51,9 +80,7 @@ function Report() {
             </Message>
           </div>
         )}
-        <Button asChild variant="danger" icon={Phone}>
-          <a href="tel:100">{t("report.emergency")}</a>
-        </Button>
+        <EmergencyNumbers label={t("report.emergency")} />
         <label className="block space-y-1">
           <span className={LABEL}>{t("report.when")}</span>
           <input
@@ -79,7 +106,7 @@ function Report() {
             className={inputCls}
             value={amount}
             onChange={(e) => setAmount(e.target.value)}
-            placeholder="Rs 2,00,000"
+            placeholder={t("report.amountPh")}
             maxLength={30}
           />
         </label>
@@ -93,10 +120,45 @@ function Report() {
             maxLength={1000}
           />
         </label>
-        <Button asChild variant="trust" icon={Mail}>
-          <a href={href}>{t("report.send")}</a>
+        <Button variant="trust" icon={Copy} onClick={copy}>
+          {t("report.copy")}
         </Button>
-        <p className="text-center text-small text-ink-secondary">{CYBER_EMAIL}</p>
+        <Button asChild variant="outline" icon={Mail}>
+          <a href={mail()}>{t("report.send")}</a>
+        </Button>
+
+        <section
+          aria-labelledby="where-title"
+          className="space-y-3 rounded-card bg-surface p-4 shadow-card"
+        >
+          <h2 id="where-title" className="text-h2 font-bold">
+            {t("report.whereT")}
+          </h2>
+          <p>{t("report.whereText")}</p>
+          {PLACES.map((p) => (
+            <div key={p.country}>
+              <h3 className="font-bold">{t(p.country)}</h3>
+              <ul>
+                {p.links.map((l) => (
+                  <li key={l.href}>
+                    <a href={l.href} target="_blank" rel="noreferrer" className={LINK}>
+                      <ExternalLink className="shrink-0" aria-hidden="true" />
+                      {t(l.label)}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+          <div>
+            <h3 className="font-bold">{t("report.np")}</h3>
+            <a href={mail(NEPAL_EMAIL)} className={LINK}>
+              <Mail className="shrink-0" aria-hidden="true" />
+              {t("report.npCb")}
+            </a>
+          </div>
+          <p className="text-small text-ink-secondary">{t("report.other")}</p>
+        </section>
         <Button asChild variant="ghost" icon={Home}>
           <Link to={data.circle ? "/home" : "/"}>{t("common.returnHome")}</Link>
         </Button>

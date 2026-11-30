@@ -69,7 +69,10 @@ describe("help page", () => {
     const all = [...en.help.g1, ...en.help.g2, ...en.help.g3, ...en.help.g4, ...en.help.g5];
     for (const e of all) expect(await screen.findByText(question(e))).toBeTruthy();
     expect(screen.getByText(en.help.urgentT)).toBeTruthy();
-    expect(screen.getByRole("link", { name: en.help.police })).toBeTruthy();
+    // Emergency numbers for several countries: SafeCall does not know where the user is.
+    const sos = screen.getByRole("group", { name: en.help.police });
+    const tels = [...sos.querySelectorAll("a")].map((a) => a.getAttribute("href"));
+    expect(tels).toEqual(["tel:911", "tel:999", "tel:112", "tel:100"]);
   });
 
   it("search keeps only matching questions", async () => {
@@ -92,7 +95,7 @@ describe("help page", () => {
     expect(send.hasAttribute("disabled")).toBe(true);
     await type(en.help.fbMsg, "The app froze on the vault page");
     expect(send.hasAttribute("disabled")).toBe(false);
-    await type(en.help.fbMsg, "My answer hari bahadur did not save");
+    await type(en.help.fbMsg, "My answer captain crackle did not save");
     expect(screen.getByRole("alert").textContent).toBe(en.help.fbLeak);
     expect(send.hasAttribute("disabled")).toBe(true);
   });

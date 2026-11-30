@@ -1,8 +1,9 @@
 // 500 easy-to-say safewords mixing English and transliterated Nepali/Hindi words.
 //
-// Curated for safety: no kinship words (AAMA, BUBA...), numbers or money words (LAKH, HAJAR...),
-// common first names, or words from a typical scam story (BUS, HOME, KATHMANDU...). A cloned
-// voice crying "Aamaa, send 2 lakh!" must never say the safeword by accident.
+// Curated for safety: no kinship words or pet names (GRANDMA, AAMA, BUBA, HONEY...), numbers or
+// money words (DOLLAR, LAKH, HAJAR...), common first names, or words from a typical scam story
+// (JAIL, BAIL, BUS, HOME, KATHMANDU...). A cloned voice crying "Grandma, send $2,000!" or
+// "Aamaa, send 2 lakh!" must never say the safeword by accident.
 //
 // The order is part of the rotation: every family phone must ship the same list in the same
 // order. Never reorder or edit it in a release; families would see different words.
@@ -55,7 +56,7 @@ export const WORDS: readonly string[] = [
   "PEANUT",
   "ALMOND",
   "CASHEW",
-  "HONEY",
+  "WALNUT",
   "SUGAR",
   "BUTTER",
   "GHEE",

@@ -169,9 +169,9 @@ describe("family seed and invite code", () => {
 
 describe("sync locking", () => {
   it("locks to one string and unlocks only with the same key and salt", async () => {
-    const s = await lock("ABCD2345EFGH6789", { name: "Sita" }, "safecall-circle:c1");
-    expect(s).not.toContain("Sita");
-    expect(await unlock("ABCD2345EFGH6789", s, "safecall-circle:c1")).toEqual({ name: "Sita" });
+    const s = await lock("ABCD2345EFGH6789", { name: "Linda" }, "safecall-circle:c1");
+    expect(s).not.toContain("Linda");
+    expect(await unlock("ABCD2345EFGH6789", s, "safecall-circle:c1")).toEqual({ name: "Linda" });
     await expect(unlock("ABCD2345EFGH6789", s, "safecall-circle:c2")).rejects.toBeTruthy();
     await expect(unlock("WRONGKEY12345678", s, "safecall-circle:c1")).rejects.toBeTruthy();
   });

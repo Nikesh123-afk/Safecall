@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useId, useMemo, useState } from "react";
-import { ChevronRight, LifeBuoy, PhoneCall, PhoneIncoming, Search, Send } from "lucide-react";
+import { ChevronRight, LifeBuoy, PhoneIncoming, Search, Send } from "lucide-react";
 import {
   AppShell,
   Card,
@@ -13,6 +13,7 @@ import {
   usePageTitle,
 } from "@/components/eg/Shell";
 import { Button } from "@/components/eg/Button";
+import { EmergencyNumbers } from "@/components/eg/EmergencyNumbers";
 import { useSafeword } from "@/components/eg/Bits";
 import { SiteFooter } from "./index";
 import { useStore } from "@/lib/store";
@@ -83,10 +84,8 @@ function Help() {
           <Button asChild variant="danger" icon={PhoneIncoming}>
             <Link to={data.circle ? "/panic" : "/demo"}>{t("help.urgentSteps")}</Link>
           </Button>
-          <Button asChild variant="outline" icon={PhoneCall}>
-            <a href="tel:100">{t("help.police")}</a>
-          </Button>
         </div>
+        <EmergencyNumbers label={t("help.police")} />
       </section>
 
       <section aria-labelledby="faq-title" className="space-y-4">

@@ -21,6 +21,8 @@ export const ROLES = [
   "daughter",
   "grandmother",
   "grandfather",
+  "grandson",
+  "granddaughter",
   "brother",
   "sister",
   "other",
@@ -66,7 +68,7 @@ const LANG_KEY = "eg:lang";
 const REMINDER_KEY = "eg:reminder";
 const REMINDED_KEY = "eg:reminded";
 const DISMISSED_KEY = "eg:dismissedAlerts";
-export const DEMO_SEED = "sharma01";
+export const DEMO_SEED = "carter01";
 
 /*
  * The demo family lives in localStorage under these keys, separate from the real family's
@@ -99,37 +101,38 @@ const toRole = (r: string): Role => {
   return (ROLES as readonly string[]).includes(l) ? (l as Role) : "other";
 };
 
-/** Write a fresh Sharma family to localStorage. Check-ins are relative to `now`. */
+/** Write a fresh Carter family to localStorage. Check-ins are relative to `now`. */
 export function seedDemoStorage(now: number): void {
   const members: StoredMember[] = [
     {
-      id: "rajesh",
-      name: "Rajesh",
-      role: "Son",
-      place: "Dubai",
-      // Synthetic demo numbers (all-zero subscriber part): a judge tapping "Call" must never
-      // ring a real person. Hackathon rule: synthetic examples only.
-      phone: "+971500000000",
+      id: "jake",
+      name: "Jake",
+      role: "Grandson",
+      place: "London",
+      // Synthetic demo numbers from the ranges set aside for TV and films (UK 07700 900xxx,
+      // US 555-01xx): a judge tapping "Call" must never ring a real person. Hackathon rule:
+      // synthetic examples only.
+      phone: "+447700900000",
       lastCheckIn: now - 60 * 60000,
     },
     {
-      id: "priya",
-      name: "Priya",
+      id: "emily",
+      name: "Emily",
       role: "Daughter",
-      place: "Kathmandu",
-      phone: "+9779800000000",
+      place: "Chicago",
+      phone: "+13125550100",
       lastCheckIn: now - 3 * 3600000,
     },
   ];
   // Made-up answers, as SafeCall recommends: a real pet's name or a home village is often
   // on Facebook, a family joke is not.
   const vault: VaultItem[] = [
-    { id: "v1", q: "What did Buwa name the old radio?", a: "Hari Bahadur" },
-    { id: "v2", q: "What do we call the monkey on the roof?", a: "Captain Kera" },
-    { id: "v3", q: "What is our silly word for rain?", a: "Pani puri" },
+    { id: "v1", q: "What did Grandpa name the old radio?", a: "Captain Crackle" },
+    { id: "v2", q: "What do we call the squirrel on the porch?", a: "Sir Nibbles" },
+    { id: "v3", q: "What is our silly word for rain?", a: "Sky soup" },
   ];
-  localStorage.setItem(DEMO_KEYS.userName, "Sita");
-  localStorage.setItem(DEMO_KEYS.userRole, "Mother");
+  localStorage.setItem(DEMO_KEYS.userName, "Linda");
+  localStorage.setItem(DEMO_KEYS.userRole, "Grandmother");
   localStorage.setItem(DEMO_KEYS.userLastCheckIn, String(now - 20 * 60000));
   localStorage.setItem(DEMO_KEYS.familySeed, DEMO_SEED);
   localStorage.setItem(DEMO_KEYS.familyMembers, JSON.stringify(members));
@@ -149,13 +152,13 @@ export function readDemoStorage(): Data | null {
     if (!name || !seed || !Array.isArray(members) || !Array.isArray(vault)) return null;
     const meCheckIn = Number(localStorage.getItem(DEMO_KEYS.userLastCheckIn));
     return {
-      circle: { seed, familyName: "Sharma" },
+      circle: { seed, familyName: "Carter" },
       members: [
         {
           id: "me",
           name,
-          role: toRole(localStorage.getItem(DEMO_KEYS.userRole) ?? "mother"),
-          place: "Kathmandu",
+          role: toRole(localStorage.getItem(DEMO_KEYS.userRole) ?? "grandmother"),
+          place: "Ohio",
           lastCheckIn: Number.isFinite(meCheckIn) && meCheckIn > 0 ? meCheckIn : null,
           isMe: true,
         },

@@ -112,8 +112,8 @@ const CALL_BUTTONS = [
 ] as const;
 
 /**
- * The scam call as Sita sees it on her phone: an in-call screen with live captions of the cloned
- * voice (red) and Sita's one question (blue), then SafeCall's verdict arriving as a notification.
+ * The scam call as Linda sees it on her phone: an in-call screen with live captions of the cloned
+ * voice (red) and Linda's one question (blue), then SafeCall's verdict arriving as a notification.
  * The words are real text for screen readers; the phone chrome around them is decorative.
  */
 function CallTranscript() {
@@ -141,7 +141,7 @@ function CallTranscript() {
           {/* Caller: the name his phone number shows, which the scammer has spoofed. */}
           <div className="text-center lg:mt-3">
             <p className="text-h2 font-normal">
-              Rajesh <span className="text-on-color/70">· {t("roles.son")}</span>
+              Jake <span className="text-on-color/70">· {t("roles.grandson")}</span>
             </p>
             <p aria-hidden="true" className="font-mono text-phone text-on-color/70">
               {timer}
@@ -159,7 +159,7 @@ function CallTranscript() {
                 {t("landing.callLine1")}
               </li>
               <li className="ml-6 rounded-card rounded-tr-none bg-trust px-3 py-2">
-                <span className="font-semibold text-on-color/80">Sita: </span>
+                <span className="font-semibold text-on-color/80">Linda: </span>
                 {t("landing.callAsk")}
               </li>
               <li className="mr-6 rounded-card rounded-tl-none bg-danger px-3 py-2">
@@ -226,7 +226,7 @@ function MiniCall({ line }: { line: string }) {
         </span>
         <div className="min-w-0">
           <p className="text-on-color/70">{t("landing.callIncoming")}</p>
-          <p className="text-small font-semibold">Rajesh · {t("roles.son")}</p>
+          <p className="text-small font-semibold">Jake · {t("roles.grandson")}</p>
         </div>
       </div>
       <p className="mr-4 rounded-card rounded-tl-none bg-danger px-3 py-2">{line}</p>
@@ -251,7 +251,7 @@ function GlimpseWord() {
       </div>
       <div className="flex min-h-16 items-center gap-3 rounded-card bg-surface px-4 py-3">
         <div className="flex shrink-0 -space-x-2">
-          {["S", "R", "P"].map((n, i) => (
+          {["L", "J", "E"].map((n, i) => (
             <span
               key={n}
               className={cn(
@@ -283,7 +283,7 @@ function GlimpseCall() {
   );
 }
 
-/** Step 3: the caller dodges the question; the verdict and Rajesh's real last check-in. */
+/** Step 3: the caller dodges the question; the verdict and Jake's real last check-in. */
 function GlimpseVerdict({ checkedIn }: { checkedIn: string }) {
   const { t } = useStore();
   return (
@@ -297,7 +297,7 @@ function GlimpseVerdict({ checkedIn }: { checkedIn: string }) {
         <p className="flex items-start gap-2 text-small font-semibold text-safe">
           <ShieldCheck className="mt-0.5 size-5 shrink-0" />
           <span className="text-ink">
-            {t("panic.checkedIn", { name: "Rajesh", ago: checkedIn })} · Dubai
+            {t("panic.checkedIn", { name: "Jake", ago: checkedIn })} · London
           </span>
         </p>
       </div>
@@ -447,7 +447,7 @@ function Landing() {
           <p className="mt-6 text-small text-ink-secondary">{t("landing.statsNote")}</p>
         </section>
 
-        {/* Meet Sita: the story, then with and without SafeCall side by side. */}
+        {/* Meet Linda: the story, then with and without SafeCall side by side. */}
         <section aria-labelledby="story" className="border-t border-line bg-surface py-12 lg:py-16">
           <div className={WIDE}>
             <h2 id="story" className="text-h1 font-bold">

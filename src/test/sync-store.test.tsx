@@ -165,7 +165,7 @@ async function phone() {
   return () => s!;
 }
 
-const vault = [{ id: "v1", q: "What did Buwa name the old radio?", a: "Hari Bahadur" }];
+const vault = [{ id: "v1", q: "What did Grandpa name the old radio?", a: "Captain Crackle" }];
 
 beforeAll(() => localStorage.clear());
 afterEach(() => {
@@ -174,15 +174,15 @@ afterEach(() => {
 
 describe("family sync between two phones", () => {
   it("works end to end", async () => {
-    // Phone A: Rajesh creates the circle.
+    // Phone A: Jake creates the circle.
     const A = await phone();
     await act(() =>
-      A().setup({ name: "Rajesh", role: "son", seed: generateSeed(), familyName: "Sharma", vault }),
+      A().setup({ name: "Jake", role: "son", seed: generateSeed(), familyName: "Carter", vault }),
     );
     expect(A().synced).toBe(true);
     const inv = await A().createInvite();
 
-    // Phone B: Sita joins with the invite. (Empty storage first: each phone has its own.)
+    // Phone B: Linda joins with the invite. (Empty storage first: each phone has its own.)
     localStorage.clear();
     const B = await phone();
     let joined!: Awaited<ReturnType<Store["joinRemote"]>>;
@@ -195,7 +195,7 @@ describe("family sync between two phones", () => {
     expect(j.data?.vault).toEqual(vault); // the family's questions come along
     await act(() =>
       B().setup({
-        name: "Sita",
+        name: "Linda",
         role: "mother",
         seed: "",
         familyName: "",
@@ -214,32 +214,32 @@ describe("family sync between two phones", () => {
       A()
         .data.members.map((m) => m.name)
         .sort(),
-    ).toEqual(["Rajesh", "Sita"]);
+    ).toEqual(["Jake", "Linda"]);
     expect(
       B()
         .data.members.map((m) => m.name)
         .sort(),
-    ).toEqual(["Rajesh", "Sita"]);
+    ).toEqual(["Jake", "Linda"]);
     expect(safewordFor(B().data.circle!.seed)).toBe(safewordFor(A().data.circle!.seed));
     expect(B().data.vault).toEqual(vault);
 
-    // Rajesh checks in in Dubai; Sita's phone shows it.
+    // Jake checks in in London; Linda's phone shows it.
     const before = Date.now();
     await act(() => A().checkIn());
     await act(() => B().syncNow());
-    const rajesh = B().data.members.find((m) => m.name === "Rajesh")!;
-    expect(rajesh.lastCheckIn).toBeGreaterThanOrEqual(before);
+    const jake = B().data.members.find((m) => m.name === "Jake")!;
+    expect(jake.lastCheckIn).toBeGreaterThanOrEqual(before);
 
-    // Sita gets a scam call and warns the family; Rajesh sees it, Sita doesn't see her own.
+    // Linda gets a scam call and warns the family; Jake sees it, Linda doesn't see her own.
     await act(async () => {
       expect(await B().warnFamily()).toBe("sent");
     });
     await act(() => A().syncNow());
     await act(() => B().syncNow());
-    expect(A().data.alerts.map((a) => a.fromName)).toEqual(["Sita"]);
+    expect(A().data.alerts.map((a) => a.fromName)).toEqual(["Linda"]);
     expect(B().data.alerts).toEqual([]);
 
-    // Rajesh changes the family code; Sita's phone switches by itself, words still match.
+    // Jake changes the family code; Linda's phone switches by itself, words still match.
     const oldSeed = A().data.circle!.seed;
     await act(() => A().changeFamilyCode());
     expect(A().data.circle!.seed).not.toBe(oldSeed);
@@ -255,12 +255,12 @@ describe("family sync between two phones", () => {
     server.offline = false;
     await act(() => B().syncNow());
     await act(() => A().syncNow());
-    const sita = A().data.members.find((m) => m.name === "Sita")!;
-    expect(sita.lastCheckIn).toBeGreaterThanOrEqual(offlineAt);
+    const linda = A().data.members.find((m) => m.name === "Linda")!;
+    expect(linda.lastCheckIn).toBeGreaterThanOrEqual(offlineAt);
 
-    // Sita adds a question while offline: it waits on her phone, then reaches Rajesh.
+    // Linda adds a question while offline: it waits on her phone, then reaches Jake.
     expect(B().circlePending).toBe(false);
-    const added = [...vault, { id: "v2", q: "Our silly word for rain?", a: "Pani puri" }];
+    const added = [...vault, { id: "v2", q: "Our silly word for rain?", a: "Sky soup" }];
     server.offline = true;
     await act(() => B().saveVault(added));
     expect(B().circlePending).toBe(true);
@@ -271,11 +271,11 @@ describe("family sync between two phones", () => {
     await act(() => A().syncNow());
     expect(A().data.vault).toEqual(added);
 
-    // Rajesh removes Sita's phone: the code changes again and her phone is locked out.
+    // Jake removes Linda's phone: the code changes again and her phone is locked out.
     const seedBeforeRemove = A().data.circle!.seed;
-    await act(() => A().removeMember(sita.id));
+    await act(() => A().removeMember(linda.id));
     expect(A().data.circle!.seed).not.toBe(seedBeforeRemove);
-    expect(A().data.members.map((m) => m.name)).toEqual(["Rajesh"]);
+    expect(A().data.members.map((m) => m.name)).toEqual(["Jake"]);
     await act(() => B().syncNow());
     expect(B().lostAccess).toBe("removed");
 

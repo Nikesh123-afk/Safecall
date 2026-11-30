@@ -9,21 +9,23 @@ Built for SafeSpace Hacks. Built in Nepal.
 
 ## The problem, for one real kind of person
 
-Sita Sharma is 58 and lives in Kathmandu. Her son Rajesh works in Dubai. Her phone rings, showing Rajesh's number (it is spoofed). She hears his voice crying: _"Aamaa, I'm in jail, send Rs 2 lakh in 10 minutes."_ The voice was cloned from a 3-second TikTok clip.
+Linda Carter is 67 and lives in Ohio. Her grandson Jake studies in London. Her phone rings, showing Jake's number (it is spoofed). She hears his voice crying: _"Grandma, I'm in jail, send $2,000 in 10 minutes."_ The voice was cloned from a 3-second TikTok clip.
+
+The same call reaches families everywhere: a parent in Kathmandu whose son works in Dubai, a father in Mumbai, a grandmother in Manila. SafeCall works for any family with someone far away, in English, Nepali and Hindi.
 
 Nobody can reliably tell a cloned voice by ear. SafeCall changes the test from **voice recognition** to **knowledge verification**:
 
-1. **Today's family word.** It changes once a day at the same moment on every family phone (00:00 UTC, which is 5:45 AM in Nepal and 4:00 AM in Dubai). Every phone works it out offline from a shared family key.
+1. **Today's family word.** It changes once a day at the same moment on every family phone (00:00 UTC: 7 PM the evening before in Ohio in winter, midnight in London, 5:45 AM in Nepal). Every phone works it out offline from a shared family key.
 2. **Private vault questions.** These are set up during calm times. A scammer can't find the answers on social media.
-3. **Last check-in.** "Rajesh checked in from Dubai 1 hour ago." This breaks the panic.
+3. **Last check-in.** "Jake checked in from London 1 hour ago." This breaks the panic.
 
 ## Try it in 10 seconds
 
-Open **`/demo`**. It instantly loads the Sharma family and takes you to `/home`: you are Sita, Rajesh (son) checked in 1 hour ago from Dubai, Priya (daughter) 3 hours ago, and the vault questions are filled in. Then tap the red **"Getting a scary call?"** button and step through the three-step check: tap **"They could not say it"** twice to see the scam verdict, or **"They said it correctly"** to see the safe outcome.
+Open **`/demo`**. It instantly loads the Carter family and takes you to `/home`: you are Linda, Jake (grandson) checked in 1 hour ago from London, Emily (daughter) 3 hours ago from Chicago, and the vault questions are filled in. Then tap the red **"Getting a scary call?"** button and step through the three-step check: tap **"They could not say it"** twice to see the scam verdict, or **"They said it correctly"** to see the safe outcome.
 
-All demo data is synthetic. The demo family's phone numbers are all-zero numbers, so tapping "Call" never rings a real person. The Report page shows a warning in demo mode, because its buttons contact the real Nepal Police.
+All demo data is synthetic. The demo family's phone numbers come from the ranges set aside for TV and films (UK 07700 900xxx, US 555-01xx), so tapping "Call" never rings a real person. The Report page shows a warning in demo mode, because its buttons contact real police.
 
-The demo is stored in `localStorage` (`userName`, `familySeed` = `sharma01`, `familyMembers`, `vaultQuestions`, plus `userRole` and `userLastCheckIn` for Sita). It is kept apart from a real family's encrypted data. The "demo on" flag is per tab (`sessionStorage`): the demo survives reloads, but opening the link fresh shows the real app. A "Demo · nothing is saved" banner stays at the top of every screen. Visiting `/demo` again resets it. **Exit demo** deletes every demo key.
+The demo is stored in `localStorage` (`userName`, `familySeed` = `carter01`, `familyMembers`, `vaultQuestions`, plus `userRole` and `userLastCheckIn` for Linda). It is kept apart from a real family's encrypted data. The "demo on" flag is per tab (`sessionStorage`): the demo survives reloads, but opening the link fresh shows the real app. A "Demo · nothing is saved" banner stays at the top of every screen. Visiting `/demo` again resets it. **Exit demo** deletes every demo key.
 
 ## Screens
 
@@ -37,19 +39,19 @@ The demo is stored in `localStorage` (`userName`, `familySeed` = `sharma01`, `fa
 | `/vault`        | Today's and tomorrow's word, edit questions (up to 5)                                                                                                                                       |
 | `/family`       | Members, check-ins, real phone numbers, invite, remove (with confirmation)                                                                                                                  |
 | `/learn`        | 3 lessons in a swipe carousel with Previous/Next buttons, each shareable on WhatsApp                                                                                                        |
-| `/report`       | Pre-filled email report to Nepal Police Cyber Bureau                                                                                                                                        |
+| `/report`       | Ready-made report to copy or email, emergency numbers (US, UK, India, Nepal) and official report sites by country                                                                           |
 | `/about`        | Sources, privacy, threat model, limitations, credits                                                                                                                                        |
 
 The whole app is in English, नेपाली and हिन्दी (`src/locales/*.json`). A test makes sure every string exists in all three languages.
 
 ## How SafeCall meets the judging criteria
 
-| Criterion                      | Where to look                                                                                                                                                                                                                                                                                                                                                                                                              |
-| ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Safety benefit**             | A named user (Sita, 58) and a named moment (a cloned voice demanding Rs 2 lakh). The check moves from "does it sound like him?" to "does the caller know our word?", which a cloned voice or a hacked WhatsApp account doesn't reveal. The word stays hidden until tapped, and a caller who asks Sita for the word is treated as a scam. The verdict tells her what to do, in order: hang up, call the real number, report |
-| **Practical functionality**    | `/demo` works in seconds. The whole panic flow works offline. 45 automated tests cover the safeword algorithm, encryption, two-phone sync, the panic flow, the hide/show eye button, the Help page, demo data and translations                                                                                                                                                                                             |
-| **Trust & responsible design** | No accounts, no analytics, no voice recording, vault encrypted on the phone, strict security headers. `/about` shows the threat model as "Protects against / Does not protect against", plus honest limitations. The verdict says "likely a scam" and "last check-in, not live location" rather than overclaiming                                                                                                          |
-| **Clarity & UX**               | Built for an older, stressed user: big type (16px minimum in the app), 56px buttons, one instruction per panic screen in under 12 words, full Nepali and Hindi, works at 200% text size. Details below                                                                                                                                                                                                                     |
+| Criterion                      | Where to look                                                                                                                                                                                                                                                                                                                                                                                                             |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Safety benefit**             | A named user (Linda, 67) and a named moment (a cloned voice demanding $2,000). The check moves from "does it sound like him?" to "does the caller know our word?", which a cloned voice or a hacked WhatsApp account doesn't reveal. The word stays hidden until tapped, and a caller who asks Linda for the word is treated as a scam. The verdict tells her what to do, in order: hang up, call the real number, report |
+| **Practical functionality**    | `/demo` works in seconds. The whole panic flow works offline. 45 automated tests cover the safeword algorithm, encryption, two-phone sync, the panic flow, the hide/show eye button, the Help page, demo data and translations                                                                                                                                                                                            |
+| **Trust & responsible design** | No accounts, no analytics, no voice recording, vault encrypted on the phone, strict security headers. `/about` shows the threat model as "Protects against / Does not protect against", plus honest limitations. The verdict says "likely a scam" and "last check-in, not live location" rather than overclaiming                                                                                                         |
+| **Clarity & UX**               | Built for an older, stressed user: big type (16px minimum in the app), 56px buttons, one instruction per panic screen in under 12 words, full Nepali and Hindi, works at 200% text size. Details below                                                                                                                                                                                                                    |
 
 ## Design and accessibility
 
@@ -82,7 +84,7 @@ Honest limitations (also shown in the app on `/about`):
 - SafeCall does not listen to calls and cannot detect fake voices.
 - A random guess matches the word about 1 time in 500, so SafeCall always asks a private question too.
 - Anyone who sees the family code or its QR code can work out every future word. "Change family code" locks them out.
-- Similar apps exist (for example Trust Onion, with rotating codewords). SafeCall's focus is the guided panic script, Nepali and Hindi, Gulf–Nepal time zones, and no app store.
+- Similar apps exist (for example Trust Onion, with rotating codewords). SafeCall's focus is the guided panic script, families split across time zones, English, Nepali and Hindi, and no app store.
 - Check-ins sync between phones only when the app is built with Supabase configured. The server can see which anonymous phones share a circle and when they check in, but nothing else.
 - Daily reminders are shown by the browser only while SafeCall is open or in the background; some phones stop them when the app is closed.
 - The vault is encrypted, but the family key is stored on the same phone. Anyone who unlocks the phone can read the vault.
