@@ -35,7 +35,8 @@
   "demoBanner": {
     "text": "Demo · nothing is saved",
     "exit": "Exit demo",
-    "chip": "Demo"
+    "chip": "Demo",
+    "closed": "Demo closed. This is your own SafeCall. Tap “Protect my family” to set it up."
   },
   "nav": {
     "home": "Home",

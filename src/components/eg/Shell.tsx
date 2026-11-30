@@ -15,6 +15,7 @@ import {
 import { LogoMark } from "./Logo";
 import { LangSwitcher } from "./LangSwitcher";
 import { useStore } from "@/lib/store";
+import { useToast } from "./Toast";
 import { cn } from "@/lib/utils";
 
 /** Page width and side padding, shared by header, content, footer and bottom nav. */
@@ -70,6 +71,7 @@ function OfflineBanner() {
 function DemoBanner() {
   const { demo, t, exitDemo } = useStore();
   const navigate = useNavigate();
+  const toast = useToast();
   if (!demo) return null;
   return (
     <div role="status" className="border-b-2 border-caution bg-caution-tint text-ink">
@@ -83,6 +85,8 @@ function DemoBanner() {
           onClick={() => {
             exitDemo();
             navigate({ to: "/" });
+            // The real app looks different (no family yet): say so, and say what to do next.
+            toast(t("demoBanner.closed"));
           }}
           className="pressable min-h-12 min-w-12 shrink-0 rounded-button px-2 text-small font-semibold text-trust underline underline-offset-4 hover:bg-trust-tint"
         >
