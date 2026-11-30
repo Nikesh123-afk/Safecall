@@ -453,7 +453,9 @@ function Landing() {
             <h2 id="story" className="text-h1 font-bold">
               {t("landing.storyTitle")}
             </h2>
-            <p className="mt-4 text-h2 lg:max-w-3xl">{t("landing.story")}</p>
+            <p className="mt-4 border-l-4 border-trust pl-4 text-ink lg:max-w-3xl lg:text-h2">
+              {t("landing.story")}
+            </p>
             <div className="mt-8 grid gap-8 lg:grid-cols-2 lg:gap-12">
               <div className="min-w-0 border-t-2 border-danger pt-4">
                 <p className="flex items-center gap-2 font-bold text-danger">
