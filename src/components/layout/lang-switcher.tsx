@@ -1,5 +1,5 @@
 import { LANGS } from "@/lib/i18n";
-import { useStore } from "@/lib/store";
+import { useStore } from "@/features/family/store";
 import { cn } from "@/lib/utils";
 
 /**

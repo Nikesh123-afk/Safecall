@@ -2,7 +2,7 @@ import * as React from "react";
 import * as AlertDialogPrimitive from "@radix-ui/react-alert-dialog";
 
 import { cn } from "@/lib/utils";
-import { buttonClasses, type ButtonVariant } from "@/components/eg/Button";
+import { buttonClasses, type ButtonVariant } from "@/components/ui/button";
 
 /** Confirmation dialog (used for "Remove member"). Styled only with design tokens. */
 const AlertDialog = AlertDialogPrimitive.Root;

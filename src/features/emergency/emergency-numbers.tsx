@@ -1,6 +1,6 @@
 import { Phone } from "lucide-react";
-import { buttonClasses } from "@/components/eg/Button";
-import { useStore } from "@/lib/store";
+import { buttonClasses } from "@/components/ui/button";
+import { useStore } from "@/features/family/store";
 
 /**
  * Emergency numbers for the countries SafeCall's families most often live in. SafeCall does not

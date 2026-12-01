@@ -1,11 +1,14 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { CheckCircle2, ExternalLink, Lock, MicOff, ShieldOff, Trash2, XCircle } from "lucide-react";
-import { PAGE, PageHeader, TopBar, usePageTitle } from "@/components/eg/Shell";
-import { Button } from "@/components/eg/Button";
+import { PAGE } from "@/components/layout/page-width";
+import { PageHeader } from "@/components/ui/page-header";
+import { TopBar } from "@/components/layout/top-bar";
+import { usePageTitle } from "@/hooks/use-page-title";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { SiteFooter } from "./index";
-import { useStore } from "@/lib/store";
+import { SiteFooter } from "@/components/layout/site-footer";
+import { useStore } from "@/features/family/store";
 import { pageHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/about")({
@@ -29,6 +32,11 @@ function Sec({ id, title, children }: { id?: string; title: string; children: Re
   );
 }
 
+/**
+ * /about: why SafeCall exists and how far it can be trusted. The threat model ("protects
+ * against" / "does not protect against"), the privacy promise, the sources behind every
+ * figure on the landing page, and "Erase everything" for this phone.
+ */
 function About() {
   const { t, eraseAll, ready, data } = useStore();
   const navigate = useNavigate();

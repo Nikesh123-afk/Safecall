@@ -2,7 +2,7 @@ import { clsx, type ClassValue } from "clsx";
 import { extendTailwindMerge } from "tailwind-merge";
 
 /*
- * tailwind-merge must know the design tokens (src/design-tokens.css). Without this it reads
+ * tailwind-merge must know the design tokens (src/styles/design-tokens.css). Without this it reads
  * custom names like `text-small` as a colour and silently deletes it whenever a colour class
  * such as `text-ink` is in the same list.
  */

@@ -125,8 +125,8 @@
   --text-small--line-height: calc(1.5rem * var(--lh-scale)); /* 24 */
   /* Landing page phone mockup only: phone-sized text inside the drawn screen (an illustration,
      not app UI). The app's own screens never go below text-small. */
-  --text-phone: 0.875rem; /* 14 */
-  --text-phone--line-height: calc(1.25rem * var(--lh-scale)); /* 20 */
+  --text-phone: 0.8125rem; /* 13 */
+  --text-phone--line-height: calc(1.125rem * var(--lh-scale)); /* 18 */
   /* Today's family word, read out loud on a scary call with weaker eyesight. Latin letters
      only (marked lang="en"), so it is letter-spaced and never needs Devanagari line height. */
   --text-safeword: 2.5rem; /* 40 */
@@ -147,7 +147,7 @@
   --radius-card: 1rem; /* 16 */
   --radius-button: 0.875rem; /* 14 */
   --radius-chip: 999px; /* chips, dots, avatars */
-  --radius-phone: 2.75rem; /* the landing page's phone mockup */
+  --radius-phone: 2.25rem; /* the landing page's phone mockup */
 
   /* Shadow. */
   --shadow-*: initial;

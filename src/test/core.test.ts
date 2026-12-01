@@ -11,10 +11,10 @@ import {
   nextSafewordChange,
   safewordFor,
   wordForDay,
-} from "@/lib/safeword";
-import { hmacSha256, sha256, toHex, utf8 } from "@/lib/sha256";
-import { WORDS } from "@/lib/words";
-import { decryptJson, encryptJson, lock, unlock } from "@/lib/vault-crypto";
+} from "@/features/security/safeword";
+import { hmacSha256, sha256, toHex, utf8 } from "@/features/security/sha256";
+import { WORDS } from "@/features/security/words";
+import { decryptJson, encryptJson, lock, unlock } from "@/features/security/vault-crypto";
 import en from "@/locales/en.json";
 import ne from "@/locales/ne.json";
 import hi from "@/locales/hi.json";

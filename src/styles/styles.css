@@ -4,7 +4,7 @@
  * Keep every @import at the top.
  */
 @import "tailwindcss" source(none);
-@source "../src";
+@source "../";
 @import "tw-animate-css";
 /* Fonts are bundled with the app (no Google Fonts), so they work offline. Only the subsets and
    weights the design uses: Inter for English, Noto Sans Devanagari for Nepali and Hindi;
@@ -192,6 +192,21 @@
 }
 @utility animate-eg-screen-in {
   animation: eg-screen-in var(--duration-screen) var(--ease-out) both;
+}
+/* Landing phone: SafeCall's verdict drops in from the top like a real notification, a moment
+   after the page opens, so the call is seen first. */
+@keyframes eg-notify-in {
+  from {
+    transform: translateY(-1.5rem);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+@utility animate-eg-notify-in {
+  animation: eg-notify-in 400ms var(--ease-out) 1.2s both;
 }
 @utility animate-eg-fade-in {
   animation: eg-fade-in var(--duration-fade) var(--ease-out) both;

@@ -5,8 +5,8 @@ import {
   clearDemoStorage,
   readDemoStorage,
   seedDemoStorage,
-} from "@/lib/store";
-import { inviteCodeFor, isValidSeed, safewordFor } from "@/lib/safeword";
+} from "@/features/family/demo-storage";
+import { inviteCodeFor, isValidSeed, safewordFor } from "@/features/security/safeword";
 
 const NOW = new Date(2026, 10, 29, 12, 0).getTime();
 const H = 3600000;

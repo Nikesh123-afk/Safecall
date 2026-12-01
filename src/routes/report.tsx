@@ -1,12 +1,16 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { Copy, ExternalLink, Home, Mail } from "lucide-react";
-import { INPUT, LABEL, Message, PAGE, TopBar, usePageTitle } from "@/components/eg/Shell";
-import { Button } from "@/components/eg/Button";
-import { EmergencyNumbers } from "@/components/eg/EmergencyNumbers";
-import { useToast } from "@/components/eg/Toast";
+import { INPUT, LABEL } from "@/components/ui/form-styles";
+import { Message } from "@/components/ui/message";
+import { PAGE } from "@/components/layout/page-width";
+import { TopBar } from "@/components/layout/top-bar";
+import { usePageTitle } from "@/hooks/use-page-title";
+import { Button } from "@/components/ui/button";
+import { EmergencyNumbers } from "@/features/emergency/emergency-numbers";
+import { useToast } from "@/components/ui/toast";
 import { cn } from "@/lib/utils";
-import { useStore } from "@/lib/store";
+import { useStore } from "@/features/family/store";
 import { pageHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/report")({
@@ -41,6 +45,11 @@ const PLACES = [
 const LINK =
   "inline-flex min-h-12 items-center gap-2 rounded-button font-semibold text-trust underline underline-offset-4 hover:bg-trust-tint";
 
+/**
+ * /report: report a scam call. Emergency numbers come first. Then a short form (when, the
+ * number, any money lost, what happened) becomes a ready-to-send email or copied text; nothing
+ * is sent from the app itself. Last: official places to report in each country.
+ */
 function Report() {
   const { t, data, demo } = useStore();
   const toast = useToast();

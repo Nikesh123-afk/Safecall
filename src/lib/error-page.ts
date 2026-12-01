@@ -1,5 +1,5 @@
 // Last-resort page the server sends when the app itself cannot render, so it cannot load the
-// app stylesheet. Its colours and sizes mirror src/design-tokens.css (canvas, ink, trust).
+// app stylesheet. Its colours and sizes mirror src/styles/design-tokens.css (canvas, ink, trust).
 export function renderErrorPage(): string {
   return `<!doctype html>
 <html lang="en">

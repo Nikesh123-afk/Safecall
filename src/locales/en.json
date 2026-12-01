@@ -112,7 +112,15 @@
     "gForgot": "“I forgot the word, Grandma. Just tell me!”",
     "callCaptions": "Live captions",
     "callNotif": "The caller didn't know the family word. Hang up.",
-    "howSwipe": "Swipe to see all 3 steps →"
+    "howSwipe": "Swipe to see all 3 steps →",
+    "callBtn": {
+      "mute": "Mute",
+      "keypad": "Keypad",
+      "speaker": "Speaker",
+      "add": "Add call",
+      "hold": "Hold",
+      "video": "Video"
+    }
   },
   "onboarding": {
     "s1title": "Voices can be copied now",
@@ -539,5 +547,22 @@
   },
   "reveal": {
     "caution": "Don't say it out loud. They must say it first."
+  },
+  "daily": {
+    "title": "Today's family questions",
+    "desc": "Made by SafeCall. Every family phone has the same 5 questions and answers. New ones come at {time}.",
+    "howUse": "When someone calls, ask one. Your family member opens SafeCall and finds the answer.",
+    "caution": "These come from the app, like the family word. If someone could be using your family member's phone, ask one of your own questions instead.",
+    "tag": "Today's question from SafeCall",
+    "q": {
+      "fruit": "Which fruit is in today's basket?",
+      "animal": "Which animal came to visit today?",
+      "colour": "What is today's colour?",
+      "vegetable": "Which vegetable is in today's soup?",
+      "ride": "What did we ride today?",
+      "thing": "What did we find today?",
+      "flower": "Which flower did we pick today?",
+      "place": "Where did we go today?"
+    }
   }
 }

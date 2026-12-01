@@ -1,22 +1,19 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useId, useMemo, useState } from "react";
 import { ChevronRight, LifeBuoy, PhoneIncoming, Search, Send } from "lucide-react";
-import {
-  AppShell,
-  Card,
-  INPUT,
-  LABEL,
-  Message,
-  PAGE,
-  PageHeader,
-  TopBar,
-  usePageTitle,
-} from "@/components/eg/Shell";
-import { Button } from "@/components/eg/Button";
-import { EmergencyNumbers } from "@/components/eg/EmergencyNumbers";
-import { useSafeword } from "@/components/eg/Bits";
-import { SiteFooter } from "./index";
-import { useStore } from "@/lib/store";
+import { AppShell } from "@/components/layout/app-shell";
+import { Card } from "@/components/ui/card";
+import { INPUT, LABEL } from "@/components/ui/form-styles";
+import { Message } from "@/components/ui/message";
+import { PAGE } from "@/components/layout/page-width";
+import { PageHeader } from "@/components/ui/page-header";
+import { TopBar } from "@/components/layout/top-bar";
+import { usePageTitle } from "@/hooks/use-page-title";
+import { Button } from "@/components/ui/button";
+import { EmergencyNumbers } from "@/features/emergency/emergency-numbers";
+import { useSafeword } from "@/features/security/use-safeword";
+import { SiteFooter } from "@/components/layout/site-footer";
+import { useStore } from "@/features/family/store";
 import { GITHUB_URL } from "@/lib/links";
 import { cn } from "@/lib/utils";
 import { pageHead } from "@/lib/seo";
@@ -35,6 +32,11 @@ const GROUPS = ["g1", "g2", "g3", "g4", "g5"] as const;
 /** Lower-case and strip spaces at the ends, so search ignores case. */
 const norm = (s: string) => s.toLocaleLowerCase().trim();
 
+/**
+ * /help: a scary-call shortcut and emergency numbers first (nobody should be searching FAQs
+ * during a scam), then searchable questions in 5 groups, then a feedback form that opens a
+ * GitHub issue.
+ */
 function Help() {
   const { t, tl, data, ready } = useStore();
   usePageTitle(t("help.title"));

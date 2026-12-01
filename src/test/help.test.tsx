@@ -13,8 +13,9 @@ import {
   createRoute,
   createRouter,
 } from "@tanstack/react-router";
-import { StoreProvider, seedDemoStorage } from "@/lib/store";
-import { ToastProvider } from "@/components/eg/Toast";
+import { StoreProvider } from "@/features/family/store";
+import { seedDemoStorage } from "@/features/family/demo-storage";
+import { ToastProvider } from "@/components/ui/toast";
 import { Route as HelpRoute } from "@/routes/help";
 import en from "@/locales/en.json";
 

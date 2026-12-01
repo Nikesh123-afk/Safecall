@@ -1,8 +1,8 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef } from "react";
-import { LogoMark } from "@/components/eg/Logo";
-import { useStore } from "@/lib/store";
-import { usePageTitle } from "@/components/eg/Shell";
+import { LogoMark } from "@/components/ui/logo";
+import { useStore } from "@/features/family/store";
+import { usePageTitle } from "@/hooks/use-page-title";
 import { pageHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/demo")({

@@ -1,45 +1,22 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import {
-  Bell,
-  BellOff,
-  CheckCircle2,
-  KeyRound,
-  Phone,
-  Save,
-  Send,
-  Trash2,
-  UserPlus,
-  Users,
-  X,
-} from "lucide-react";
-import {
-  AppShell,
-  Card,
-  EmptyState,
-  INPUT,
-  LABEL,
-  Message,
-  PageHeader,
-  usePageTitle,
-} from "@/components/eg/Shell";
-import { useToast } from "@/components/eg/Toast";
-import { Button } from "@/components/eg/Button";
-import { InviteCard, MemberRow } from "@/components/eg/Bits";
-import { ROLES, useStore, type Member, type Role } from "@/lib/store";
-import { saveErrorKey } from "@/lib/vault-crypto";
+import { CheckCircle2, Send, UserPlus, Users } from "lucide-react";
+import { AppShell } from "@/components/layout/app-shell";
+import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
+import { Message } from "@/components/ui/message";
+import { PageHeader } from "@/components/ui/page-header";
+import { useToast } from "@/components/ui/toast";
+import { AddMemberForm } from "@/features/family/components/add-member-form";
+import { ChangeCode } from "@/features/family/components/change-code";
+import { InviteCard } from "@/features/family/components/invite-card";
+import { MemberActions } from "@/features/family/components/member-actions";
+import { MemberRow } from "@/features/family/components/member-row";
+import { ReminderSetting } from "@/features/family/components/reminder-setting";
+import { useStore } from "@/features/family/store";
+import { saveErrorKey } from "@/features/security/vault-crypto";
+import { usePageTitle } from "@/hooks/use-page-title";
 import { pageHead } from "@/lib/seo";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
 
 export const Route = createFileRoute("/family")({
   head: () => pageHead("Family", "Your family circle: check-ins, real phone numbers and invites."),
@@ -50,18 +27,17 @@ export const Route = createFileRoute("/family")({
   ),
 });
 
+/**
+ * /family: the family circle. From top to bottom: "I'm safe" check-in, every member with
+ * their last check-in and actions, add a member by hand, invite a phone, then the safety
+ * settings (daily reminder, change family code).
+ */
 function FamilyScreen() {
-  const { t, data, checkIn, removeMember, addMember, synced } = useStore();
+  const { t, data, checkIn, removeMember, synced } = useStore();
   const [showInvite, setShowInvite] = useState(false);
   const [adding, setAdding] = useState(false);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState("");
-  const [form, setForm] = useState<{ name: string; role: Role; phone: string; place: string }>({
-    name: "",
-    role: "son",
-    phone: "",
-    place: "",
-  });
 
   const toast = useToast();
   usePageTitle(t("nav.family"));
@@ -92,6 +68,7 @@ function FamilyScreen() {
       </Button>
       <Message tone="danger">{msg}</Message>
 
+      {/* Only "me" so far: invite someone first. */}
       {data.members.length <= 1 && (
         <EmptyState
           Icon={Users}
@@ -123,79 +100,7 @@ function FamilyScreen() {
       </p>
 
       {adding ? (
-        <Card className="space-y-4 border-2 border-trust">
-          <h2 className="text-h2 font-bold">{t("family.addTitle")}</h2>
-          <label className="block space-y-1">
-            <span className={LABEL}>{t("family.name")}</span>
-            <input
-              className={INPUT}
-              value={form.name}
-              maxLength={40}
-              onChange={(e) => setForm({ ...form, name: e.target.value })}
-            />
-          </label>
-          <label className="block space-y-1">
-            <span className={LABEL}>{t("family.role")}</span>
-            <select
-              className={INPUT}
-              value={form.role}
-              onChange={(e) => setForm({ ...form, role: e.target.value as Role })}
-            >
-              {ROLES.map((r) => (
-                <option key={r} value={r}>
-                  {t(`roles.${r}`)}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="block space-y-1">
-            <span className={LABEL}>{t("family.phone")}</span>
-            <input
-              className={INPUT}
-              type="tel"
-              inputMode="tel"
-              value={form.phone}
-              placeholder={t("family.phonePh")}
-              maxLength={20}
-              onChange={(e) => setForm({ ...form, phone: e.target.value.replace(/[^\d+ ]/g, "") })}
-            />
-          </label>
-          <label className="block space-y-1">
-            <span className={LABEL}>{t("family.place")}</span>
-            <input
-              className={INPUT}
-              value={form.place}
-              placeholder={t("family.placePh")}
-              maxLength={40}
-              onChange={(e) => setForm({ ...form, place: e.target.value })}
-            />
-          </label>
-          <div className="grid grid-cols-2 gap-3">
-            <Button
-              variant="trust"
-              icon={Save}
-              loading={busy}
-              disabled={!form.name.trim()}
-              onClick={() =>
-                run(async () => {
-                  await addMember({
-                    name: form.name.trim(),
-                    role: form.role,
-                    ...(form.phone.trim() ? { phone: form.phone.replace(/\s/g, "") } : {}),
-                    ...(form.place.trim() ? { place: form.place.trim() } : {}),
-                  });
-                  setAdding(false);
-                  setForm({ name: "", role: "son", phone: "", place: "" });
-                })
-              }
-            >
-              {t("common.save")}
-            </Button>
-            <Button variant="ghost" icon={X} onClick={() => setAdding(false)}>
-              {t("common.cancel")}
-            </Button>
-          </div>
-        </Card>
+        <AddMemberForm busy={busy} run={run} onClose={() => setAdding(false)} />
       ) : (
         <Button variant="outline" icon={UserPlus} onClick={() => setAdding(true)}>
           {t("family.add")}
@@ -222,144 +127,9 @@ function FamilyScreen() {
           {t("family.securityT")}
         </h2>
         <ReminderSetting />
+        {/* Offline families must share the new key by hand, so the invite opens afterwards. */}
         <ChangeCode onDone={() => setShowInvite(!synced)} />
       </section>
-    </div>
-  );
-}
-
-/** Daily check-in reminder (F20): a time, saved on this phone, plus a notification if allowed. */
-function ReminderSetting() {
-  const { t, reminder, setReminder } = useStore();
-  const toast = useToast();
-  const [time, setTime] = useState(reminder ?? "20:00");
-  return (
-    <Card className="space-y-3">
-      <p className="flex items-center gap-2 font-bold">
-        <Bell className="shrink-0 text-trust" aria-hidden="true" />
-        {t("reminder.title")}
-      </p>
-      <p>{t("reminder.text")}</p>
-      <label className="block space-y-1">
-        <span className={LABEL}>{t("reminder.time")}</span>
-        <input
-          type="time"
-          className={INPUT}
-          value={time}
-          onChange={(e) => setTime(e.target.value)}
-        />
-      </label>
-      <Button
-        variant="trust"
-        icon={Bell}
-        onClick={async () => {
-          const notif = await setReminder(time);
-          toast(notif ? t("reminder.saved", { time }) : t("reminder.noNotif"));
-        }}
-      >
-        {t("reminder.on")}
-      </Button>
-      {reminder && (
-        <Button variant="ghost" icon={BellOff} onClick={() => void setReminder(null)}>
-          {t("reminder.off")}
-        </Button>
-      )}
-      <p className="text-small text-ink-secondary">{t("reminder.note")}</p>
-    </Card>
-  );
-}
-
-/** Change family code (F18): new key, new words. Synced phones switch by themselves. */
-function ChangeCode({ onDone }: { onDone: () => void }) {
-  const { t, changeFamilyCode, synced } = useStore();
-  const toast = useToast();
-  const [busy, setBusy] = useState(false);
-  const [failed, setFailed] = useState(false);
-  return (
-    <div className="space-y-2">
-      <AlertDialog>
-        <AlertDialogTrigger asChild>
-          <Button variant="outline" icon={KeyRound} loading={busy}>
-            {t("family.changeCode")}
-          </Button>
-        </AlertDialogTrigger>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>{t("family.changeTitle")}</AlertDialogTitle>
-            <AlertDialogDescription>
-              {t("family.changeText")} {t(synced ? "family.changeSynced" : "family.changeOffline")}
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>{t("common.cancel")}</AlertDialogCancel>
-            <AlertDialogAction
-              onClick={async () => {
-                setBusy(true);
-                setFailed(false);
-                try {
-                  await changeFamilyCode();
-                  toast(t("family.changed"));
-                  onDone();
-                } catch {
-                  setFailed(true);
-                } finally {
-                  setBusy(false);
-                }
-              }}
-            >
-              {t("family.changeCode")}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
-      {failed && <Message tone="danger">{t("onboarding.needsInternet")}</Message>}
-    </div>
-  );
-}
-
-function MemberActions({
-  m,
-  busy,
-  onSafe,
-  onRemove,
-}: {
-  m: Member;
-  busy: boolean;
-  onSafe: () => void;
-  onRemove: () => void;
-}) {
-  const { t } = useStore();
-  return (
-    <div className="mt-4 grid gap-3">
-      {m.phone && (
-        <Button asChild variant="outline" icon={Phone}>
-          <a href={`tel:${m.phone}`}>
-            {t("family.call")} {m.phone}
-          </a>
-        </Button>
-      )}
-      <Button variant="outline" icon={CheckCircle2} disabled={busy} onClick={onSafe}>
-        {t("family.markSafe")}
-      </Button>
-      <AlertDialog>
-        <AlertDialogTrigger asChild>
-          <Button variant="ghost" icon={Trash2} className="text-danger">
-            {t("family.remove")}
-          </Button>
-        </AlertDialogTrigger>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>{t("family.removeTitle", { name: m.name })}</AlertDialogTitle>
-            <AlertDialogDescription>
-              {t(m.app ? "family.removeTextApp" : "family.removeText")}
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>{t("common.cancel")}</AlertDialogCancel>
-            <AlertDialogAction onClick={onRemove}>{t("family.remove")}</AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
     </div>
   );
 }

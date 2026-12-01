@@ -8,9 +8,9 @@
  * Schema and access rules: supabase/migrations/001_init.sql.
  */
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { lock, unlock } from "./vault-crypto";
-import { randomChars, normalizeSeed } from "./safeword";
-import { sha256, toHex, utf8 } from "./sha256";
+import { lock, unlock } from "@/features/security/vault-crypto";
+import { randomChars, normalizeSeed } from "@/features/security/safeword";
+import { sha256, toHex, utf8 } from "@/features/security/sha256";
 
 const URL_ = import.meta.env["VITE_SUPABASE_URL"] as string | undefined;
 const ANON = import.meta.env["VITE_SUPABASE_ANON_KEY"] as string | undefined;

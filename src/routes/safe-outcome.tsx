@@ -1,10 +1,10 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { Home } from "lucide-react";
-import { Button } from "@/components/eg/Button";
-import { InstallBanner } from "@/components/eg/Bits";
-import { useStore } from "@/lib/store";
-import { usePageTitle } from "@/components/eg/Shell";
+import { Button } from "@/components/ui/button";
+import { InstallBanner } from "@/components/layout/install-banner";
+import { useStore } from "@/features/family/store";
+import { usePageTitle } from "@/hooks/use-page-title";
 import { pageHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/safe-outcome")({

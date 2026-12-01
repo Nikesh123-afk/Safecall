@@ -4,7 +4,7 @@
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { AUTO_HIDE_MS, SecretReveal } from "@/components/eg/SecretReveal";
+import { AUTO_HIDE_MS, SecretReveal } from "@/features/security/components/secret-reveal";
 
 const setup = () =>
   render(

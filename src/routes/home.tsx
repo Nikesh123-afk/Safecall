@@ -10,12 +10,16 @@ import {
   WifiOff,
   X,
 } from "lucide-react";
-import { AppShell, EmptyState, Message, usePageTitle } from "@/components/eg/Shell";
-import { Button } from "@/components/eg/Button";
-import { MemberRow, SafewordCard } from "@/components/eg/Bits";
-import { useToast } from "@/components/eg/Toast";
-import { useStore } from "@/lib/store";
-import { saveErrorKey } from "@/lib/vault-crypto";
+import { AppShell } from "@/components/layout/app-shell";
+import { EmptyState } from "@/components/ui/empty-state";
+import { Message } from "@/components/ui/message";
+import { usePageTitle } from "@/hooks/use-page-title";
+import { Button } from "@/components/ui/button";
+import { MemberRow } from "@/features/family/components/member-row";
+import { SafewordCard } from "@/features/security/components/safeword-card";
+import { useToast } from "@/components/ui/toast";
+import { useStore } from "@/features/family/store";
+import { saveErrorKey } from "@/features/security/vault-crypto";
 import { pageHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/home")({
@@ -125,6 +129,10 @@ function Notices() {
   );
 }
 
+/**
+ * /home: the app's start screen. The big red "scary call" button comes first (it opens the
+ * safety check), then today's family word, the "I'm safe" check-in, and the family at a glance.
+ */
 function HomeScreen() {
   const { t, me, data, checkIn, synced, syncState } = useStore();
   const toast = useToast();

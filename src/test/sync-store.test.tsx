@@ -29,7 +29,7 @@ const server = vi.hoisted(() => ({
   offline: false,
 }));
 
-vi.mock("@/lib/sync", () => {
+vi.mock("@/features/family/sync", () => {
   class NotInCircle extends Error {}
   const net = () => {
     if (server.offline) throw new Error("offline");
@@ -145,8 +145,8 @@ vi.mock("@/lib/sync", () => {
 });
 
 // Imported after the mock is registered.
-const { StoreProvider, useStore } = await import("@/lib/store");
-const { generateSeed, safewordFor } = await import("@/lib/safeword");
+const { StoreProvider, useStore } = await import("@/features/family/store");
+const { generateSeed, safewordFor } = await import("@/features/security/safeword");
 type Store = ReturnType<typeof useStore>;
 
 /** Mount one "phone" and return a getter for its latest store. */

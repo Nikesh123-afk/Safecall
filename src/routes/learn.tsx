@@ -9,10 +9,12 @@ import {
   Mic,
   ShieldCheck,
 } from "lucide-react";
-import { AppShell, PageHeader, usePageTitle } from "@/components/eg/Shell";
-import { Button } from "@/components/eg/Button";
+import { AppShell } from "@/components/layout/app-shell";
+import { PageHeader } from "@/components/ui/page-header";
+import { usePageTitle } from "@/hooks/use-page-title";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { useStore } from "@/lib/store";
+import { useStore } from "@/features/family/store";
 import { pageHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/learn")({
@@ -28,6 +30,11 @@ export const Route = createFileRoute("/learn")({
   ),
 });
 
+/**
+ * /learn: three swipeable cards: how voice cloning works, the red flags of fake kidnap scams,
+ * and what real police never do. Swipe, or use Back / Next below. Each card can be shared on
+ * WhatsApp, so the family learns the signs too.
+ */
 function Learn() {
   const { t, tl } = useStore();
   const cards = [

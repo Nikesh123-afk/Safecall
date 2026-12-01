@@ -14,8 +14,9 @@ import {
   createRoute,
   createRouter,
 } from "@tanstack/react-router";
-import { StoreProvider, seedDemoStorage } from "@/lib/store";
-import { ToastProvider } from "@/components/eg/Toast";
+import { StoreProvider } from "@/features/family/store";
+import { seedDemoStorage } from "@/features/family/demo-storage";
+import { ToastProvider } from "@/components/ui/toast";
 import { Route as PanicRoute } from "@/routes/panic";
 import { Route as SafeRoute } from "@/routes/safe-outcome";
 import en from "@/locales/en.json";
@@ -85,6 +86,19 @@ describe("panic flow", () => {
     expect(screen.getByTestId("panic-answer").textContent).toMatch(
       /Captain Crackle|Sir Nibbles|Sky soup/,
     );
+  });
+
+  it("starts on a family question, then offers today's questions from SafeCall", async () => {
+    await open();
+    await tap(en.panic.knew);
+    await screen.findByText(en.panic.q2titleOk);
+    expect(screen.queryByText(en.daily.tag)).toBeNull();
+    // The demo family has 3 own questions; at most 3 taps reach today's 5.
+    for (let i = 0; i < 3 && !screen.queryByText(en.daily.tag); i++)
+      await tap(en.panic.otherQuestion);
+    expect(screen.getByText(en.daily.tag)).toBeTruthy();
+    await tap(en.panic.showAnswer);
+    expect(screen.getByTestId("panic-answer").textContent).toMatch(/^[A-Z][a-z]+$/);
   });
 
   it("word right + answer right: it's really them", async () => {

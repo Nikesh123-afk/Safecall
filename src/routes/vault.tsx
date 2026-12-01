@@ -15,17 +15,14 @@ import {
   Trash2,
   X,
 } from "lucide-react";
-import {
-  AppShell,
-  Card,
-  EmptyState,
-  INPUT,
-  LABEL,
-  Message,
-  PageHeader,
-  useOnline,
-  usePageTitle,
-} from "@/components/eg/Shell";
+import { AppShell } from "@/components/layout/app-shell";
+import { Card } from "@/components/ui/card";
+import { EmptyState } from "@/components/ui/empty-state";
+import { INPUT, LABEL } from "@/components/ui/form-styles";
+import { Message } from "@/components/ui/message";
+import { PageHeader } from "@/components/ui/page-header";
+import { useOnline } from "@/hooks/use-online";
+import { usePageTitle } from "@/hooks/use-page-title";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -36,11 +33,14 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { Button } from "@/components/eg/Button";
-import { SafewordCard, useSafeword } from "@/components/eg/Bits";
-import { useStore, type VaultItem } from "@/lib/store";
-import { saveErrorKey } from "@/lib/vault-crypto";
-import { isWeakAnswer } from "@/lib/safeword";
+import { Button } from "@/components/ui/button";
+import { DailyQuestionsCard } from "@/features/security/components/daily-questions-card";
+import { SafewordCard } from "@/features/security/components/safeword-card";
+import { useSafeword } from "@/features/security/use-safeword";
+import { useStore } from "@/features/family/store";
+import { type VaultItem } from "@/features/family/types";
+import { saveErrorKey } from "@/features/security/vault-crypto";
+import { isWeakAnswer } from "@/features/security/safeword";
 import { pageHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/vault")({
@@ -52,6 +52,12 @@ export const Route = createFileRoute("/vault")({
   ),
 });
 
+/**
+ * /vault: everything secret, in one place. Today's family word (and when tomorrow's arrives),
+ * today's 5 SafeCall questions, and the family's own questions, which can be edited here
+ * (1 to 5 of them). Questions are encrypted on this phone and, with sync on, shared with the
+ * family.
+ */
 function VaultScreen() {
   const { t, data, saveVault, newId } = useStore();
   const { changeTime } = useSafeword();
@@ -93,6 +99,8 @@ function VaultScreen() {
           {t("vault.reveals", { time: changeTime })}
         </p>
       </section>
+
+      <DailyQuestionsCard />
 
       <section aria-labelledby="vq" className="space-y-3">
         <h2 id="vq" className="text-h2 font-bold">
@@ -246,6 +254,7 @@ function ShareStatus() {
   );
 }
 
+/** Edit one question and its answer. Warns (never blocks) when the answer is easy to guess. */
 function Editor({
   item,
   onChange,

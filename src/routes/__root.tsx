@@ -10,14 +10,14 @@ import {
 } from "@tanstack/react-router";
 import { useEffect, useState, type ReactNode } from "react";
 
-import appCss from "../styles.css?url";
-import { StoreProvider, useStore } from "../lib/store";
-import { ToastProvider } from "../components/eg/Toast";
-import { registerOffline } from "../lib/pwa";
-import { translate, type Lang } from "../lib/i18n";
-import { SHARE_DESCRIPTION, SHARE_TITLE } from "../lib/seo";
+import appCss from "@/styles/styles.css?url";
+import { StoreProvider, useStore } from "@/features/family/store";
+import { ToastProvider } from "@/components/ui/toast";
+import { registerOffline } from "@/lib/pwa";
+import { translate, type Lang } from "@/lib/i18n";
+import { SHARE_DESCRIPTION, SHARE_TITLE } from "@/lib/seo";
 import { Home, RotateCcw, SearchX, TriangleAlert } from "lucide-react";
-import { Button } from "../components/eg/Button";
+import { Button } from "@/components/ui/button";
 
 // These pages can render outside the store, so read the saved language directly.
 // Starts as English to match the server render, then switches after hydration.
