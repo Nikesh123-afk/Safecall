@@ -12,36 +12,40 @@
 :root {
   /* ---- Colour. Meaning is fixed: never use a colour for anything else. ---- */
   /* danger / panic: the scary-call button, "this is a scam", destructive actions */
-  --danger: #c1121f; /* white text on it: 6.2:1 */
-  --danger-hover: #a10e1a;
-  --danger-tint: #fdecee;
+  --danger: #b5122e; /* white text on it: 6.8:1 */
+  --danger-hover: #9a0f27;
+  --danger-tint: #fbe9ec;
   /* trust / safeword: the family word, links, focus ring, neutral primary actions */
-  --trust: #1d4e89; /* white text on it: 8.4:1 */
-  --trust-hover: #163c69;
-  --trust-tint: #eaf1fa;
+  --trust: #1e3a8a; /* white text on it: 10.4:1 */
+  --trust-hover: #172e6e;
+  --trust-tint: #eaf0fa;
   /* safe / verified: "it's really them", check-ins, "I'm safe" */
-  --safe: #0b7a4b; /* white text on it: 5.4:1 (labels and headings only, never body text) */
-  --safe-hover: #08603b;
-  --safe-tint: #e7f6ee;
+  --safe: #0a7a50; /* white text on it: 5.4:1 (labels and headings only, never body text) */
+  --safe-hover: #08613f;
+  --safe-tint: #e6f3eb;
   /* caution: demo mode, missing data, old check-ins */
-  --caution: #b45309;
-  --caution-tint: #fef3e2;
-  /* text: secondary is never lighter than #4A5568 (7.0:1 on the page background) */
-  --ink: #14213d; /* 14-16:1 on every surface: use it for all body text */
-  --ink-secondary: #4a5568; /* meta lines on surface/canvas only (7.0-7.5:1) */
+  --caution: #8a4b08; /* 6.0:1 on its tint, so it can carry text */
+  --caution-tint: #fcefd9;
+  /* text: secondary is never lighter than #4A5568 (6.9:1 on the page background) */
+  --ink: #0f172e; /* 14-16:1 on every surface: use it for all body text */
+  --ink-secondary: #4a5568; /* meta lines on surface/canvas/tints only (6.4-7.5:1) */
   --on-color: #ffffff; /* text and icons on danger / trust / safe fills */
   /* surfaces */
   --surface: #ffffff;
-  --canvas: #f7f7f5;
-  --line: #e2e8f0;
-  --overlay: rgb(20 33 61 / 0.6);
+  --canvas: #f6f5f2; /* warm off-white */
+  --line: #e4e1da;
+  --overlay: rgb(15 23 46 / 0.6);
+  /* night: the deep navy header on Home, with its muted text (10:1) */
+  --night: #0e1630;
+  --night-muted: #b8c0d6;
   /* phone mockup on the landing page only: the bezel and the in-call screen behind the text */
   --phone-bezel: #0b0d12;
   --phone-screen: #1a2233;
   --phone-glow: #2e4468;
 
-  /* ---- Shadow: one style only. ---- */
-  --shadow: 0 2px 8px rgb(20 33 61 / 0.08);
+  /* ---- Shadow. Cards float softly; filled buttons get a glow in their own colour
+     (the lift-* utilities in styles.css). ---- */
+  --shadow: 0 1px 2px rgb(15 23 46 / 0.04), 0 12px 32px -16px rgb(15 23 46 / 0.18);
 
   /* ---- Type. ----
      Inter (English) and Noto Sans Devanagari (Nepali, Hindi), bundled with the app in
@@ -96,6 +100,8 @@
   --color-canvas: var(--canvas);
   --color-line: var(--line);
   --color-overlay: var(--overlay);
+  --color-night: var(--night);
+  --color-night-muted: var(--night-muted);
   --color-phone-bezel: var(--phone-bezel);
   --color-phone-screen: var(--phone-screen);
 
@@ -144,8 +150,9 @@
 
   /* Shape. */
   --radius-*: initial;
-  --radius-card: 1rem; /* 16 */
-  --radius-button: 0.875rem; /* 14 */
+  --radius-card: 1.5rem; /* 24: cards */
+  --radius-panel: 1.25rem; /* 20: tinted panels and the big answer buttons */
+  --radius-button: 1rem; /* 16 */
   --radius-chip: 999px; /* chips, dots, avatars */
   --radius-phone: 2.25rem; /* the landing page's phone mockup */
 

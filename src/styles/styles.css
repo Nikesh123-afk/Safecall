@@ -17,6 +17,10 @@
 @import "@fontsource/noto-sans-devanagari/devanagari-700.css";
 @import "./design-tokens.css";
 
+/* Short screens (360x640 and similar): the safety check tightens its spacing so every step
+   still fits without scrolling. Text sizes stay the same. */
+@custom-variant short (@media (max-height: 700px));
+
 @layer base {
   * {
     border-color: var(--color-line);
@@ -41,7 +45,7 @@
   h3 {
     font-family: var(--font-display);
     font-weight: var(--font-weight-bold);
-    letter-spacing: -0.01em;
+    letter-spacing: -0.02em;
   }
   a,
   button,
@@ -246,30 +250,26 @@
   animation-duration: var(--duration-fade);
   transition-duration: var(--duration-fade);
 }
+/* Filled buttons: a soft glow in the button's own colour, plus a thin top highlight. */
+@utility lift-danger {
+  box-shadow:
+    0 10px 24px -10px color-mix(in srgb, var(--danger) 55%, transparent),
+    inset 0 1px 0 rgb(255 255 255 / 0.16);
+}
+@utility lift-trust {
+  box-shadow:
+    0 10px 24px -10px color-mix(in srgb, var(--trust) 55%, transparent),
+    inset 0 1px 0 rgb(255 255 255 / 0.16);
+}
+@utility lift-safe {
+  box-shadow:
+    0 10px 24px -10px color-mix(in srgb, var(--safe) 55%, transparent),
+    inset 0 1px 0 rgb(255 255 255 / 0.16);
+}
 /* Pressed state for anything tappable. */
 @utility pressable {
   &:active:not(:disabled):not([aria-disabled="true"]) {
     transform: scale(0.98);
-  }
-}
-/* Soft red field behind the panic button. A background layer, so it never moves the button. */
-@utility panic-zone {
-  position: relative;
-  isolation: isolate;
-  &::before {
-    content: "";
-    position: absolute;
-    inset: -0.75rem -1rem;
-    z-index: -1;
-    border-radius: var(--radius-card);
-    background:
-      radial-gradient(
-        ellipse 70% 80% at 50% 50%,
-        color-mix(in oklab, var(--color-danger) 22%, transparent) 0%,
-        transparent 75%
-      ),
-      linear-gradient(180deg, var(--color-danger-tint), transparent);
-    pointer-events: none;
   }
 }
 /*
@@ -288,12 +288,13 @@
 @utility pb-safe {
   padding-bottom: env(safe-area-inset-bottom);
 }
-/* Panic-flow safeword: 40px, or smaller for long words so it always fits on one line.
-   Set --chars to the word length. Width = page and card padding removed; ~0.8em per letter. */
+/* The family word: 40px, or smaller for long words so it always fits on one line.
+   Set --chars to the word length. Width = page and card padding (4.5rem) and the Show / Hide
+   button beside it (6.75rem) removed; ~0.8em per letter. */
 @utility text-safeword-fit {
   font-size: min(
     var(--text-safeword),
-    calc((min(100vw, var(--container-content)) - 4.5rem) / (var(--chars, 8) * 0.8))
+    calc((min(100vw, var(--container-content)) - 11.25rem) / (var(--chars, 8) * 0.8))
   );
   line-height: var(--text-safeword--line-height);
   white-space: nowrap;

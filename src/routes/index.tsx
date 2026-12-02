@@ -75,7 +75,8 @@ function Landing() {
               ))}
             </ul>
           </div>
-          <div className="lg:col-span-5">
+          {/* The phone picture: desktop only. On a phone, a phone inside a phone looks cluttered. */}
+          <div className="hidden lg:col-span-5 lg:block">
             <CallTranscript />
           </div>
         </section>

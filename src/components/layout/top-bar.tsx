@@ -56,11 +56,19 @@ function DemoBanner() {
   );
 }
 
-/** Compact header: logo left, language pill right. */
-export function TopBar({ wide = false }: { wide?: boolean }) {
+/**
+ * Compact header: logo left, language pill right.
+ * `night`: navy, flowing into the navy block at the top of Home.
+ */
+export function TopBar({ wide = false, night = false }: { wide?: boolean; night?: boolean }) {
   const { t } = useStore();
   return (
-    <header className="sticky top-0 z-20 border-b border-line bg-surface">
+    <header
+      className={cn(
+        "sticky top-0 z-20",
+        night ? "bg-night text-on-color" : "border-b border-line bg-surface",
+      )}
+    >
       <div aria-hidden="true" className="dhaka-band" />
       <OfflineBanner />
       <DemoBanner />
@@ -78,7 +86,7 @@ export function TopBar({ wide = false }: { wide?: boolean }) {
           <LogoMark className="size-10 shrink-0" />
           <span className="hidden truncate text-h2 font-bold xs:inline">{t("app.name")}</span>
         </Link>
-        <LangSwitcher />
+        <LangSwitcher dark={night} />
       </div>
     </header>
   );

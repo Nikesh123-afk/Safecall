@@ -4,7 +4,7 @@ import { Message } from "@/components/ui/message";
 import { useStore } from "@/features/family/store";
 import { SecretReveal } from "@/features/security/components/secret-reveal";
 import type { PanicFlow } from "../use-panic-flow";
-import { Decisions, StepLayout, StepTitle } from "../components/flow-parts";
+import { AskPanel, Decisions, StepLayout, StepTitle } from "../components/flow-parts";
 import { buzz } from "../buzz";
 
 /**
@@ -27,7 +27,7 @@ export function QuestionStep({ flow }: { flow: PanicFlow }) {
           <Button
             variant="danger"
             icon={X}
-            className="min-h-16"
+            className="min-h-20 rounded-panel"
             onClick={() => {
               buzz();
               flow.answerQuestion(false);
@@ -40,32 +40,38 @@ export function QuestionStep({ flow }: { flow: PanicFlow }) {
     >
       <StepTitle>{t(flow.wordOk ? "panic.q2titleOk" : "panic.q2title")}</StepTitle>
       {question ? (
-        <div className="rounded-card bg-surface p-4 shadow-card">
-          {question.daily && (
-            <p className="mb-1 flex items-center gap-1 text-small font-semibold text-trust">
-              <Sparkles className="size-4 shrink-0" aria-hidden="true" />
-              {t("daily.tag")}
-            </p>
-          )}
-          <p className="text-instruction font-semibold">“{question.q}”</p>
-          <div className="my-3 flex items-center gap-3" aria-hidden="true">
-            <span className="h-px flex-1 bg-line" />
+        <>
+          <AskPanel
+            label={
+              question.daily ? (
+                <span className="flex items-center gap-1">
+                  <Sparkles className="size-4 shrink-0" aria-hidden="true" />
+                  {t("daily.tag")}
+                </span>
+              ) : (
+                t("panic.askLabel")
+              )
+            }
+          >
+            “{question.q}”
+          </AskPanel>
+          <div className="rounded-card border border-line bg-surface p-4 shadow-card short:p-3">
+            {/* Keyed by question, so "Ask a different question" hides the answer again. */}
+            <SecretReveal
+              key={question.id}
+              label={t("panic.correctAnswer")}
+              secret={question.a}
+              // Today's SafeCall answers are English words in every language, like the family word.
+              {...(question.daily && { secretLang: "en" })}
+              showLabel={t("panic.showAnswer")}
+              hideLabel={t("panic.hideAnswer")}
+              hiddenLabel={t("panic.answerHidden")}
+              caution={t("reveal.caution")}
+              secretClassName="text-h1 font-bold text-safe"
+              testId="panic-answer"
+            />
           </div>
-          <p className="text-small font-semibold text-ink-secondary">{t("panic.correctAnswer")}</p>
-          {/* Keyed by question, so "Ask a different question" hides the answer again. */}
-          <SecretReveal
-            key={question.id}
-            secret={question.a}
-            // Today's SafeCall answers are English words in every language, like the family word.
-            {...(question.daily && { secretLang: "en" })}
-            showLabel={t("panic.showAnswer")}
-            hideLabel={t("panic.hideAnswer")}
-            hiddenLabel={t("panic.answerHidden")}
-            caution={t("reveal.caution")}
-            secretClassName="text-h1 font-bold text-safe"
-            testId="panic-answer"
-          />
-        </div>
+        </>
       ) : (
         <div className="rounded-card bg-caution-tint p-4">
           <Message tone="caution" role="status" className="text-ink">
@@ -77,7 +83,7 @@ export function QuestionStep({ flow }: { flow: PanicFlow }) {
         <Button
           variant="ghost"
           icon={RefreshCw}
-          className="w-auto px-3 text-on-color hover:bg-trust-hover"
+          className="w-auto px-3"
           onClick={flow.nextQuestion}
         >
           {t("panic.otherQuestion")}

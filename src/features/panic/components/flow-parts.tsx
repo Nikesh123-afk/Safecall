@@ -5,7 +5,7 @@
  * most 12 words.
  */
 import { useState, type ReactNode } from "react";
-import { Check, X } from "lucide-react";
+import { AlertTriangle, Check, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useStore } from "@/features/family/store";
 import { cn } from "@/lib/utils";
@@ -24,39 +24,62 @@ export function ArrivalWave() {
   );
 }
 
-/** Calm, deep-blue full screen behind steps 1-2: night-time quiet, not alarm. */
+/** Calm, warm off-white full screen behind steps 1-2: quiet, not alarm. */
 export function CalmBackdrop() {
-  return <div aria-hidden="true" className="fixed inset-0 -z-10 bg-trust" />;
+  return <div aria-hidden="true" className="fixed inset-0 -z-10 bg-canvas" />;
 }
 
 /** Content on top, decisions pinned to the bottom (thumb zone). Slides in on each step. */
 export function StepLayout({ children, actions }: { children: ReactNode; actions: ReactNode }) {
   return (
-    <div className="animate-eg-slide-in flex flex-1 flex-col gap-3 pb-4">
-      <div className="space-y-3">{children}</div>
-      <div className="mt-auto grid gap-3 pt-2">{actions}</div>
+    <div className="animate-eg-slide-in flex flex-1 flex-col gap-3 pb-4 short:gap-2 short:pb-3">
+      <div className="space-y-3 short:space-y-2">{children}</div>
+      <div className="mt-auto grid gap-3 pt-2 short:gap-2">{actions}</div>
     </div>
   );
 }
 
-/** The step's only h1, white on the calm blue screen. Takes focus when the step opens. */
+/** The step's only h1. Takes focus when the step opens. */
 export function StepTitle({ children }: { children: ReactNode }) {
   return (
-    <h1 id="panic-title" tabIndex={-1} className="text-h1 font-bold text-on-color outline-hidden">
+    <h1 id="panic-title" tabIndex={-1} className="text-h1 font-bold text-ink outline-hidden">
       {children}
     </h1>
   );
 }
 
+/** What to ask, in a blue panel: a small label, then the words to say, large. */
+export function AskPanel({ label, children }: { label: ReactNode; children: ReactNode }) {
+  return (
+    <div className="space-y-1 rounded-panel bg-trust-tint p-4 short:p-3">
+      <p className="text-small font-semibold text-trust">{label}</p>
+      <div className="text-instruction font-bold text-ink short:text-h2">{children}</div>
+    </div>
+  );
+}
+
+/** A warning in an amber panel: icon + words. */
+export function CautionPanel({ children }: { children: ReactNode }) {
+  return (
+    <p className="flex items-start gap-3 rounded-button bg-caution-tint p-4 text-small font-semibold text-caution short:px-3 short:py-2">
+      <AlertTriangle className="mt-0.5 size-5 shrink-0" aria-hidden="true" />
+      {children}
+    </p>
+  );
+}
+
+/** The big answer tiles: icon above the words, side by side. */
+const TILE = "min-h-20 flex-col gap-1 rounded-panel px-2 short:min-h-16 short:[&>svg]:hidden";
+
 /** "They said it correctly" / "They could not say it": the two big answers on steps 1-2. */
 export function Decisions({ onPass, onFail }: { onPass: () => void; onFail: () => void }) {
   const { t } = useStore();
   return (
-    <>
+    <div className="grid grid-cols-2 gap-3">
       <Button
         variant="safe"
         icon={Check}
-        className="min-h-16"
+        className={TILE}
         onClick={() => {
           buzz();
           onPass();
@@ -67,7 +90,7 @@ export function Decisions({ onPass, onFail }: { onPass: () => void; onFail: () =
       <Button
         variant="danger"
         icon={X}
-        className="min-h-16"
+        className={TILE}
         onClick={() => {
           buzz();
           onFail();
@@ -75,7 +98,7 @@ export function Decisions({ onPass, onFail }: { onPass: () => void; onFail: () =
       >
         {t("panic.didnt")}
       </Button>
-    </>
+    </div>
   );
 }
 
@@ -86,15 +109,15 @@ export function BreathCircle() {
     <span
       aria-hidden="true"
       onClick={() => setSkipped(true)}
-      className="relative flex size-14 shrink-0 items-center justify-center"
+      className="relative flex size-14 shrink-0 items-center justify-center short:size-12"
     >
       <span
         className={cn(
-          "absolute inset-0 rounded-chip border-4 border-on-color bg-trust-hover",
+          "absolute inset-0 rounded-chip border-4 border-trust bg-trust-tint",
           !skipped && "animate-eg-breathe-once",
         )}
       />
-      <span className="relative size-3 rounded-chip bg-on-color" />
+      <span className="relative size-3 rounded-chip bg-trust" />
     </span>
   );
 }

@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import { Lock, ShieldAlert } from "lucide-react";
+import { ShieldAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useStore } from "@/features/family/store";
 import { graceWord } from "@/features/security/safeword";
@@ -7,7 +7,14 @@ import { SecretReveal } from "@/features/security/components/secret-reveal";
 import { useSafeword } from "@/features/security/use-safeword";
 import { formatTime } from "@/lib/i18n";
 import type { PanicFlow } from "../use-panic-flow";
-import { BreathCircle, Decisions, StepLayout, StepTitle } from "../components/flow-parts";
+import {
+  AskPanel,
+  BreathCircle,
+  CautionPanel,
+  Decisions,
+  StepLayout,
+  StepTitle,
+} from "../components/flow-parts";
 import { buzz } from "../buzz";
 
 /**
@@ -26,9 +33,9 @@ export function WordStep({ flow }: { flow: PanicFlow }) {
         <>
           <Decisions onPass={() => flow.answerWord(true)} onFail={() => flow.answerWord(false)} />
           <Button
-            variant="ghost"
+            variant="outline"
             icon={ShieldAlert}
-            className="text-on-color hover:bg-trust-hover"
+            className="border-danger text-danger hover:bg-danger-tint"
             onClick={() => {
               buzz();
               flow.callerAskedForWord();
@@ -43,16 +50,13 @@ export function WordStep({ flow }: { flow: PanicFlow }) {
         <BreathCircle />
         <StepTitle>{t("panic.breathe")}</StepTitle>
       </div>
-      <p className="text-instruction font-semibold text-on-color">{t("panic.ask")}</p>
-      <div className="rounded-card bg-surface p-3 shadow-card">
-        <div className="flex items-center gap-2">
-          <Lock className="size-5 shrink-0 text-trust" aria-hidden="true" />
-          <p className="min-w-0 flex-1 text-small font-semibold text-ink">{t("panic.neverSay")}</p>
-        </div>
+      <AskPanel label={t("panic.askLabel")}>{t("panic.askLine")}</AskPanel>
+      <CautionPanel>{t("panic.neverSay")}</CautionPanel>
+      <div className="rounded-card border border-line bg-surface p-4 shadow-card short:p-3">
         {/* Hidden until Linda taps: a scammer may say "I forgot, read it to me", and a word in
             big letters on screen is easy to read out by mistake. */}
         <SecretReveal
-          className="mt-2"
+          label={t("panic.checkWord")}
           style={{ "--chars": word.length } as CSSProperties}
           secret={word}
           secretLang="en"

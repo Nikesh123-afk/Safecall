@@ -1,37 +1,37 @@
-import { Lock } from "lucide-react";
+import type { CSSProperties } from "react";
+import { AlertTriangle } from "lucide-react";
 import { useStore } from "@/features/family/store";
 import { useSafeword } from "@/features/security/use-safeword";
-import { formatDay } from "@/lib/i18n";
 import { SecretReveal } from "./secret-reveal";
 
-/** Today's family word: trust tint, small label, the word at 32px, when it changes, hide toggle. */
+/**
+ * Today's family word: a white card with the word (hidden until tapped) and the Show button
+ * beside it, the one rule in amber (never say it first), and when the word changes.
+ */
 export function SafewordCard() {
-  const { t, lang, now } = useStore();
+  const { t } = useStore();
   const { word, changeTime } = useSafeword();
   return (
     <section
-      className="rounded-card border-2 border-trust bg-trust-tint p-4"
+      className="space-y-3 rounded-card border border-line bg-surface p-4 shadow-card"
       aria-label={t("home.wordLabel")}
     >
-      <div className="flex items-center gap-2">
-        <Lock className="size-5 shrink-0 text-trust" aria-hidden="true" />
-        <p className="min-w-0 flex-1 text-small">
-          <span className="font-semibold">{t("home.wordLabel")}</span>
-          <span className="block text-ink">{formatDay(lang, new Date(now))}</span>
-        </p>
-      </div>
       <SecretReveal
-        className="mt-2"
+        label={t("home.wordLabel")}
+        style={{ "--chars": word.length } as CSSProperties}
         secret={word}
         secretLang="en"
         showLabel={t("panic.showWord")}
         hideLabel={t("panic.hideWord")}
         hiddenLabel={t("panic.hidden")}
-        caution={t("reveal.caution")}
-        secretClassName="font-display text-display font-bold tracking-safeword break-all text-trust"
+        secretClassName="text-safeword-fit font-bold tracking-safeword text-trust"
         testId="safeword"
       />
-      <p className="mt-1 text-small text-ink">{t("home.wordChanges", { time: changeTime })}</p>
+      <p className="flex items-start gap-2 text-small font-semibold text-caution">
+        <AlertTriangle className="mt-0.5 size-5 shrink-0" aria-hidden="true" />
+        {t("panic.neverSay")}
+      </p>
+      <p className="text-small text-ink-secondary">{t("home.wordChanges", { time: changeTime })}</p>
     </section>
   );
 }

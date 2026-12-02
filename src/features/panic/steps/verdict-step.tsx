@@ -7,7 +7,7 @@ import { useToast } from "@/components/ui/toast";
 import { InstallBanner } from "@/components/layout/install-banner";
 import { useStore } from "@/features/family/store";
 import type { PanicFlow } from "../use-panic-flow";
-import { StepNumber } from "../components/flow-parts";
+import { CautionPanel, StepNumber } from "../components/flow-parts";
 import { buzz } from "../buzz";
 
 const firstName = (name: string) => name.split(" ")[0] ?? name;
@@ -49,9 +49,12 @@ export function VerdictStep({ flow }: { flow: PanicFlow }) {
     <>
       {/* Danger tint behind the whole verdict screen. */}
       <div aria-hidden="true" className="fixed inset-0 -z-10 bg-danger-tint" />
-      <div className="animate-eg-slide-in flex flex-1 flex-col gap-2 pb-2">
-        <div className="flex items-center gap-3">
-          <ShieldAlert className="size-10 shrink-0 text-danger" aria-hidden="true" />
+      <div className="animate-eg-slide-in flex flex-1 flex-col gap-3 pb-2 short:gap-2">
+        {/* The verdict, centred: red shield, heading, and why (when they asked for the word). */}
+        <div className="flex flex-col items-center gap-2 text-center">
+          <span className="flex size-16 items-center justify-center rounded-chip bg-danger text-on-color short:size-12">
+            <ShieldAlert className="size-9 short:size-7" aria-hidden="true" />
+          </span>
           <h1
             id="panic-title"
             tabIndex={-1}
@@ -59,37 +62,44 @@ export function VerdictStep({ flow }: { flow: PanicFlow }) {
           >
             {t("panic.scam")}
           </h1>
+          {flow.askedMe && <p className="font-semibold text-ink">{t("panic.askedMeWhy")}</p>}
         </div>
-        {flow.askedMe && <p className="font-semibold text-ink">{t("panic.askedMeWhy")}</p>}
 
-        <div className="rounded-card border-2 border-safe bg-safe-tint p-3">
-          {latest && latest.lastCheckIn !== null ? (
-            <>
-              <p className="flex items-start gap-2 font-semibold">
-                <ShieldCheck className="shrink-0 text-safe" aria-hidden="true" />
-                <span>
+        {/* Reassurance: the real person's last check-in (or a reminder to call them). */}
+        <div className="flex items-center gap-3 rounded-panel border border-line bg-surface p-4 shadow-card short:py-3">
+          <span className="flex size-11 shrink-0 items-center justify-center rounded-chip bg-safe-tint text-safe">
+            {latest && latest.lastCheckIn !== null ? (
+              <ShieldCheck aria-hidden="true" />
+            ) : (
+              <Phone aria-hidden="true" />
+            )}
+          </span>
+          <div className="min-w-0">
+            {latest && latest.lastCheckIn !== null ? (
+              <>
+                <p className="font-bold text-safe">
                   {t("panic.checkedIn", {
                     name: firstName(latest.name),
                     ago: ago(latest.lastCheckIn),
                   })}
                   {latest.place ? ` · ${latest.place}` : ""}
-                </span>
-              </p>
-              <p className="text-small text-ink">{t("panic.safeNote")}</p>
-            </>
-          ) : (
-            <p className="flex items-start gap-2 font-semibold">
-              <Phone className="shrink-0 text-safe" aria-hidden="true" />
-              <span>
+                </p>
+                <p className="text-small text-ink-secondary">{t("panic.safeNote")}</p>
+              </>
+            ) : (
+              <p className="font-semibold">
                 {callee
                   ? t("panic.confirmCall", { name: firstName(callee.name) })
                   : t("panic.noCheckin")}
-              </span>
-            </p>
-          )}
+              </p>
+            )}
+          </div>
         </div>
 
-        <ol className="mt-auto grid gap-3" aria-label={t("panic.doInOrder")}>
+        <h2 id="do-title" className="mt-auto pt-1 font-bold">
+          {t("panic.doInOrder")}
+        </h2>
+        <ol className="grid gap-3 short:gap-2" aria-labelledby="do-title">
           <li>
             {/* After hanging up, the same place offers "Warn my family" (synced or demo). */}
             {hungUp && (synced || demo) && !warned ? (
@@ -161,9 +171,7 @@ export function VerdictStep({ flow }: { flow: PanicFlow }) {
           </li>
         </ol>
 
-        <Message tone="caution" role="status" className="text-small text-ink">
-          {t("panic.never")}
-        </Message>
+        <CautionPanel>{t("panic.never")}</CautionPanel>
         <InstallBanner />
       </div>
     </>

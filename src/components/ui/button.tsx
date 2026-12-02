@@ -13,6 +13,7 @@ import { cn } from "@/lib/utils";
  * - outline: blue outline, for the second choice on a screen
  * - ghost: no fill, for back / cancel / quiet actions
  *
+ * Filled variants glow softly in their own colour (lift-*).
  * Every variant: 56px minimum height, full width, 18px semibold label, optional leading icon,
  * hover, pressed (scale 0.98), 3px focus ring, disabled (50% + not-allowed) and loading
  * (spinner replaces the icon, label stays, width does not change).
@@ -22,9 +23,9 @@ import { cn } from "@/lib/utils";
 export type ButtonVariant = "danger" | "trust" | "safe" | "outline" | "ghost";
 
 const VARIANTS: Record<ButtonVariant, string> = {
-  danger: "bg-danger text-on-color hover:bg-danger-hover",
-  trust: "bg-trust text-on-color hover:bg-trust-hover",
-  safe: "bg-safe text-on-color hover:bg-safe-hover",
+  danger: "lift-danger bg-danger text-on-color hover:bg-danger-hover",
+  trust: "lift-trust bg-trust text-on-color hover:bg-trust-hover",
+  safe: "lift-safe bg-safe text-on-color hover:bg-safe-hover",
   outline: "border-2 border-trust bg-surface text-trust hover:bg-trust-tint",
   ghost: "bg-transparent text-trust underline underline-offset-4 hover:bg-trust-tint",
 };
@@ -34,7 +35,6 @@ export function buttonClasses(variant: ButtonVariant = "danger", className?: str
     "pressable inline-flex min-h-14 w-full min-w-0 items-center justify-center gap-2 rounded-button px-4 py-3",
     "text-center text-body font-semibold break-words",
     "disabled:cursor-not-allowed disabled:opacity-50 aria-disabled:cursor-not-allowed aria-disabled:opacity-50",
-    variant !== "ghost" && "shadow-card",
     VARIANTS[variant],
     className,
   );

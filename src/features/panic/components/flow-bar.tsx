@@ -21,8 +21,8 @@ import { cn } from "@/lib/utils";
  */
 export function FlowBar({ step }: { step: number }) {
   const { t, demo } = useStore();
-  // Steps 1-2 sit on the calm blue screen; the verdict (3) on the light red one.
-  const dark = step < 3;
+  // The verdict (3) sits on the light red screen, so its progress bar turns red.
+  const verdict = step === 3;
   const navigate = useNavigate();
   return (
     <div className="flex items-center justify-between gap-3 py-1">
@@ -31,7 +31,7 @@ export function FlowBar({ step }: { step: number }) {
           <Button
             variant="ghost"
             icon={X}
-            className={cn("w-auto px-3 no-underline", dark && "text-on-color hover:bg-trust-hover")}
+            className="w-auto px-3 text-ink no-underline hover:bg-line"
           >
             {t("panic.exit")}
           </Button>
@@ -50,7 +50,7 @@ export function FlowBar({ step }: { step: number }) {
         </AlertDialogContent>
       </AlertDialog>
       {demo && (
-        <span className="flex items-center gap-1 rounded-chip border-2 border-caution bg-caution-tint px-3 text-small font-semibold text-ink">
+        <span className="flex items-center gap-1 rounded-chip border-2 border-caution bg-caution-tint px-2 text-small font-semibold whitespace-nowrap text-ink">
           <FlaskConical className="size-4 shrink-0 text-caution" aria-hidden="true" />
           {t("demoBanner.chip")}
         </span>
@@ -68,23 +68,14 @@ export function FlowBar({ step }: { step: number }) {
             <span
               key={n}
               className={cn(
-                "h-2 w-5 rounded-chip",
-                n <= step
-                  ? dark
-                    ? "bg-on-color"
-                    : "bg-trust"
-                  : dark
-                    ? "bg-trust-hover"
-                    : "bg-line",
+                "h-2 w-4 rounded-chip min-[400px]:w-6",
+                n <= step ? (verdict ? "bg-danger" : "bg-trust") : "bg-line",
               )}
             />
           ))}
         </div>
         <span
-          className={cn(
-            "text-small font-semibold",
-            dark ? "text-trust-tint" : "text-ink-secondary",
-          )}
+          className="text-small font-semibold whitespace-nowrap text-ink-secondary"
           aria-hidden="true"
         >
           {step} / 3

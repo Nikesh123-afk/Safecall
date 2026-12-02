@@ -25,15 +25,18 @@ function ScreenSkeleton() {
 /**
  * App screens: needs a family circle, otherwise sends the visitor to the landing page.
  * `bare`: full-screen, no header, no bottom nav (the panic flow draws its own top bar).
+ * `hero`: a full-width navy block under a navy header (Home's greeting and scary-call button).
  */
 export function AppShell({
   children,
   nav = true,
   bare = false,
+  hero,
 }: {
   children: ReactNode;
   nav?: boolean;
   bare?: boolean;
+  hero?: ReactNode;
 }) {
   const { ready, data } = useStore();
   const navigate = useNavigate();
@@ -51,9 +54,19 @@ export function AppShell({
 
   return (
     <div className="min-h-screen bg-canvas">
-      <TopBar />
-      <main id="main" className={cn(PAGE, "animate-eg-fade-in pt-3", nav ? "pb-32" : "pb-8")}>
-        {body}
+      <TopBar night={!!hero} />
+      <main
+        id="main"
+        className={cn("animate-eg-fade-in", nav ? "pb-32" : "pb-8", !hero && cn(PAGE, "pt-3"))}
+      >
+        {hero ? (
+          <>
+            {ready && data.circle && hero}
+            <div className={cn(PAGE, "pt-5")}>{body}</div>
+          </>
+        ) : (
+          body
+        )}
       </main>
       {nav && <BottomNav />}
     </div>

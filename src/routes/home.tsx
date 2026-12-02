@@ -3,6 +3,7 @@ import { useState } from "react";
 import {
   BellRing,
   CheckCircle2,
+  ChevronRight,
   PhoneIncoming,
   ShieldAlert,
   UserPlus,
@@ -11,6 +12,7 @@ import {
   X,
 } from "lucide-react";
 import { AppShell } from "@/components/layout/app-shell";
+import { PAGE } from "@/components/layout/page-width";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Message } from "@/components/ui/message";
 import { usePageTitle } from "@/hooks/use-page-title";
@@ -21,6 +23,7 @@ import { useToast } from "@/components/ui/toast";
 import { useStore } from "@/features/family/store";
 import { saveErrorKey } from "@/features/security/vault-crypto";
 import { pageHead } from "@/lib/seo";
+import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/home")({
   head: () =>
@@ -29,15 +32,15 @@ export const Route = createFileRoute("/home")({
       "Your SafeCall home: today's family word, family check-ins and the scary-call button.",
     ),
   component: () => (
-    <AppShell>
+    <AppShell hero={<HomeHero />}>
       <HomeScreen />
     </AppShell>
   ),
 });
 
 /**
- * The scary-call button: full width, 128px, danger colour, two-line label, subtle pulse
- * (none under reduced motion). A ripple starts where the finger lands; navigation is never held
+ * The scary-call button: a full-width red card on the navy header, a white circle with the
+ * phone icon, a two-line label and a chevron, subtle pulse (none under reduced motion). A ripple starts where the finger lands; navigation is never held
  * back for it. /panic is preloaded while Home is on screen, so the tap opens it instantly.
  */
 function PanicButton() {
@@ -47,7 +50,7 @@ function PanicButton() {
     <Link
       to="/panic"
       preload="render"
-      className="animate-eg-panic pressable relative flex min-h-32 w-full touch-manipulation items-center gap-4 overflow-hidden rounded-button bg-danger px-5 py-4 text-on-color shadow-card hover:bg-danger-hover active:animate-none"
+      className="animate-eg-panic pressable lift-danger relative flex min-h-28 w-full touch-manipulation items-center gap-4 overflow-hidden rounded-card bg-danger p-5 text-on-color hover:bg-danger-hover active:animate-none"
       onPointerDown={(e) => {
         const r = e.currentTarget.getBoundingClientRect();
         const x = e.clientX - r.left;
@@ -67,13 +70,14 @@ function PanicButton() {
           onAnimationEnd={() => setRipples((rs) => rs.filter((x) => x.id !== rp.id))}
         />
       ))}
-      <span className="relative flex size-16 shrink-0 items-center justify-center rounded-chip bg-danger-hover">
-        <PhoneIncoming className="size-9" aria-hidden="true" />
+      <span className="relative flex size-16 shrink-0 items-center justify-center rounded-chip bg-surface text-danger shadow-[0_6px_16px_-6px_rgb(60_0_10/0.5)]">
+        <PhoneIncoming className="size-8" aria-hidden="true" />
       </span>
-      <span className="relative min-w-0 text-left">
+      <span className="relative min-w-0 flex-1 text-left">
         <span className="block text-h2 font-bold">{t("home.panicTitle")}</span>
         <span className="block font-semibold">{t("home.panicTap")}</span>
       </span>
+      <ChevronRight className="relative size-6 shrink-0 opacity-90" aria-hidden="true" />
     </Link>
   );
 }
@@ -130,15 +134,31 @@ function Notices() {
 }
 
 /**
- * /home: the app's start screen. The big red "scary call" button comes first (it opens the
- * safety check), then today's family word, the "I'm safe" check-in, and the family at a glance.
+ * The navy block at the top of Home: the greeting, then the big red "scary call" button,
+ * within thumb reach in the top third of the screen.
+ */
+function HomeHero() {
+  const { t, me } = useStore();
+  const first = (me?.name ?? "").split(" ")[0] ?? "";
+  return (
+    <div className="rounded-b-[2rem] bg-night pb-6 text-on-color shadow-[0_18px_40px_-24px_rgb(14_22_48/0.8)]">
+      <div className={cn(PAGE, "space-y-4 pt-2")}>
+        <h1 className="text-h1 font-bold">{t("home.greeting", { name: first })}</h1>
+        <PanicButton />
+      </div>
+    </div>
+  );
+}
+
+/**
+ * /home: the app's start screen. Under the navy block with the scary-call button: alerts,
+ * today's family word, the family at a glance, and the "I'm safe" check-in.
  */
 function HomeScreen() {
-  const { t, me, data, checkIn, synced, syncState } = useStore();
+  const { t, data, checkIn, synced, syncState } = useStore();
   const toast = useToast();
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
-  const first = (me?.name ?? "").split(" ")[0] ?? "";
   usePageTitle(t("nav.home"));
 
   const doCheckIn = async () => {
@@ -156,13 +176,7 @@ function HomeScreen() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-h1 font-bold">{t("home.greeting", { name: first })}</h1>
       <Notices />
-
-      {/* Directly under the greeting: top third of the screen, within thumb reach. */}
-      <div className="panic-zone mt-2!">
-        <PanicButton />
-      </div>
 
       <SafewordCard />
 
@@ -182,7 +196,7 @@ function HomeScreen() {
             }
           />
         )}
-        <ul className="divide-y divide-line rounded-card border border-line bg-surface px-4">
+        <ul className="divide-y divide-line rounded-card border border-line bg-surface px-4 shadow-card">
           {[...data.members]
             .sort((a, b) => Number(!!a.isMe) - Number(!!b.isMe))
             .map((m) => (

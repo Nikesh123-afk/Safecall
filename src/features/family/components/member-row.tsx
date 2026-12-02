@@ -11,26 +11,19 @@ function statusOf(m: Member, now: number): "ok" | "old" | "none" {
   return now - m.lastCheckIn < ONE_DAY ? "ok" : "old";
 }
 
-/** Status chip: icon + word, never colour alone. */
-function StatusChip({ status }: { status: "ok" | "old" | "none" }) {
+/** Status chip: icon + words (status and how long ago), never colour alone. */
+function StatusChip({ status, ago }: { status: "ok" | "old" | "none"; ago: string }) {
   const { t } = useStore();
   const c = {
-    ok: { Icon: Check, cls: "border-safe bg-safe-tint text-safe", word: t("home.statusSafe") },
-    old: {
-      Icon: Clock,
-      cls: "border-caution bg-caution-tint text-caution",
-      word: t("home.chipStale"),
-    },
-    none: {
-      Icon: HelpCircle,
-      cls: "border-ink-secondary bg-canvas text-ink-secondary",
-      word: t("home.chipNone"),
-    },
+    ok: { Icon: Check, cls: "bg-safe-tint text-safe", word: `${t("home.statusSafe")} · ${ago}` },
+    // "2 days ago" in amber with a clock says "not today" without a second long phrase.
+    old: { Icon: Clock, cls: "bg-caution-tint text-caution", word: ago },
+    none: { Icon: HelpCircle, cls: "bg-canvas text-ink-secondary", word: t("home.chipNone") },
   }[status];
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1 rounded-chip border-2 px-2 text-small font-semibold",
+        "inline-flex items-center gap-1 rounded-chip px-3 py-0.5 text-small font-semibold",
         c.cls,
       )}
     >
@@ -40,31 +33,30 @@ function StatusChip({ status }: { status: "ok" | "old" | "none" }) {
   );
 }
 
-/** Family member row: avatar initial, name + role, relative time, status chip. */
+/** Family member row: avatar initial, then name, role · place, and the check-in chip. */
 export function MemberRow({ m, children }: { m: Member; children?: ReactNode }) {
   const { t, ago, now } = useStore();
   const st = statusOf(m, now);
   return (
-    <li className="min-w-0 py-4">
+    <li className="min-w-0 py-3">
       <div className="flex items-start gap-3">
         <span
           aria-hidden="true"
-          className="flex size-12 shrink-0 items-center justify-center rounded-chip bg-trust-tint text-h2 font-bold text-trust"
+          className="flex size-11 shrink-0 items-center justify-center rounded-chip bg-trust-tint font-bold text-trust"
         >
           {m.name.trim().charAt(0).toUpperCase()}
         </span>
         <div className="min-w-0 flex-1">
           <p className="font-semibold">
-            {m.name}, {t(`roles.${m.role}`)}{" "}
+            {m.name}{" "}
             {m.isMe && <span className="font-normal text-ink-secondary">({t("home.you")})</span>}
           </p>
           <p className="text-small text-ink-secondary">
-            {st !== "none" && ago(m.lastCheckIn)}
-            {st !== "none" && m.place ? " · " : ""}
-            {m.place}
+            {t(`roles.${m.role}`)}
+            {m.place ? ` · ${m.place}` : ""}
           </p>
           <div className="mt-1">
-            <StatusChip status={st} />
+            <StatusChip status={st} ago={st === "none" ? "" : ago(m.lastCheckIn)} />
           </div>
         </div>
       </div>
