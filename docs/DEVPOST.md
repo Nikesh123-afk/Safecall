@@ -47,7 +47,7 @@ It is built for Linda: 67, not good with apps, hands shaking. Big type, 56px but
 - **App:** React with TanStack Start, TypeScript and Tailwind CSS, as an installable Progressive Web App that works fully offline (Workbox service worker).
 - **The family word:** each family has a 16-character secret key. Today's word is HMAC-SHA256(key, day number), mapped onto a list of 500 easy-to-say English, Nepali and Hindi words. Every phone computes it on its own, so the word itself is never sent anywhere, and hearing past words reveals nothing about tomorrow's.
 - **Family sync:** Supabase (Postgres, anonymous sign-in, Row Level Security, Realtime). Check-ins, members, questions and "Warn my family" alerts are encrypted on the phone before sending, so the server only ever stores scrambled text. Invites are 12-character codes that work once, for 10 minutes. "Change family code" locks out a lost phone or removed member.
-- **Privacy:** everything private is encrypted on the phone (AES-GCM 256 with the Web Crypto API). No accounts, no analytics, no location, no voice recording. Strict security headers block third-party scripts.
+- **Privacy:** everything private is encrypted on the phone (AES-GCM 256 with the Web Crypto API). No account needed: an optional email account only brings your family back on a new phone. No analytics, no location, no voice recording. Strict security headers block third-party scripts.
 - **Design system:** a single token file defines every colour, size and timing, with fixed colour meanings: red for danger, blue for the family word, green for safe. We checked it in a browser at 320px and 360px wide in all three languages: no app text under 16px (only the small call picture on the landing page uses 13px), contrast above WCAG AA everywhere, and no sideways scrolling even at 200% text size.
 - **Languages:** every screen, button, error, toast and screen-reader label is translated, with extra line height for Nepali and Hindi.
 - **Fonts:** Inter for English and Noto Sans Devanagari for Nepali and Hindi, bundled with the app so they load offline and nothing is fetched from Google.
@@ -128,7 +128,7 @@ Record on a phone, or in a browser's phone view at 360px wide. Speak slowly.
 | 1:05–1:20 | Step 2: the private question                         | "One more question only the family knows." Tap **They could not say it**.                                                                                                                        |
 | 1:20–1:40 | The verdict                                          | "This call is likely a scam. And Jake checked in from London an hour ago. Three steps: hang up, call his real number, report it."                                                                |
 | 1:40–1:50 | Switch the language to नेपाली                         | "Every screen also works in Nepali and Hindi."                                                                                                                                                   |
-| 1:50–2:00 | About page, threat model                             | "No accounts, no tracking, works offline, and honest about what it can't do. SafeCall: is it really your family calling?"                                                                        |
+| 1:50–2:00 | About page, threat model                             | "No account needed, no tracking, works offline, and honest about what it can't do. SafeCall: is it really your family calling?"                                                                  |
 
 ## Test steps for judges
 

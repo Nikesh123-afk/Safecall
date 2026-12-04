@@ -1,6 +1,6 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { CheckCircle2, Send, UserPlus, Users } from "lucide-react";
+import { CheckCircle2, Send, UserCheck, UserPlus, Users } from "lucide-react";
 import { AppShell } from "@/components/layout/app-shell";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -14,6 +14,7 @@ import { MemberActions } from "@/features/family/components/member-actions";
 import { MemberRow } from "@/features/family/components/member-row";
 import { ReminderSetting } from "@/features/family/components/reminder-setting";
 import { useStore } from "@/features/family/store";
+import { syncEnabled } from "@/features/family/sync";
 import { saveErrorKey } from "@/features/security/vault-crypto";
 import { usePageTitle } from "@/hooks/use-page-title";
 import { pageHead } from "@/lib/seo";
@@ -30,10 +31,10 @@ export const Route = createFileRoute("/family")({
 /**
  * /family: the family circle. From top to bottom: "I'm safe" check-in, every member with
  * their last check-in and actions, add a member by hand, invite a phone, then the safety
- * settings (daily reminder, change family code).
+ * settings (daily reminder, change family code) and the optional account.
  */
 function FamilyScreen() {
-  const { t, data, checkIn, removeMember, synced } = useStore();
+  const { t, data, checkIn, removeMember, synced, account } = useStore();
   const [showInvite, setShowInvite] = useState(false);
   const [adding, setAdding] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -130,6 +131,20 @@ function FamilyScreen() {
         {/* Offline families must share the new key by hand, so the invite opens afterwards. */}
         <ChangeCode onDone={() => setShowInvite(!synced)} />
       </section>
+
+      {syncEnabled && (
+        <section aria-labelledby="account-title" className="space-y-3 border-t border-line pt-6">
+          <h2 id="account-title" className="text-h2 font-bold">
+            {t("account.title")}
+          </h2>
+          <p>
+            {account ? t("account.familyLoggedIn", { email: account }) : t("account.familyText")}
+          </p>
+          <Button asChild variant="outline" icon={account ? UserCheck : UserPlus}>
+            <Link to="/account">{t(account ? "account.manage" : "account.create")}</Link>
+          </Button>
+        </section>
+      )}
     </div>
   );
 }

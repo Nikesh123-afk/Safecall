@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Check, CheckCircle2, Home, Play, Shield, XCircle } from "lucide-react";
-import { CallTranscript } from "@/features/landing/call-transcript";
-import { HowItWorks } from "@/features/landing/how-it-works";
+import { CallTranscript } from "@/features/landing/components/call-transcript";
+import { HowItWorks } from "@/features/landing/components/how-it-works";
 import { WIDE } from "@/components/layout/page-width";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { TopBar } from "@/components/layout/top-bar";

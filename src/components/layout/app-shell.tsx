@@ -25,6 +25,7 @@ function ScreenSkeleton() {
 /**
  * App screens: needs a family circle, otherwise sends the visitor to the landing page.
  * `bare`: full-screen, no header, no bottom nav (the panic flow draws its own top bar).
+ * On laptops and desktops every app screen sits in one phone-width column (app-frame).
  * `hero`: a full-width navy block under a navy header (Home's greeting and scary-call button).
  */
 export function AppShell({
@@ -47,13 +48,15 @@ export function AppShell({
 
   if (bare)
     return (
-      <main id="main" className={cn(PAGE, "flex min-h-dvh flex-col overflow-x-clip")}>
-        {body}
-      </main>
+      <div className="app-frame min-h-dvh">
+        <main id="main" className={cn(PAGE, "flex min-h-dvh flex-col overflow-x-clip")}>
+          {body}
+        </main>
+      </div>
     );
 
   return (
-    <div className="min-h-screen bg-canvas">
+    <div className="app-frame min-h-screen bg-canvas">
       <TopBar night={!!hero} />
       <main
         id="main"

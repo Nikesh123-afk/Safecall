@@ -7,7 +7,7 @@ import { PAGE } from "@/components/layout/page-width";
 import { TopBar } from "@/components/layout/top-bar";
 import { usePageTitle } from "@/hooks/use-page-title";
 import { Button } from "@/components/ui/button";
-import { EmergencyNumbers } from "@/features/emergency/emergency-numbers";
+import { EmergencyNumbers } from "@/features/emergency/components/emergency-numbers";
 import { useToast } from "@/components/ui/toast";
 import { cn } from "@/lib/utils";
 import { useStore } from "@/features/family/store";
@@ -76,7 +76,7 @@ function Report() {
       .catch(() => toast(t("report.copyFail")));
 
   return (
-    <div className="min-h-screen bg-canvas">
+    <div className="app-frame min-h-screen bg-canvas">
       <TopBar />
       <main id="main" className={cn(PAGE, "animate-eg-fade-in space-y-4 py-6")}>
         <h1 className="text-h1 font-bold">{t("report.title")}</h1>

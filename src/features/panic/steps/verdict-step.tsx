@@ -48,7 +48,10 @@ export function VerdictStep({ flow }: { flow: PanicFlow }) {
   return (
     <>
       {/* Danger tint behind the whole verdict screen. */}
-      <div aria-hidden="true" className="fixed inset-0 -z-10 bg-danger-tint" />
+      <div
+        aria-hidden="true"
+        className="fixed inset-0 -z-10 bg-danger-tint lg:mx-auto lg:max-w-phone"
+      />
       <div className="animate-eg-slide-in flex flex-1 flex-col gap-3 pb-2 short:gap-2">
         {/* The verdict, centred: red shield, heading, and why (when they asked for the word). */}
         <div className="flex flex-col items-center gap-2 text-center">

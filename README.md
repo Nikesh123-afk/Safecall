@@ -32,7 +32,7 @@ The demo is stored in `localStorage` (`userName`, `familySeed` = `carter01`, `fa
 | Route           | Purpose                                                                                                                                                                                     |
 | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `/`             | Landing page, impact stats, how it works                                                                                                                                                    |
-| `/onboarding`   | 5 steps: welcome → name and role → create or join a circle → 3 vault questions → invite (QR code + 6-digit code)                                                                            |
+| `/onboarding`   | 5 steps: welcome → name and role → create or join a circle → 3 vault questions → invite (QR code, or a one-time 12-character code when sync is on)                                          |
 | `/home`         | Panic button, today's word, family check-ins, "I'm safe" button                                                                                                                             |
 | `/panic`        | Full-screen safety check, one instruction per screen, no scrolling on a 360×640 phone: ask the family word → ask a vault question → verdict with numbered actions. Exit asks before leaving |
 | `/safe-outcome` | The caller passed the check                                                                                                                                                                 |
@@ -41,6 +41,9 @@ The demo is stored in `localStorage` (`userName`, `familySeed` = `carter01`, `fa
 | `/learn`        | 3 lessons in a swipe carousel with Previous/Next buttons, each shareable on WhatsApp                                                                                                        |
 | `/report`       | Ready-made report to copy or email, emergency numbers (US, UK, India, Nepal) and official report sites by country                                                                           |
 | `/about`        | Sources, privacy, threat model, limitations, credits                                                                                                                                        |
+| `/help`         | Answers to common questions: forgotten word, lost phone, privacy                                                                                                                            |
+| `/account`      | Optional email + password account to get the family back on a new phone (only when sync is on)                                                                                              |
+| `/demo`         | Loads the fictional Carter family and opens Home                                                                                                                                            |
 
 The whole app is in English, नेपाली and हिन्दी (`src/locales/*.json`). A test makes sure every string exists in all three languages.
 
@@ -54,6 +57,7 @@ src/
 │   │   ├── store.tsx           # App state: family, vault, check-ins, sync (useStore)
 │   │   ├── types.ts            # Member, Role, VaultItem, Circle
 │   │   ├── sync.ts             # Optional Supabase sync, encrypted on the phone
+│   │   ├── account.ts          # Optional email + password account and family backup
 │   │   ├── demo-storage.ts     # The made-up Carter demo family
 │   │   └── components/         # MemberRow, InviteCard, AddMemberForm, ChangeCode, …
 │   ├── onboarding/
@@ -64,7 +68,8 @@ src/
 │   │   ├── use-panic-flow.ts   # The 3-step safety check: state and rules
 │   │   ├── steps/              # word → question → verdict
 │   │   └── components/         # FlowBar, StepLayout, Decisions, BreathCircle
-│   ├── landing/                # The landing page's call demo and "How it works"
+│   ├── landing/
+│   │   └── components/         # CallTranscript (the call demo), HowItWorks
 │   ├── security/
 │   │   ├── safeword.ts         # Daily family word (HMAC-SHA256)
 │   │   ├── daily-questions.ts  # Today's 5 SafeCall questions
@@ -73,7 +78,8 @@ src/
 │   │   ├── vault-crypto.ts     # AES-GCM vault encryption
 │   │   ├── use-safeword.ts     # Hooks: useSafeword, useDailyQuestions
 │   │   └── components/         # SafewordCard, DailyQuestionsCard, SecretReveal
-│   └── emergency/              # Emergency numbers by country
+│   └── emergency/
+│       └── components/         # EmergencyNumbers: emergency numbers by country
 ├── components/
 │   ├── layout/                 # AppShell, TopBar, BottomNav, SiteFooter, banners
 │   └── ui/                     # Generic building blocks: Button, Card, Message, Toast…
@@ -86,13 +92,15 @@ src/
 └── router.tsx, start.ts, server.ts   # TanStack Start entry points
 
 public/                         # PWA icons, manifest and static files
-supabase/migrations/            # Database schema and row-level security
+supabase/migrations/            # 001: family sync schema and row-level security; 002: optional accounts
+docs/                           # Devpost text, video script and the UI/UX brief used during the build
+.github/workflows/ci.yml        # Lint, test and build on every push
 ```
 
 Where new code goes:
 
 - **A new screen:** a file in `src/routes/`. Keep it to layout and wiring; move logic into a feature. A multi-step flow gets a `use-<flow>.ts` hook for its state and rules, plus one component per step (see `features/onboarding` and `features/panic`).
-- **Logic or UI that belongs to one domain** (family, security, emergency): `src/features/<domain>/`.
+- **Logic or UI that belongs to one domain** (family, security, emergency): `src/features/<domain>/`. Logic and hooks sit in the feature folder; its components go in `components/`, and a multi-step flow's steps in `steps/`.
 - **UI used by many screens with no domain knowledge:** `src/components/ui/` (building blocks) or `src/components/layout/` (the app frame).
 - **File names:** kebab-case (`safeword-card.tsx`); components inside are PascalCase (`SafewordCard`). Import with the `@/` alias, never `../../`.
 
@@ -102,7 +110,7 @@ Where new code goes:
 | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Safety benefit**             | A named user (Linda, 67) and a named moment (a cloned voice demanding $2,000). The check moves from "does it sound like him?" to "does the caller know our word?", which a cloned voice or a hacked WhatsApp account doesn't reveal. The word stays hidden until tapped, and a caller who asks Linda for the word is treated as a scam. The verdict tells her what to do, in order: hang up, call the real number, report |
 | **Practical functionality**    | `/demo` works in seconds. The whole panic flow works offline. 52 automated tests cover the safeword algorithm, the daily questions, encryption, two-phone sync, the panic flow, the hide/show eye button, the Help page, demo data and translations                                                                                                                                                                       |
-| **Trust & responsible design** | No accounts, no analytics, no voice recording, vault encrypted on the phone, strict security headers. `/about` shows the threat model as "Protects against / Does not protect against", plus honest limitations. The verdict says "likely a scam" and "last check-in, not live location" rather than overclaiming                                                                                                         |
+| **Trust & responsible design** | No account needed (an optional email account only brings the family back on a new phone), no analytics, no voice recording, vault encrypted on the phone, strict security headers. `/about` shows the threat model as "Protects against / Does not protect against", plus honest limitations. The verdict says "likely a scam" and "last check-in, not live location" rather than overclaiming                            |
 | **Clarity & UX**               | Built for an older, stressed user: big type (16px minimum in the app), 56px buttons, one instruction per panic screen in under 12 words, full Nepali and Hindi, works at 200% text size. Details below                                                                                                                                                                                                                    |
 
 ## Design and accessibility
@@ -122,9 +130,10 @@ Where new code goes:
 - **Vault encryption:** AES-GCM 256 using the Web Crypto API. The key comes from the family key through PBKDF2-SHA256 with 150,000 iterations (`src/features/security/vault-crypto.ts`).
 - **Storage:** IndexedDB on the device, with a localStorage fallback.
 - **Family sync (optional):** Supabase (Postgres, anonymous sign-in, Row Level Security, Realtime), in `src/features/family/sync.ts` and `supabase/migrations/001_init.sql`. Names, roles, numbers, questions, answers and alerts are AES-256-GCM encrypted on the phone before sending; the server never sees the family key or the words. Joining uses a 12-character invite code that works once, for 10 minutes. "Change family code" locks the new key with the old one on the circle row, which only current members can read, so remaining phones switch automatically and removed ones are locked out. Without the two `VITE_SUPABASE_*` variables the app runs fully offline, each phone on its own.
+- **Accounts (optional):** email + password through Supabase Auth, in `src/features/family/account.ts` and `supabase/migrations/002_accounts.sql`. Creating an account moves the phone's anonymous membership onto it; logging in on a new phone brings the family back. The account's backup holds the family key locked with a random account key, which is itself locked with a secret derived from the password, so the database never stores the family key readable. Everything else in SafeCall works without an account.
 - **Offline:** A Workbox service worker precaches all app code, and every screen is cached on first visit. The panic flow works in airplane mode.
 - **Security headers:** strict CSP (no third-party scripts), HSTS, `nosniff`, `no-referrer`, and a Permissions-Policy that blocks the camera, microphone and location (`src/server.ts`).
-- **Privacy:** no accounts, no analytics, no trackers, no ads, and no voice recording.
+- **Privacy:** no account needed, no analytics, no trackers, no ads, and no voice recording.
 
 ## Threat model and limitations
 
@@ -146,6 +155,9 @@ Honest limitations (also shown in the app on `/about`):
 
 - Source code: https://github.com/Nikesh123-afk/Safecall (set in `src/lib/links.ts`, used by the footer).
 - The share card (`public/og-image.png`) gets an absolute URL automatically on whatever domain serves the site.
+- Deploy (see [Deploy](#deploy)), then replace _add your Vercel link here_ at the top of this file and `[LIVE LINK]` in `docs/DEVPOST.md`.
+- Optional: turn on family sync and accounts (see below). Without them, every feature except sync between phones and `/account` works fully offline.
+- Open `<live link>/demo` on a real phone and run the judge test steps in `docs/DEVPOST.md` once.
 
 ## Development
 
@@ -164,7 +176,8 @@ pnpm start         # run the production build on http://localhost:3000
 
 1. Create a project at [supabase.com](https://supabase.com).
 2. **Authentication → Sign In / Providers:** turn on **Anonymous sign-ins**. Under **Attack Protection**, turn on CAPTCHA if you can.
-3. **SQL editor:** paste `supabase/migrations/001_init.sql` and run it.
+3. **SQL editor:** paste `supabase/migrations/001_init.sql` and run it, then `supabase/migrations/002_accounts.sql` (optional accounts).
+   For a demo, turn off **Authentication → Sign In / Providers → Email → Confirm email**, so a new account works at once. With it on, people confirm by email first and then log in.
 4. **Project Settings → API:** copy the Project URL and the `anon` public key into `.env.local` (see `.env.example`), and into your host's environment variables. Never use the `service_role` key in the app.
 5. Rebuild. Two phones can now create and join a circle and see each other's check-ins live.
 

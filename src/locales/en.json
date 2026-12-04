@@ -508,7 +508,7 @@
     "g1": [
       "What is SafeCall?|A family safety word that changes every day. When a scary call comes, you ask the caller for today's word. A real family member knows it. A cloned voice does not.",
       "How do I add my family?|Open Family and tap Invite family member. They scan the QR code or type the 12-letter code on their phone. The code works once, for 10 minutes.",
-      "Do I need an account or email?|No. SafeCall never asks for your email, phone number or a password."
+      "Do I need an account or email?|No. An account is optional: it only lets you get your family back if you lose your phone. Without one, SafeCall never asks for your email or a password."
     ],
     "g2t": "During a scary call",
     "g2": [
@@ -566,5 +566,41 @@
       "flower": "Which flower did we pick today?",
       "place": "Where did we go today?"
     }
+  },
+  "account": {
+    "title": "Account",
+    "desc": "Optional. Get your family back if you lose this phone.",
+    "off": "Accounts need family sync, which this version of SafeCall does not have.",
+    "login": "Log in",
+    "create": "Create account",
+    "loginText": "Log in on a new phone to get your family circle back.",
+    "createText": "Save your family circle to an account. If you lose this phone, log in on the new one and your family comes back.",
+    "email": "Email",
+    "password": "Password",
+    "passwordHelp": "At least 8 characters. Write it down somewhere safe: if you forget it, ask your family for a new invite.",
+    "createBtn": "Create account",
+    "loginBtn": "Log in",
+    "haveAccount": "Already have an account? Log in",
+    "errEmail": "Please enter a valid email address.",
+    "errShort": "The password needs at least 8 characters.",
+    "errWeak": "This password is too weak. Try a longer one.",
+    "errExists": "This email already has an account. Choose “Log in” instead.",
+    "errLogin": "Wrong email or password.",
+    "confirmEmail": "Check your email and tap the link to confirm, then log in here.",
+    "created": "Account created. Your family is saved to it.",
+    "loggedIn": "Logged in.",
+    "restored": "Welcome back. Your family circle is on this phone again.",
+    "removed": "Logged in, but your family removed this account. Ask them for a new invite.",
+    "keyLost": "Logged in, but your family changed its code since. Ask them for a new invite.",
+    "loggedInAs": "Logged in as",
+    "backedUp": "Your family circle is saved to this account. On a new phone, log in to get it back.",
+    "noFamily": "No family circle on this phone yet. Start or join one: it will be saved to this account.",
+    "setUpFamily": "Set up my family",
+    "logout": "Log out",
+    "logoutConfirm": "Log out? Your family is removed from this phone. Log in again to get it back.",
+    "loggedOut": "Logged out.",
+    "familyText": "Optional: create an account so you can get your family back on a new phone.",
+    "familyLoggedIn": "Logged in as {email}. Your family is saved to this account.",
+    "manage": "Manage account"
   }
 }

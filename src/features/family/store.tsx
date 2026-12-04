@@ -13,6 +13,7 @@ import { decryptJson, encryptJson, type Blob64 } from "@/features/security/vault
 import { generateSeed, inviteCodeFor, normalizeSeed } from "@/features/security/safeword";
 import { timeAgo, translate, translateList, type Lang } from "@/lib/i18n";
 import * as sync from "./sync";
+import * as account from "./account";
 import {
   DEMO_FLAG,
   clearDemoStorage,
@@ -121,6 +122,12 @@ export type JoinResult =
 /** Why this phone lost its circle: removed by family, or the family code changed twice offline. */
 export type LostAccess = "removed" | "keyLost" | null;
 
+/**
+ * After logging in: "restored" brought the family back from the account; "removed" and "keyLost"
+ * mean the account's family could not be opened (ask for a new invite); null: nothing to restore.
+ */
+export type LoginOutcome = "restored" | "removed" | "keyLost" | null;
+
 type Store = {
   ready: boolean;
   demo: boolean;
@@ -166,6 +173,15 @@ type Store = {
   startDemo: () => void;
   exitDemo: () => void;
   eraseAll: () => Promise<void>;
+  /** Email of the optional account this phone is logged in to, or null. */
+  account: string | null;
+  createAccount: (email: string, password: string) => Promise<account.AccountError | null>;
+  logIn: (
+    email: string,
+    password: string,
+  ) => Promise<{ error: account.AccountError } | { outcome: LoginOutcome }>;
+  /** Log out and remove the family from this phone (log in again to get it back). */
+  logOut: () => Promise<void>;
   newSeed: () => string;
   newId: () => string;
 };
@@ -223,6 +239,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [lostAccess, setLostAccess] = useState<LostAccess>(null);
   const [reminder, setReminderState] = useState<string | null>(null);
   const [dismissed, setDismissed] = useState<string[]>([]);
+  const [accountState, setAccount] = useState<string | null>(null);
+  // The circle, member and family key last saved to the account's backup.
+  const backedUp = useRef("");
   const dataRef = useRef(data);
   const pending = useRef({ me: false, circle: false });
   // Mirrors pending.current.circle so screens can show "waiting to send" / "shared".
@@ -290,6 +309,14 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         await persist(merged, pending.current);
         setSyncState("ok");
         setLostAccess(null);
+        // Logged in to an account: keep its backup of the family key up to date.
+        const mark = `${remote.circleId}:${remote.memberId}:${remote.keyVersion}:${seed}`;
+        if (account.accountKey() && backedUp.current !== mark) {
+          await account
+            .saveBackup({ ...remote, seed })
+            .then(() => (backedUp.current = mark))
+            .catch(() => undefined);
+        }
       } catch (err) {
         if (err instanceof sync.NotInCircle) setLostAccess("removed");
         setSyncState("offline");
@@ -322,6 +349,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     const l = localStorage.getItem(LANG_KEY);
     if (l === "en" || l === "ne" || l === "hi") setLangState(l);
     setReminderState(localStorage.getItem(REMINDER_KEY));
+    if (sync.syncEnabled) setAccount(account.accountEmail());
     try {
       setDismissed(JSON.parse(localStorage.getItem(DISMISSED_KEY) ?? "[]") as string[]);
     } catch {
@@ -416,6 +444,73 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     };
     show().catch(() => undefined);
   }, [reminderDue, now, lang]);
+
+  /** Wipe the family from this phone only (no server calls). */
+  const clearLocal = useCallback(async () => {
+    clearDemoStorage();
+    await idbDel(KEY);
+    pending.current = { me: false, circle: false };
+    setCirclePending(false);
+    backedUp.current = "";
+    dataRef.current = EMPTY;
+    setDemo(false);
+    setData(EMPTY);
+    setLostAccess(null);
+  }, []);
+
+  /** Logged in: point this phone's circle at the account, or bring the account's family back. */
+  const afterLogin = useCallback(
+    async (r: Extract<account.AccountResult, { ok: true }>): Promise<LoginOutcome> => {
+      setAccount(r.email);
+      backedUp.current = "";
+      const d = dataRef.current;
+      const remote = d.circle?.remote;
+      if (d.circle && remote) {
+        // The account was already in this circle on another phone: use the account's member row.
+        const m = r.memberships.find((x) => x.circleId === remote.circleId);
+        if (m && m.memberId !== remote.memberId) {
+          await update(
+            {
+              ...d,
+              circle: { ...d.circle, remote: { ...remote, memberId: m.memberId } },
+              members: d.members.map((x) => (x.isMe ? { ...x, id: m.memberId } : x)),
+            },
+            { me: true },
+          );
+        } else void syncNow();
+        return null;
+      }
+      if (d.circle || !r.backup) return null;
+      const b = r.backup;
+      const m = r.memberships.find((x) => x.circleId === b.circleId);
+      if (!m) return "removed";
+      let seed = b.seed;
+      let remoteNew: Remote = {
+        circleId: b.circleId,
+        memberId: m.memberId,
+        keyVersion: b.keyVersion,
+      };
+      try {
+        let p = await sync.pull(b.circleId, [seed]);
+        if (p.keyVersion > remoteNew.keyVersion) {
+          const next = await sync.adoptNewKey(b.circleId, [seed], p.rekeyLocked);
+          if (!next) return "keyLost";
+          remoteNew = { ...remoteNew, keyVersion: p.keyVersion, prevSeed: seed };
+          seed = next;
+          p = await sync.pull(b.circleId, [seed, b.seed]);
+        }
+        clearDemoStorage();
+        setDemo(false);
+        pending.current = { me: false, circle: false };
+        await update(merge(EMPTY, p, remoteNew, seed), { me: true });
+        return "restored";
+      } catch (err) {
+        if (err instanceof sync.NotInCircle) return "removed";
+        throw err;
+      }
+    },
+    [update, syncNow],
+  );
 
   const store = useMemo<Store>(() => {
     const t = (key: string, vars?: Record<string, string | number>) => translate(lang, key, vars);
@@ -629,14 +724,35 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       eraseAll: async () => {
         const r = dataRef.current.circle?.remote;
         if (r && !isDemo()) await sync.leave(r.memberId);
-        clearDemoStorage();
-        await idbDel(KEY);
-        pending.current = { me: false, circle: false };
-        setCirclePending(false);
-        dataRef.current = EMPTY;
-        setDemo(false);
-        setData(EMPTY);
-        setLostAccess(null);
+        if (sync.syncEnabled && !isDemo()) {
+          await account.logOut();
+          setAccount(null);
+        }
+        await clearLocal();
+      },
+      account: demo ? null : accountState,
+      createAccount: async (email, password) => {
+        const r = await account.createAccount(email, password);
+        if (!r.ok) return r.error;
+        await afterLogin(r);
+        return null;
+      },
+      logIn: async (email, password) => {
+        const r = await account.logIn(email, password);
+        if (!r.ok) return { error: r.error };
+        try {
+          return { outcome: await afterLogin(r) };
+        } catch {
+          // Logged in but the family could not be fetched: log out so the next try starts clean.
+          await account.logOut();
+          setAccount(null);
+          return { error: "network" };
+        }
+      },
+      logOut: async () => {
+        await account.logOut();
+        setAccount(null);
+        await clearLocal();
       },
       newSeed: generateSeed,
       newId: uid,
@@ -658,6 +774,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     reminderDue,
     dismissed,
     me,
+    accountState,
+    afterLogin,
+    clearLocal,
   ]);
 
   return <Ctx.Provider value={store}>{children}</Ctx.Provider>;

@@ -10,7 +10,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { TopBar } from "@/components/layout/top-bar";
 import { usePageTitle } from "@/hooks/use-page-title";
 import { Button } from "@/components/ui/button";
-import { EmergencyNumbers } from "@/features/emergency/emergency-numbers";
+import { EmergencyNumbers } from "@/features/emergency/components/emergency-numbers";
 import { useSafeword } from "@/features/security/use-safeword";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { useStore } from "@/features/family/store";

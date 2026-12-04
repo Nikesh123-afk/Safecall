@@ -44,3 +44,6 @@ export const toRole = (r: string): Role => {
   const l = r.trim().toLowerCase();
   return (ROLES as readonly string[]).includes(l) ? (l as Role) : "other";
 };
+
+/** Where supabase-js keeps this phone's sign-in (anonymous or an account). */
+export const AUTH_STORAGE_KEY = "eg:auth";

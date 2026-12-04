@@ -11,6 +11,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { lock, unlock } from "@/features/security/vault-crypto";
 import { randomChars, normalizeSeed } from "@/features/security/safeword";
 import { sha256, toHex, utf8 } from "@/features/security/sha256";
+import { AUTH_STORAGE_KEY } from "./types";
 
 const URL_ = import.meta.env["VITE_SUPABASE_URL"] as string | undefined;
 const ANON = import.meta.env["VITE_SUPABASE_ANON_KEY"] as string | undefined;
@@ -48,24 +49,46 @@ export class NotInCircle extends Error {}
 export type JoinError = "invalid_or_expired" | "rate_limited" | "network";
 
 let client: Promise<SupabaseClient> | null = null;
+let session: Promise<void> | null = null;
 
-/** The Supabase client, signed in anonymously (each phone gets its own id, no login screen). */
-function db(): Promise<SupabaseClient> {
+/** The Supabase client as it is: signed in with an account, anonymously, or not at all. */
+export function authClient(): Promise<SupabaseClient> {
   if (!syncEnabled) throw new Error("sync is off");
   client ??= (async () => {
     const { createClient } = await import("@supabase/supabase-js");
-    const c = createClient(URL_!, ANON!, {
-      auth: { persistSession: true, autoRefreshToken: true, storageKey: "eg:auth" },
+    return createClient(URL_!, ANON!, {
+      auth: { persistSession: true, autoRefreshToken: true, storageKey: AUTH_STORAGE_KEY },
     });
+  })();
+  client.catch(() => (client = null));
+  return client;
+}
+
+/** After logging in or out: check the sign-in again on the next call to db(). */
+export function resetSession() {
+  session = null;
+}
+
+/**
+ * The Supabase client, signed in. Without an account, each phone signs in anonymously and gets
+ * its own id, with no login screen; an account (account.ts) is optional.
+ */
+async function db(): Promise<SupabaseClient> {
+  const c = await authClient();
+  session ??= (async () => {
     const { data } = await c.auth.getSession();
     if (!data.session) {
       const { error } = await c.auth.signInAnonymously();
       if (error) throw error;
     }
-    return c;
   })();
-  client.catch(() => (client = null));
-  return client;
+  try {
+    await session;
+  } catch (err) {
+    session = null;
+    throw err;
+  }
+  return c;
 }
 
 const dataSalt = (circleId: string) => `safecall-circle:${circleId}`;
@@ -295,7 +318,11 @@ export async function leave(memberId: string) {
   try {
     await removeRemoteMember(memberId);
     const c = await db();
+    // With an account: its family backup goes too (no-op for an anonymous phone).
+    const { data } = await c.auth.getUser();
+    if (data.user) await c.from("account_backups").delete().eq("user_id", data.user.id);
     await c.auth.signOut();
+    resetSession();
   } catch {
     /* offline: the local data is erased anyway */
   }

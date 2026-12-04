@@ -42,6 +42,8 @@
   --phone-bezel: #0b0d12;
   --phone-screen: #1a2233;
   --phone-glow: #2e4468;
+  /* laptops and desktops: the soft backdrop around the phone-width app column (app-frame) */
+  --backdrop: #e3dfd6;
 
   /* ---- Shadow. Cards float softly; filled buttons get a glow in their own colour
      (the lift-* utilities in styles.css). ---- */
@@ -164,5 +166,6 @@
      1, 2, 3, 4, 6, 8, 12 (= 4, 8, 12, 16, 24, 32, 48px). Page side padding is px-5 (20px). */
   --container-content: 30rem; /* 480px max content width (app screens, phones) */
   --container-wide: 70rem; /* 1120px: the landing page on desktop */
+  --container-phone: 26.875rem; /* 430px: the app column on laptops and desktops (app-frame) */
   --breakpoint-xs: 22.5rem; /* 360px: room for an extra icon on the smallest phones */
 }

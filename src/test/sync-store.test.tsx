@@ -2,6 +2,7 @@
  * Two phones, one family, against an in-memory stand-in for the Supabase server.
  * Checks the app's sync logic end to end: create, invite, join, check-ins, "Warn my family",
  * "Change family code", removing a member, and catching up after being offline.
+ * Also the optional account: its family backup, and getting the family back on a new phone.
  *
  * The fake server stores each blob together with the key it was "locked" with, and only
  * hands it back to a phone that holds that key, like the real AES-GCM locking does.
@@ -144,7 +145,62 @@ vi.mock("@/features/family/sync", () => {
   };
 });
 
-// Imported after the mock is registered.
+/*
+ * Stand-in for the account server (account.ts): email → password and the family backup.
+ * Shares one localStorage between "phones", like the tests above, so the logged-in email lives
+ * in a variable that the test resets when it switches phones.
+ */
+const accounts = vi.hoisted(() => ({
+  users: new Map<
+    string,
+    {
+      password: string;
+      backup: { circleId: string; memberId: string; seed: string; keyVersion: number } | null;
+    }
+  >(),
+  current: null as string | null,
+}));
+
+vi.mock("@/features/family/account", () => {
+  const ok = (email: string) => {
+    const b = accounts.users.get(email)!.backup;
+    return {
+      ok: true,
+      email,
+      memberships: b ? [{ circleId: b.circleId, memberId: b.memberId }] : [],
+      backup: b,
+    };
+  };
+  return {
+    accountEmail: () => accounts.current,
+    accountKey: () => (accounts.current ? "KEY" : null),
+    createAccount: async (email: string, password: string) => {
+      if (accounts.users.has(email)) return { ok: false, error: "exists" };
+      accounts.users.set(email, { password, backup: null });
+      accounts.current = email;
+      return ok(email);
+    },
+    logIn: async (email: string, password: string) => {
+      if (accounts.users.get(email)?.password !== password)
+        return { ok: false, error: "bad_login" };
+      accounts.current = email;
+      return ok(email);
+    },
+    logOut: async () => {
+      accounts.current = null;
+    },
+    saveBackup: async (b: {
+      circleId: string;
+      memberId: string;
+      seed: string;
+      keyVersion: number;
+    }) => {
+      accounts.users.get(accounts.current!)!.backup = b;
+    },
+  };
+});
+
+// Imported after the mocks are registered.
 const { StoreProvider, useStore } = await import("@/features/family/store");
 const { generateSeed, safewordFor } = await import("@/features/security/safeword");
 type Store = ReturnType<typeof useStore>;
@@ -279,6 +335,54 @@ describe("family sync between two phones", () => {
     await act(() => B().syncNow());
     expect(B().lostAccess).toBe("removed");
 
+    cleanup();
+  });
+
+  it("gets the family back on a new phone with an account", async () => {
+    localStorage.clear();
+    accounts.current = null;
+    const A = await phone();
+    await act(() =>
+      A().setup({ name: "Jake", role: "son", seed: generateSeed(), familyName: "Carter", vault }),
+    );
+    // Jake creates an account; the next sync saves the family key to it.
+    await act(async () => {
+      expect(await A().createAccount("jake@example.com", "correct horse")).toBeNull();
+    });
+    expect(A().account).toBe("jake@example.com");
+    await act(() => A().syncNow());
+    const seed = A().data.circle!.seed;
+    expect(accounts.users.get("jake@example.com")!.backup?.seed).toBe(seed);
+
+    // The same email cannot sign up twice.
+    expect(await A().createAccount("jake@example.com", "another one")).toBe("exists");
+
+    // Jake loses his phone. On a new phone, a wrong password changes nothing...
+    cleanup();
+    localStorage.clear();
+    accounts.current = null;
+    const B = await phone();
+    expect(B().data.circle).toBeNull();
+    expect(await B().logIn("jake@example.com", "wrong password")).toEqual({ error: "bad_login" });
+    expect(B().data.circle).toBeNull();
+
+    // ...and the right one brings back the family, its questions and the same daily word.
+    let r!: Awaited<ReturnType<Store["logIn"]>>;
+    await act(async () => {
+      r = await B().logIn("jake@example.com", "correct horse");
+    });
+    expect(r).toEqual({ outcome: "restored" });
+    expect(B().data.circle!.seed).toBe(seed);
+    expect(B().data.circle!.familyName).toBe("Carter");
+    expect(B().me?.name).toBe("Jake");
+    expect(B().data.vault).toEqual(vault);
+    expect(safewordFor(B().data.circle!.seed)).toBe(safewordFor(seed));
+
+    // Logging out removes the family from this phone (the account keeps it).
+    await act(() => B().logOut());
+    expect(B().account).toBeNull();
+    expect(B().data.circle).toBeNull();
+    expect(accounts.users.get("jake@example.com")!.backup?.seed).toBe(seed);
     cleanup();
   });
 
