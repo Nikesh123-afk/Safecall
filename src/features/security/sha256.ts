@@ -4,7 +4,7 @@
  * Why not the browser's crypto.subtle? It is async, and browsers switch it off on plain http
  * (e.g. testing on a phone at http://192.168.x.x). The daily word must be computed instantly,
  * offline, on every phone, so it uses this small synchronous version. Checked against Node's
- * crypto module in src/test/core.test.ts.
+ * crypto module in src/test/security.test.ts.
  */
 const K = new Uint32Array([
   0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,

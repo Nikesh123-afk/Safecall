@@ -9,7 +9,7 @@ import { AlertTriangle, Check, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useStore } from "@/features/family/store";
 import { cn } from "@/lib/utils";
-import { buzz } from "../buzz";
+import { buzz } from "../haptics";
 
 /** A red wave sweeps the screen as /panic opens, continuing the tap on Home. Never blocks taps. */
 export function ArrivalWave() {

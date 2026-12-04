@@ -32,7 +32,11 @@ export default tseslint.config(
           ],
         },
       ],
-      "react-refresh/only-export-components": ["warn", { allowConstantExport: true }],
+      // Providers and components may export their own hook or class helper next to them.
+      "react-refresh/only-export-components": [
+        "warn",
+        { allowConstantExport: true, allowExportNames: ["useStore", "useToast", "buttonClasses"] },
+      ],
       "@typescript-eslint/no-unused-vars": "off",
     },
   },

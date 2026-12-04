@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { AppShell } from "@/components/layout/app-shell";
 import { useStore } from "@/features/family/store";
 import { FlowBar } from "@/features/panic/components/flow-bar";
-import { ArrivalWave, CalmBackdrop } from "@/features/panic/components/flow-parts";
+import { ArrivalWave, CalmBackdrop } from "@/features/panic/components/step-parts";
 import { QuestionStep } from "@/features/panic/steps/question-step";
 import { VerdictStep } from "@/features/panic/steps/verdict-step";
 import { WordStep } from "@/features/panic/steps/word-step";

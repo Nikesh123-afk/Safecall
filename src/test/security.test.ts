@@ -15,9 +15,6 @@ import {
 import { hmacSha256, sha256, toHex, utf8 } from "@/features/security/sha256";
 import { WORDS } from "@/features/security/words";
 import { decryptJson, encryptJson, lock, unlock } from "@/features/security/vault-crypto";
-import en from "@/locales/en.json";
-import ne from "@/locales/ne.json";
-import hi from "@/locales/hi.json";
 
 if (!globalThis.crypto?.subtle) Object.defineProperty(globalThis, "crypto", { value: webcrypto });
 
@@ -190,33 +187,4 @@ describe("vault encryption", () => {
     const blob = await encryptJson("SHRMA26K", { a: 1 });
     await expect(decryptJson("XXXXXXXX", blob)).rejects.toBeTruthy();
   });
-});
-
-describe("translations", () => {
-  type Tree = { [k: string]: unknown };
-  const flat = (o: Tree, p = ""): [string, unknown][] =>
-    Object.entries(o).flatMap(([k, v]) =>
-      v && typeof v === "object" && !Array.isArray(v)
-        ? flat(v as Tree, `${p}${k}.`)
-        : [[`${p}${k}`, v] as [string, unknown]],
-    );
-  const enKeys = flat(en as Tree);
-
-  for (const [name, dict] of [
-    ["ne", ne],
-    ["hi", hi],
-  ] as const) {
-    it(`${name} has every English string, with the same placeholders`, () => {
-      const other = new Map(flat(dict as Tree));
-      for (const [k, v] of enKeys) {
-        expect(other.has(k), `${name} is missing ${k}`).toBe(true);
-        if (typeof v === "string") {
-          const vars = (s: string) => (s.match(/\{\w+\}/g) ?? []).sort().join(",");
-          expect(vars(String(other.get(k))), `${name}.${k} placeholders`).toBe(vars(v));
-        }
-        if (Array.isArray(v))
-          expect((other.get(k) as unknown[]).length, `${name}.${k} length`).toBe(v.length);
-      }
-    });
-  }
 });

@@ -7,8 +7,8 @@ import { useToast } from "@/components/ui/toast";
 import { InstallBanner } from "@/components/layout/install-banner";
 import { useStore } from "@/features/family/store";
 import type { PanicFlow } from "../use-panic-flow";
-import { CautionPanel, StepNumber } from "../components/flow-parts";
-import { buzz } from "../buzz";
+import { CautionPanel, StepNumber } from "../components/step-parts";
+import { buzz } from "../haptics";
 
 const firstName = (name: string) => name.split(" ")[0] ?? name;
 

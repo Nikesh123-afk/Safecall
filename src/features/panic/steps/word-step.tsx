@@ -14,8 +14,8 @@ import {
   Decisions,
   StepLayout,
   StepTitle,
-} from "../components/flow-parts";
-import { buzz } from "../buzz";
+} from "../components/step-parts";
+import { buzz } from "../haptics";
 
 /**
  * Step 1: "Breathe. Ask the caller for today's family word." The word is on screen for

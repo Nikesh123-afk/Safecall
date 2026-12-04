@@ -4,8 +4,8 @@ import { Message } from "@/components/ui/message";
 import { useStore } from "@/features/family/store";
 import { SecretReveal } from "@/features/security/components/secret-reveal";
 import type { PanicFlow } from "../use-panic-flow";
-import { AskPanel, Decisions, StepLayout, StepTitle } from "../components/flow-parts";
-import { buzz } from "../buzz";
+import { AskPanel, Decisions, StepLayout, StepTitle } from "../components/step-parts";
+import { buzz } from "../haptics";
 
 /**
  * Step 2: one backup question, with its answer hidden until tapped. Asked even when the word
