@@ -93,7 +93,7 @@ src/
 
 public/                         # PWA icons, manifest and static files
 supabase/migrations/            # 001: family sync schema and row-level security; 002: optional accounts
-docs/                           # Devpost text, video script and the UI/UX brief used during the build
+docs/                           # Devpost submission text, demo video script and judge test steps
 .github/workflows/ci.yml        # Lint, test and build on every push
 ```
 
