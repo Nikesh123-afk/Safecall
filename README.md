@@ -31,7 +31,7 @@ The demo is stored in `localStorage` (`userName`, `familySeed` = `carter01`, `fa
 
 | Route           | Purpose                                                                                                                                                                                     |
 | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `/`             | Landing page, impact stats, how it works                                                                                                                                                    |
+| `/`             | Welcome screen, like a mobile app's first screen: protect my family, see how it works (demo). Opens Home if the phone already has a family                                                  |
 | `/onboarding`   | 5 steps: welcome → name and role → create or join a circle → 3 vault questions → invite (QR code, or a one-time 12-character code when sync is on)                                          |
 | `/home`         | Panic button, today's word, family check-ins, "I'm safe" button                                                                                                                             |
 | `/panic`        | Full-screen safety check, one instruction per screen, no scrolling on a 360×640 phone: ask the family word → ask a vault question → verdict with numbered actions. Exit asks before leaving |
@@ -68,8 +68,6 @@ src/
 │   │   ├── use-panic-flow.ts   # The 3-step safety check: state and rules
 │   │   ├── steps/              # word → question → verdict
 │   │   └── components/         # FlowBar, StepLayout, Decisions, BreathCircle
-│   ├── landing/
-│   │   └── components/         # CallTranscript (the call demo), HowItWorks
 │   ├── security/
 │   │   ├── safeword.ts         # Daily family word (HMAC-SHA256)
 │   │   ├── daily-questions.ts  # Today's 5 SafeCall questions
@@ -115,8 +113,9 @@ Where new code goes:
 
 ## Design and accessibility
 
-- **One design system** (`src/design-tokens.css`): every colour, size, radius, shadow and timing is a token. Colour meaning is fixed: red = danger, blue = trust/safeword, green = safe, amber = caution. Status is never shown by colour alone; there is always an icon and a word.
-- **Checked in a browser at 320 and 360px wide, in all three languages:** no app text under 16px (only the small call picture on the landing page uses 13px), buttons at least 56px tall, tap targets at least 48px, WCAG AA contrast on every text element (body text 14:1), no sideways scrolling even at 200% text size, one h1 per page, no console errors.
+- **A mobile app on every screen size:** every page, the welcome screen included, is a phone-width app screen. On a laptop or projector it sits in a phone-sized column, so judges see exactly what a phone shows. On an iPhone, Share → **Add to Home Screen** opens it full screen like an installed app.
+- **One design system** (`src/styles/design-tokens.css`): every colour, size, radius, shadow and timing is a token. Colour meaning is fixed: red = danger, blue = trust/safeword, green = safe, amber = caution. Status is never shown by colour alone; there is always an icon and a word.
+- **Checked in a browser at 320 and 360px wide, in all three languages:** no app text under 16px, buttons at least 56px tall, tap targets at least 48px, WCAG AA contrast on every text element (body text 14:1), no sideways scrolling even at 200% text size, one h1 per page, no console errors.
 - **Panic flow:** fits a 360×640 screen (and 320×640) without scrolling. Decision buttons sit in the bottom 40% for one-handed use, with a short vibration on each tap. The word and the backup answer sit behind a Show/Hide eye button: hidden by default, hidden again after 10 seconds, and hidden when the phone locks or the app goes to the background.
 - **Fonts:** Inter for English and Noto Sans Devanagari for Nepali and Hindi, bundled with the app (no Google Fonts), so they work offline. Only the weights used (400, 600, 700) are included.
 - **Nepali and Hindi:** Noto Sans Devanagari, 15% taller lines, never letter-spaced. Page titles, buttons, errors, toasts and screen-reader labels are all translated.

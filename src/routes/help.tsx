@@ -1,18 +1,15 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useId, useMemo, useState } from "react";
 import { ChevronRight, LifeBuoy, PhoneIncoming, Search, Send } from "lucide-react";
-import { AppShell } from "@/components/layout/app-shell";
+import { PublicShell } from "@/components/layout/app-shell";
 import { Card } from "@/components/ui/card";
 import { INPUT, LABEL } from "@/components/ui/form-styles";
 import { Message } from "@/components/ui/message";
-import { PAGE } from "@/components/layout/page-width";
 import { PageHeader } from "@/components/ui/page-header";
-import { TopBar } from "@/components/layout/top-bar";
 import { usePageTitle } from "@/hooks/use-page-title";
 import { Button } from "@/components/ui/button";
 import { EmergencyNumbers } from "@/features/emergency/components/emergency-numbers";
 import { useSafeword } from "@/features/security/use-safeword";
-import { SiteFooter } from "@/components/layout/site-footer";
 import { useStore } from "@/features/family/store";
 import { GITHUB_URL } from "@/lib/links";
 import { cn } from "@/lib/utils";
@@ -38,7 +35,7 @@ const norm = (s: string) => s.toLocaleLowerCase().trim();
  * GitHub issue.
  */
 function Help() {
-  const { t, tl, data, ready } = useStore();
+  const { t, tl, data } = useStore();
   usePageTitle(t("help.title"));
   const [query, setQuery] = useState("");
   const q = norm(query);
@@ -144,21 +141,10 @@ function Help() {
     </>
   );
 
-  // Family members keep the bottom tabs; visitors without a circle get the public page layout.
-  if (ready && data.circle)
-    return (
-      <AppShell>
-        <div className="space-y-8">{content}</div>
-      </AppShell>
-    );
   return (
-    <div className="min-h-screen bg-canvas">
-      <TopBar />
-      <main id="main" className={cn(PAGE, "animate-eg-fade-in space-y-8 py-8")}>
-        {content}
-      </main>
-      <SiteFooter />
-    </div>
+    <PublicShell>
+      <div className="space-y-8">{content}</div>
+    </PublicShell>
   );
 }
 

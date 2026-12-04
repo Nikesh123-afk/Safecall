@@ -38,10 +38,6 @@
   /* night: the deep navy header on Home, with its muted text (10:1) */
   --night: #0e1630;
   --night-muted: #b8c0d6;
-  /* phone mockup on the landing page only: the bezel and the in-call screen behind the text */
-  --phone-bezel: #0b0d12;
-  --phone-screen: #1a2233;
-  --phone-glow: #2e4468;
   /* laptops and desktops: the soft backdrop around the phone-width app column (app-frame) */
   --backdrop: #e3dfd6;
 
@@ -104,8 +100,6 @@
   --color-overlay: var(--overlay);
   --color-night: var(--night);
   --color-night-muted: var(--night-muted);
-  --color-phone-bezel: var(--phone-bezel);
-  --color-phone-screen: var(--phone-screen);
 
   /* Fonts. */
   --font-*: initial;
@@ -113,13 +107,10 @@
   --font-display: var(--font-heading);
   --font-mono: ui-monospace, "SFMono-Regular", "Roboto Mono", monospace;
 
-  /* Type scale (mobile). Nothing below 16px except --text-phone (landing call picture only). Line heights grow 15% for Devanagari. */
+  /* Type scale (mobile). Nothing below 16px. Line heights grow 15% for Devanagari. */
   --text-*: initial;
   --text-display: 2rem; /* 32 */
   --text-display--line-height: calc(2.5rem * var(--lh-scale)); /* 40 */
-  /* Desktop landing headline only (lg and up). The app screens never use it. */
-  --text-hero: 3rem; /* 48 */
-  --text-hero--line-height: calc(3.5rem * var(--lh-scale)); /* 56 */
   --text-h1: 1.75rem; /* 28 */
   --text-h1--line-height: calc(2.25rem * var(--lh-scale)); /* 36 */
   --text-h2: 1.375rem; /* 22 */
@@ -131,10 +122,6 @@
   --text-instruction--line-height: calc(2rem * var(--lh-scale)); /* 32 */
   --text-small: 1rem; /* 16: the floor, including captions */
   --text-small--line-height: calc(1.5rem * var(--lh-scale)); /* 24 */
-  /* Landing page phone mockup only: phone-sized text inside the drawn screen (an illustration,
-     not app UI). The app's own screens never go below text-small. */
-  --text-phone: 0.8125rem; /* 13 */
-  --text-phone--line-height: calc(1.125rem * var(--lh-scale)); /* 18 */
   /* Today's family word, read out loud on a scary call with weaker eyesight. Latin letters
      only (marked lang="en"), so it is letter-spaced and never needs Devanagari line height. */
   --text-safeword: 2.5rem; /* 40 */
@@ -156,7 +143,6 @@
   --radius-panel: 1.25rem; /* 20: tinted panels and the big answer buttons */
   --radius-button: 1rem; /* 16 */
   --radius-chip: 999px; /* chips, dots, avatars */
-  --radius-phone: 2.25rem; /* the landing page's phone mockup */
 
   /* Shadow. */
   --shadow-*: initial;
@@ -165,7 +151,6 @@
   /* Layout. Spacing follows Tailwind's 4px unit; use only the 8px grid steps
      1, 2, 3, 4, 6, 8, 12 (= 4, 8, 12, 16, 24, 32, 48px). Page side padding is px-5 (20px). */
   --container-content: 30rem; /* 480px max content width (app screens, phones) */
-  --container-wide: 70rem; /* 1120px: the landing page on desktop */
   --container-phone: 26.875rem; /* 430px: the app column on laptops and desktops (app-frame) */
   --breakpoint-xs: 22.5rem; /* 360px: room for an extra icon on the smallest phones */
 }

@@ -1,14 +1,21 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import type { ReactNode } from "react";
-import { CheckCircle2, ExternalLink, Lock, MicOff, ShieldOff, Trash2, XCircle } from "lucide-react";
-import { PAGE } from "@/components/layout/page-width";
+import {
+  CheckCircle2,
+  ExternalLink,
+  Github,
+  Lock,
+  MicOff,
+  ShieldOff,
+  Trash2,
+  XCircle,
+} from "lucide-react";
 import { PageHeader } from "@/components/ui/page-header";
-import { TopBar } from "@/components/layout/top-bar";
+import { PublicShell } from "@/components/layout/app-shell";
 import { usePageTitle } from "@/hooks/use-page-title";
 import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
-import { SiteFooter } from "@/components/layout/site-footer";
 import { useStore } from "@/features/family/store";
+import { GITHUB_URL } from "@/lib/links";
 import { pageHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/about")({
@@ -65,9 +72,8 @@ function About() {
     },
   ];
   return (
-    <div className="min-h-screen bg-canvas">
-      <TopBar />
-      <main id="main" className={cn(PAGE, "animate-eg-fade-in space-y-8 py-8")}>
+    <PublicShell>
+      <div className="space-y-8">
         <PageHeader title={t("about.title")} desc={t("about.desc")} />
         <Sec title={t("about.crisisT")}>
           <p>{t("about.crisis")}</p>
@@ -138,6 +144,15 @@ function About() {
               <li key={k}>{t(`about.${k}`)}</li>
             ))}
           </ul>
+          <a
+            href={GITHUB_URL}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex min-h-14 items-center gap-2 rounded-button font-semibold text-trust underline underline-offset-4 hover:bg-trust-tint"
+          >
+            <Github className="shrink-0" aria-hidden="true" />
+            {t("about.source")}
+          </a>
         </Sec>
         {ready && data.circle && (
           <Button
@@ -153,8 +168,7 @@ function About() {
             {t("about.reset")}
           </Button>
         )}
-      </main>
-      <SiteFooter />
-    </div>
+      </div>
+    </PublicShell>
   );
 }

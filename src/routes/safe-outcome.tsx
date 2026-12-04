@@ -30,7 +30,10 @@ function SafeOutcome() {
     <div className="app-frame min-h-dvh bg-safe-tint text-ink">
       <main
         id="main"
-        className={cn(PAGE, "animate-eg-fade-in flex min-h-dvh flex-col gap-6 pt-2 pb-8")}
+        className={cn(
+          PAGE,
+          "animate-eg-fade-in flex min-h-dvh flex-col gap-6 pt-2 pb-[calc(2rem+env(safe-area-inset-bottom))]",
+        )}
       >
         <Link
           to="/home"

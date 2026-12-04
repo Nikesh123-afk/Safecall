@@ -49,7 +49,7 @@ export function AppShell({
   if (bare)
     return (
       <div className="app-frame min-h-dvh">
-        <main id="main" className={cn(PAGE, "flex min-h-dvh flex-col overflow-x-clip")}>
+        <main id="main" className={cn(PAGE, "pb-safe flex min-h-dvh flex-col overflow-x-clip")}>
           {body}
         </main>
       </div>
@@ -72,6 +72,23 @@ export function AppShell({
         )}
       </main>
       {nav && <BottomNav />}
+    </div>
+  );
+}
+
+/**
+ * Screens anyone can open, with or without a family (About, Help): the same phone-width app
+ * screen as AppShell. Family members also get the bottom tabs; visitors get a back arrow.
+ */
+export function PublicShell({ children }: { children: ReactNode }) {
+  const { ready, data } = useStore();
+  if (ready && data.circle) return <AppShell>{children}</AppShell>;
+  return (
+    <div className="app-frame min-h-screen bg-canvas">
+      <TopBar back />
+      <main id="main" className={cn(PAGE, "animate-eg-fade-in pt-3 pb-12")}>
+        {children}
+      </main>
     </div>
   );
 }

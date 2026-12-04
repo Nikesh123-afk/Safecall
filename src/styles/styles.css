@@ -169,10 +169,6 @@
   }
 }
 
-/* Landing page phone mockup: the soft glow of an in-call screen. */
-@utility call-screen {
-  background: radial-gradient(120% 70% at 50% 0%, var(--phone-glow), var(--phone-screen) 65%);
-}
 /* SecretReveal: the line that counts down to auto-hide. */
 @keyframes eg-countdown {
   from {
@@ -196,21 +192,6 @@
 }
 @utility animate-eg-screen-in {
   animation: eg-screen-in var(--duration-screen) var(--ease-out) both;
-}
-/* Landing phone: SafeCall's verdict drops in from the top like a real notification, a moment
-   after the page opens, so the call is seen first. */
-@keyframes eg-notify-in {
-  from {
-    transform: translateY(-1.5rem);
-    opacity: 0;
-  }
-  to {
-    transform: none;
-    opacity: 1;
-  }
-}
-@utility animate-eg-notify-in {
-  animation: eg-notify-in 400ms var(--ease-out) 1.2s both;
 }
 @utility animate-eg-fade-in {
   animation: eg-fade-in var(--duration-fade) var(--ease-out) both;

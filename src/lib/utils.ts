@@ -9,7 +9,7 @@ import { extendTailwindMerge } from "tailwind-merge";
 const twMerge = extendTailwindMerge({
   extend: {
     theme: {
-      text: ["display", "hero", "h1", "h2", "instruction", "body", "small", "safeword"],
+      text: ["display", "h1", "h2", "instruction", "body", "small", "safeword"],
       color: [
         "danger",
         "danger-hover",
@@ -34,7 +34,7 @@ const twMerge = extendTailwindMerge({
       shadow: ["card"],
       font: ["sans", "display", "mono"],
       tracking: ["safeword"],
-      container: ["content", "wide"],
+      container: ["content"],
       breakpoint: ["xs"],
     },
   },
