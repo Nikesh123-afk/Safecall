@@ -299,29 +299,63 @@
   },
   "learn": {
     "title": "Learn to spot the scam",
-    "c1t": "How voice cloning works",
-    "c1": [
-      "Scammers need just 3 seconds of your voice",
-      "From Instagram, TikTok, WhatsApp voice notes",
-      "AI tools cost less than $5",
-      "The clone sounds EXACTLY like your family"
-    ],
-    "c2t": "6 red flags of fake kidnap scams",
-    "c2": [
-      "Demands urgency: “Send money NOW”",
-      "Asks for crypto, gift cards, Western Union",
-      "Says “don't tell anyone, don't hang up”",
-      "Familiar number but unexpectedly crying",
-      "International number you didn't expect",
-      "Calls you, then asks YOU for the family word"
-    ],
-    "c3t": "What real police NEVER do",
-    "c3": [
-      "Never ask for payment to release someone",
-      "Never demand crypto or gift cards",
-      "Never prevent you from calling family",
-      "Never force decisions in minutes"
-    ],
+    "real": "Real case",
+    "spot": "How to spot it",
+    "do": "Do this",
+    "l1": {
+      "t": "A daughter's voice, copied",
+      "place": "Arizona, USA · 2023",
+      "say": "Listen here. I've got your daughter. … You call the police, you call anybody…",
+      "happened": "A mother heard her 15-year-old crying on the phone. The man asked for $1 million, then $50,000. Her daughter was safe on a ski trip all along.",
+      "list": [
+        "The voice sounded exactly like her daughter",
+        "He said not to call the police or anyone"
+      ],
+      "do": "Ask for the family word, then call them on their own number.",
+      "src": "Global News"
+    },
+    "l2": {
+      "t": "A grandson “in jail”",
+      "place": "Canada · 2023",
+      "say": "A voice just like her grandson's said he was in jail and needed bail money.",
+      "happened": "The grandmother, 73, and her husband took out 3,000 Canadian dollars. A bank manager stopped them: another customer had the same fake call.",
+      "list": ["Jail, bail and a rush for cash", "A voice that sounds exactly right"],
+      "do": "Hang up. Call your grandchild or their parents on the number you already have.",
+      "src": "Futurism, from The Washington Post"
+    },
+    "l3": {
+      "t": "Fake police on Skype",
+      "place": "Noida, India · 2023",
+      "say": "On a Skype video call, fake police and officials said she was linked to money laundering.",
+      "happened": "They kept the 50-year-old woman on the call “from morning to night”. She lost Rs 11 lakh.",
+      "list": [
+        "Real police may call your family, but never ask for money",
+        "Police never question or “arrest” anyone on a video call"
+      ],
+      "do": "Hang up. Call your family yourself, then tell the real police.",
+      "src": "The Quint"
+    },
+    "l4": {
+      "t": "A hacked WhatsApp",
+      "place": "Nepalis abroad · 2026",
+      "say": "I am in trouble, please send money urgently.",
+      "happened": "Scammers tricked people into sharing a code sent to their phone, took over their WhatsApp, then messaged their relatives.",
+      "list": [
+        "Right name and photo, wrong person typing",
+        "They want money, a QR payment or a code"
+      ],
+      "do": "Call the person before you send anything. Never share an OTP code.",
+      "src": "Onlinekhabar, Nepal Police Cyber Bureau"
+    },
+    "l5": {
+      "t": "Remember 3 rules",
+      "list": [
+        "Ask for the family word. Never say it first.",
+        "Hang up and call back on their own saved number.",
+        "Real police and embassies never ask for money, a QR payment or an OTP on a call."
+      ],
+      "do": "Your real family will never be upset that you checked."
+    },
     "shareIntro": "SafeCall tip:",
     "card": "lesson"
   },
