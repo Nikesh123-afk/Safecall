@@ -36,7 +36,7 @@ function Demo() {
   return (
     <main
       id="main"
-      className="flex min-h-screen flex-col items-center justify-center gap-4 bg-canvas px-5 text-center"
+      className="flex min-h-app flex-col items-center justify-center gap-4 bg-canvas px-5 text-center"
     >
       <LogoMark className="animate-eg-pop size-24" />
       <p role="status" className="text-h2 font-semibold">

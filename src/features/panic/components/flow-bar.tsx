@@ -1,5 +1,5 @@
 import { useNavigate } from "@tanstack/react-router";
-import { FlaskConical, X } from "lucide-react";
+import { X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   AlertDialog,
@@ -17,10 +17,10 @@ import { cn } from "@/lib/utils";
 
 /**
  * Top bar of the safety check: Exit (asks first, so a shaky thumb can't end the check by
- * mistake), the demo chip in demo mode, and "1 / 3" with 3 segments.
+ * mistake), and "1 / 3" with 3 segments.
  */
 export function FlowBar({ step }: { step: number }) {
-  const { t, demo } = useStore();
+  const { t } = useStore();
   // The verdict (3) sits on the light red screen, so its progress bar turns red.
   const verdict = step === 3;
   const navigate = useNavigate();
@@ -49,12 +49,6 @@ export function FlowBar({ step }: { step: number }) {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-      {demo && (
-        <span className="flex items-center gap-1 rounded-chip border-2 border-caution bg-caution-tint px-2 text-small font-semibold whitespace-nowrap text-ink">
-          <FlaskConical className="size-4 shrink-0 text-caution" aria-hidden="true" />
-          {t("demoBanner.chip")}
-        </span>
-      )}
       <div
         className="flex items-center gap-2"
         role="progressbar"

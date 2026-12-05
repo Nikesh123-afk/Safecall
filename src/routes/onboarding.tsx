@@ -32,7 +32,7 @@ function Onboarding() {
   usePageTitle(t("titles.onboarding"));
 
   return (
-    <div className="app-frame min-h-screen bg-canvas">
+    <div className="min-h-app bg-canvas">
       <TopBar />
       <main id="main" className={cn(PAGE, "animate-eg-fade-in space-y-6 py-6")}>
         <ProgressDots step={w.step} total={5} />

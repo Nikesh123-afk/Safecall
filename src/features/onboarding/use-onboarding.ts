@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { scrollAppToTop } from "@/lib/device";
 import { useStore, type JoinResult } from "@/features/family/store";
 import type { Role, VaultItem } from "@/features/family/types";
 import { syncEnabled } from "@/features/family/sync";
@@ -61,7 +62,7 @@ export function useOnboarding() {
 
   // Each new step starts at the top, with focus on its title for screen readers.
   useEffect(() => {
-    window.scrollTo({ top: 0 });
+    scrollAppToTop();
     document.getElementById("step-title")?.focus();
   }, [step]);
 

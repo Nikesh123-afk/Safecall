@@ -4,7 +4,7 @@
 
 Built for SafeSpace Hacks. Built in Nepal.
 
-- **Live demo:** _add your Vercel link here_ → open `/demo`
+- **Live app:** https://safecall-henna.vercel.app (sample family: https://safecall-henna.vercel.app/demo)
 - **Source:** https://github.com/Nikesh123-afk/Safecall
 
 ## The problem, for one real kind of person
@@ -25,7 +25,7 @@ Open **`/demo`**. It instantly loads the Carter family and takes you to `/home`:
 
 All demo data is synthetic. The demo family's phone numbers come from the ranges set aside for TV and films (UK 07700 900xxx, US 555-01xx), so tapping "Call" never rings a real person. The Report page shows a warning in demo mode, because its buttons contact real police.
 
-The demo is stored in `localStorage` (`userName`, `familySeed` = `carter01`, `familyMembers`, `vaultQuestions`, plus `userRole` and `userLastCheckIn` for Linda). It is kept apart from a real family's encrypted data. The "demo on" flag is per tab (`sessionStorage`): the demo survives reloads, but opening the link fresh shows the real app. A "Demo · nothing is saved" banner stays at the top of every screen. Visiting `/demo` again resets it. **Exit demo** deletes every demo key.
+The demo is stored in `localStorage` (`userName`, `familySeed` = `carter01`, `familyMembers`, `vaultQuestions`, plus `userRole` and `userLastCheckIn` for Linda). It is kept apart from a real family's encrypted data. The demo uses exactly the same screens as the real app, with no demo banner. The "demo on" flag is per tab (`sessionStorage`): the demo survives reloads, and opening the link in a new tab shows the real app, where you can set up your own family. Visiting `/demo` again resets it.
 
 ## Screens
 
@@ -79,7 +79,7 @@ src/
 │   └── emergency/
 │       └── components/         # EmergencyNumbers: emergency numbers by country
 ├── components/
-│   ├── layout/                 # AppShell, TopBar, BottomNav, SiteFooter, banners
+│   ├── layout/                 # AppShell, TopBar, BottomNav, DeviceFrame (phone frame), offline banner
 │   └── ui/                     # Generic building blocks: Button, Card, Message, Toast…
 ├── hooks/                      # App-wide hooks: usePageTitle, useOnline
 ├── lib/                        # Helpers: i18n, IndexedDB, SEO, PWA, error pages
@@ -113,7 +113,7 @@ Where new code goes:
 
 ## Design and accessibility
 
-- **A mobile app on every screen size:** every page, the welcome screen included, is a phone-width app screen. On a laptop or projector it sits in a phone-sized column, so judges see exactly what a phone shows. On an iPhone, Share → **Add to Home Screen** opens it full screen like an installed app.
+- **A mobile app on every screen size:** every page, the welcome screen included, is a phone-width app screen. On a laptop, tablet or projector the app runs inside a phone frame (it scrolls inside the phone, and dialogs open inside it), so judges see exactly what a phone shows. On a phone, Home shows how to add SafeCall to the home screen (the install button on Android, Share → **Add to Home Screen** on iPhone), so it opens full screen with no browser bar, like an installed app.
 - **One design system** (`src/styles/design-tokens.css`): every colour, size, radius, shadow and timing is a token. Colour meaning is fixed: red = danger, blue = trust/safeword, green = safe, amber = caution. Status is never shown by colour alone; there is always an icon and a word.
 - **Checked in a browser at 320 and 360px wide, in all three languages:** no app text under 16px, buttons at least 56px tall, tap targets at least 48px, WCAG AA contrast on every text element (body text 14:1), no sideways scrolling even at 200% text size, one h1 per page, no console errors.
 - **Panic flow:** fits a 360×640 screen (and 320×640) without scrolling. Decision buttons sit in the bottom 40% for one-handed use, with a short vibration on each tap. The word and the backup answer sit behind a Show/Hide eye button: hidden by default, hidden again after 10 seconds, and hidden when the phone locks or the app goes to the background.
@@ -154,9 +154,9 @@ Honest limitations (also shown in the app on `/about`):
 
 - Source code: https://github.com/Nikesh123-afk/Safecall (set in `src/lib/links.ts`, used by the footer).
 - The share card (`public/og-image.png`) gets an absolute URL automatically on whatever domain serves the site.
-- Deploy (see [Deploy](#deploy)), then replace _add your Vercel link here_ at the top of this file and `[LIVE LINK]` in `docs/DEVPOST.md`.
+- Live site: https://safecall-henna.vercel.app (Vercel project `safecall`).
 - Optional: turn on family sync and accounts (see below). Without them, every feature except sync between phones and `/account` works fully offline.
-- Open `<live link>/demo` on a real phone and run the judge test steps in `docs/DEVPOST.md` once.
+- Open https://safecall-henna.vercel.app/demo on a real phone and run the judge test steps in `docs/DEVPOST.md` once.
 
 ## Development
 

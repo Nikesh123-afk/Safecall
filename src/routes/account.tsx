@@ -46,7 +46,7 @@ function AccountScreen() {
   const { t, ready, data, account } = useStore();
   usePageTitle(t("account.title"));
   return (
-    <div className="app-frame min-h-screen bg-canvas">
+    <div className="min-h-app bg-canvas">
       <TopBar />
       <main id="main" className={cn(PAGE, "animate-eg-fade-in space-y-6 pt-3 pb-32")}>
         <PageHeader title={t("account.title")} desc={t("account.desc")} />

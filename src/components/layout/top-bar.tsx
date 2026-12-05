@@ -1,7 +1,6 @@
-import { Link, useNavigate } from "@tanstack/react-router";
-import { ChevronLeft, FlaskConical, WifiOff } from "lucide-react";
+import { Link } from "@tanstack/react-router";
+import { ChevronLeft, WifiOff } from "lucide-react";
 import { LogoMark } from "@/components/ui/logo";
-import { useToast } from "@/components/ui/toast";
 import { LangSwitcher } from "@/components/layout/lang-switcher";
 import { PAGE } from "@/components/layout/page-width";
 import { useOnline } from "@/hooks/use-online";
@@ -24,39 +23,6 @@ function OfflineBanner() {
 }
 
 /**
- * "DEMO MODE — no real data stored". Lives inside the sticky TopBar, so it is the first thing
- * on every page and stays on screen while scrolling. Caution colour + icon + words.
- */
-function DemoBanner() {
-  const { demo, t, exitDemo } = useStore();
-  const navigate = useNavigate();
-  const toast = useToast();
-  if (!demo) return null;
-  return (
-    <div role="status" className="border-b-2 border-caution bg-caution-tint text-ink">
-      <div className={cn(PAGE, "flex items-center gap-3 pr-2")}>
-        <p className="flex min-w-0 flex-1 items-center gap-2 py-1 text-small font-semibold">
-          <FlaskConical className="hidden shrink-0 text-caution xs:block" aria-hidden="true" />
-          {t("demoBanner.text")}
-        </p>
-        <button
-          type="button"
-          onClick={() => {
-            exitDemo();
-            navigate({ to: "/" });
-            // The real app looks different (no family yet): say so, and say what to do next.
-            toast(t("demoBanner.closed"));
-          }}
-          className="pressable min-h-12 min-w-12 shrink-0 rounded-button px-2 text-small font-semibold text-trust underline underline-offset-4 hover:bg-trust-tint"
-        >
-          {t("demoBanner.exit")}
-        </button>
-      </div>
-    </div>
-  );
-}
-
-/**
  * Compact header: logo left, language pill right.
  * `night`: navy, flowing into the navy block at the top of Home.
  * `back`: a back arrow to the welcome screen, for visitors without a family (About, Help).
@@ -72,7 +38,6 @@ export function TopBar({ night = false, back = false }: { night?: boolean; back?
     >
       <div aria-hidden="true" className="dhaka-band" />
       <OfflineBanner />
-      <DemoBanner />
       <div className={cn(PAGE, "flex flex-wrap items-center justify-between gap-3 pt-2 pb-1")}>
         {back && (
           <Link
@@ -90,9 +55,7 @@ export function TopBar({ night = false, back = false }: { night?: boolean; back?
           aria-label={t("app.name")}
         >
           <LogoMark className="size-10 shrink-0" />
-          <span
-            className={cn("hidden truncate text-h2 font-bold", back ? "lg:inline" : "xs:inline")}
-          >
+          <span className={cn("hidden truncate text-h2 font-bold", !back && "xs:inline")}>
             {t("app.name")}
           </span>
         </Link>

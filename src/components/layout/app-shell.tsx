@@ -25,7 +25,7 @@ function ScreenSkeleton() {
 /**
  * App screens: needs a family circle, otherwise sends the visitor to the landing page.
  * `bare`: full-screen, no header, no bottom nav (the panic flow draws its own top bar).
- * On laptops and desktops every app screen sits in one phone-width column (app-frame).
+ * On laptops, desktops and tablets the whole app sits inside a phone frame (DeviceFrame).
  * `hero`: a full-width navy block under a navy header (Home's greeting and scary-call button).
  */
 export function AppShell({
@@ -48,15 +48,15 @@ export function AppShell({
 
   if (bare)
     return (
-      <div className="app-frame min-h-dvh">
-        <main id="main" className={cn(PAGE, "pb-safe flex min-h-dvh flex-col overflow-x-clip")}>
+      <div className="min-h-app">
+        <main id="main" className={cn(PAGE, "pb-safe flex min-h-app flex-col overflow-x-clip")}>
           {body}
         </main>
       </div>
     );
 
   return (
-    <div className="app-frame min-h-screen bg-canvas">
+    <div className="min-h-app bg-canvas">
       <TopBar night={!!hero} />
       <main
         id="main"
@@ -84,7 +84,7 @@ export function PublicShell({ children }: { children: ReactNode }) {
   const { ready, data } = useStore();
   if (ready && data.circle) return <AppShell>{children}</AppShell>;
   return (
-    <div className="app-frame min-h-screen bg-canvas">
+    <div className="min-h-app bg-canvas">
       <TopBar back />
       <main id="main" className={cn(PAGE, "animate-eg-fade-in pt-3 pb-12")}>
         {children}

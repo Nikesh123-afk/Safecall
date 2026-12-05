@@ -40,7 +40,7 @@ function Welcome() {
   const trust = [t("landing.trust1"), t("landing.trust2"), t("landing.trust3")];
 
   return (
-    <div className="app-frame flex min-h-dvh flex-col bg-canvas">
+    <div className="flex min-h-app flex-col bg-canvas">
       <TopBar />
       <main
         id="main"

@@ -3,6 +3,7 @@ import * as AlertDialogPrimitive from "@radix-ui/react-alert-dialog";
 
 import { cn } from "@/lib/utils";
 import { buttonClasses, type ButtonVariant } from "@/components/ui/button";
+import { deviceElement } from "@/lib/device";
 
 /** Confirmation dialog (used for "Remove member"). Styled only with design tokens. */
 const AlertDialog = AlertDialogPrimitive.Root;
@@ -30,7 +31,7 @@ const AlertDialogContent = React.forwardRef<
   React.ElementRef<typeof AlertDialogPrimitive.Content>,
   React.ComponentPropsWithoutRef<typeof AlertDialogPrimitive.Content>
 >(({ className, ...props }, ref) => (
-  <AlertDialogPortal>
+  <AlertDialogPortal container={deviceElement()}>
     <AlertDialogOverlay />
     <AlertDialogPrimitive.Content
       ref={ref}

@@ -171,7 +171,6 @@ type Store = {
   dismissAlert: (id: string) => void;
   syncNow: () => Promise<void>;
   startDemo: () => void;
-  exitDemo: () => void;
   eraseAll: () => Promise<void>;
   /** Email of the optional account this phone is logged in to, or null. */
   account: string | null;
@@ -707,20 +706,6 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       },
       syncNow,
       startDemo: seedDemo,
-      exitDemo: () => {
-        clearDemoStorage();
-        setDemo(false);
-        setData(EMPTY);
-        load()
-          .then((saved) => {
-            if (!saved) return;
-            pending.current = saved.pending;
-            setCirclePending(saved.pending.circle);
-            dataRef.current = saved.data;
-            setData(saved.data);
-          })
-          .catch(() => undefined);
-      },
       eraseAll: async () => {
         const r = dataRef.current.circle?.remote;
         if (r && !isDemo()) await sync.leave(r.memberId);

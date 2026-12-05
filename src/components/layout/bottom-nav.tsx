@@ -14,7 +14,7 @@ export function BottomNav() {
   return (
     <nav
       aria-label={t("nav.main")}
-      className="pb-safe fixed inset-x-0 bottom-0 z-20 lg:mx-auto lg:max-w-phone border-t border-line bg-surface shadow-[0_-10px_30px_-20px_rgb(15_23_46/0.3)]"
+      className="pb-safe fixed inset-x-0 bottom-0 z-20 border-t border-line bg-surface shadow-[0_-10px_30px_-20px_rgb(15_23_46/0.3)]"
     >
       <ul className="mx-auto grid max-w-content grid-cols-4 gap-1 px-2">
         {items.map(({ to, label, Icon }) => (

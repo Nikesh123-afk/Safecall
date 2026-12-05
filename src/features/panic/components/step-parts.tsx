@@ -18,7 +18,7 @@ export function ArrivalWave() {
   return (
     <div
       aria-hidden="true"
-      className="animate-eg-wave pointer-events-none fixed inset-0 z-40 bg-danger lg:mx-auto lg:max-w-phone"
+      className="animate-eg-wave pointer-events-none fixed inset-0 z-40 bg-danger"
       onAnimationEnd={() => setDone(true)}
     />
   );
@@ -26,9 +26,7 @@ export function ArrivalWave() {
 
 /** Calm, warm off-white full screen behind steps 1-2: quiet, not alarm. */
 export function CalmBackdrop() {
-  return (
-    <div aria-hidden="true" className="fixed inset-0 -z-10 bg-canvas lg:mx-auto lg:max-w-phone" />
-  );
+  return <div aria-hidden="true" className="fixed inset-0 -z-10 bg-canvas" />;
 }
 
 /** Content on top, decisions pinned to the bottom (thumb zone). Slides in on each step. */

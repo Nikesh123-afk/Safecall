@@ -18,8 +18,9 @@
 @import "./design-tokens.css";
 
 /* Short screens (360x640 and similar): the safety check tightens its spacing so every step
-   still fits without scrolling. Text sizes stay the same. */
-@custom-variant short (@media (max-height: 700px));
+   still fits without scrolling. Text sizes stay the same. On a laptop the phone frame is the
+   screen: it is 72px shorter than the window (see .device), so it is short below 772px. */
+@custom-variant short (@media (max-height: 700px), (min-width: 40rem) and (max-height: 772px));
 
 @layer base {
   * {
@@ -39,6 +40,18 @@
     -webkit-tap-highlight-color: transparent;
     /* Long words and addresses break instead of pushing the page sideways (200% text size). */
     overflow-wrap: anywhere;
+    /* Feel like an app, not a web page: no pull-to-refresh or rubber-band bounce. */
+    overscroll-behavior: none;
+  }
+  /* Taps respond at once (no double-tap zoom wait), and a long press on a button does not
+     select its label or open the browser's link menu. Text stays selectable. */
+  a,
+  button,
+  [role="button"],
+  [role="tab"] {
+    touch-action: manipulation;
+    -webkit-touch-callout: none;
+    user-select: none;
   }
   h1,
   h2,
@@ -275,14 +288,14 @@
 @utility text-safeword-fit {
   font-size: min(
     var(--text-safeword),
-    calc((min(100vw, var(--container-content)) - 11.25rem) / (var(--chars, 8) * 0.8))
+    calc((min(var(--app-width), var(--container-content)) - 11.25rem) / (var(--chars, 8) * 0.8))
   );
   line-height: var(--text-safeword--line-height);
   white-space: nowrap;
 }
 /* Dialogs never taller than the screen. */
 @utility max-h-dialog {
-  max-height: 90dvh;
+  max-height: calc(var(--app-height) * 0.9);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -296,17 +309,64 @@
   }
 }
 
-/* App screens on a laptop or desktop: one phone-width column on a soft backdrop, so the app
-   looks exactly like it does on a phone (judges see the same UI on a projector). Phones are
-   unaffected. Fixed layers inside the column (bottom nav, panic backdrops) add
-   lg:mx-auto lg:max-w-phone so they stay in it. */
-@utility app-frame {
-  @variant lg {
-    isolation: isolate;
-    max-width: var(--container-phone);
-    margin-inline: auto;
-    box-shadow:
-      0 0 48px -12px rgb(15 23 46 / 0.25),
-      0 0 0 100vmax var(--backdrop);
+/* Laptops, desktops and tablets (640px and wider): the app runs inside a phone, so it looks
+   and scrolls exactly like on a real phone (judges see the same UI on a projector). The frame
+   is pure CSS, so there is no flash while the page loads. Phones never see a frame: the
+   wrappers (DeviceFrame) are plain boxes there.
+   .device has a transform, so fixed layers (bottom nav, panic backdrops, dialogs, toasts)
+   stay inside the phone, and .device-screen is the phone's own scroller.
+   --app-height / --app-width are the size of the app's screen: the whole viewport on a phone,
+   the inside of the frame elsewhere. Use min-h-app instead of min-h-dvh / min-h-screen. */
+:root {
+  --app-height: 100dvh;
+  --app-width: 100vw;
+}
+@media (min-width: 40rem) {
+  :root {
+    --app-width: var(--device-width);
+    /* Fits the window, but never shorter than a 360x640 phone, the smallest the screens are
+       designed for (on a very short window the page scrolls a little instead). */
+    --app-height: clamp(40rem, 100dvh - 3rem - 2 * var(--device-bezel), var(--device-height));
   }
+  .device-stage {
+    display: flex;
+    min-height: 100dvh;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+    background: var(--backdrop);
+  }
+  @media (max-height: 48.25rem) {
+    .device-stage {
+      padding-block: 0.75rem;
+    }
+  }
+  .device {
+    position: relative;
+    flex-shrink: 0;
+    width: calc(var(--device-width) + 2 * var(--device-bezel));
+    height: calc(var(--app-height) + 2 * var(--device-bezel));
+    overflow: hidden;
+    border: var(--device-bezel) solid var(--device-body);
+    border-radius: 3.25rem;
+    background: var(--color-canvas);
+    transform: translateZ(0);
+    box-shadow:
+      0 0 0 1px rgb(15 23 46 / 0.35),
+      0 40px 80px -24px rgb(15 23 46 / 0.45);
+  }
+  .device-screen {
+    height: 100%;
+    overflow-x: clip;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border-radius: calc(3.25rem - var(--device-bezel));
+    scrollbar-width: none;
+  }
+  .device-screen::-webkit-scrollbar {
+    display: none;
+  }
+}
+@utility min-h-app {
+  min-height: var(--app-height);
 }

@@ -1,7 +1,7 @@
 # SafeCall: Devpost submission text
 
 Copy each section into the matching field on the Devpost project page.
-Replace `[LIVE LINK]` with your Vercel address before submitting.
+Live app: https://safecall-henna.vercel.app
 
 ---
 
@@ -40,7 +40,7 @@ SafeCall changes the question from "does this sound like my grandson?" to "does 
 
 It is built for Linda: 67, not good with apps, hands shaking. Big type, 56px buttons, the panic flow fits on one small screen with no scrolling, and every screen also works in Nepali and Hindi for families in South Asia and its diaspora. Everything works offline.
 
-**Try it:** [LIVE LINK]/demo loads a sample family (all fictional) in a few seconds.
+**Try it:** https://safecall-henna.vercel.app/demo loads a sample family (all fictional) in a few seconds.
 
 ## How we built it
 
@@ -132,7 +132,7 @@ Record on a phone, or in a browser's phone view at 360px wide. Speak slowly.
 
 ## Test steps for judges
 
-1. Open [LIVE LINK]/demo. The Carter family loads.
+1. Open https://safecall-henna.vercel.app/demo. The Carter family loads.
 2. Tap the red **Getting a scary call?** button.
 3. Tap **They could not say it** twice.
 4. See **This call is likely a scam**, plus Jake's last check-in from London.

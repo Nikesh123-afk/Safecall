@@ -38,8 +38,13 @@
   /* night: the deep navy header on Home, with its muted text (10:1) */
   --night: #0e1630;
   --night-muted: #b8c0d6;
-  /* laptops and desktops: the soft backdrop around the phone-width app column (app-frame) */
+  /* Laptops, desktops and tablets: the soft backdrop around the phone frame (.device), the
+     frame's body, and the size of the phone's screen inside it (an iPhone 14: 390x844). */
   --backdrop: #e3dfd6;
+  --device-body: #0f172e;
+  --device-bezel: 0.75rem;
+  --device-width: 24.375rem;
+  --device-height: 52.75rem;
 
   /* ---- Shadow. Cards float softly; filled buttons get a glow in their own colour
      (the lift-* utilities in styles.css). ---- */
@@ -151,6 +156,5 @@
   /* Layout. Spacing follows Tailwind's 4px unit; use only the 8px grid steps
      1, 2, 3, 4, 6, 8, 12 (= 4, 8, 12, 16, 24, 32, 48px). Page side padding is px-5 (20px). */
   --container-content: 30rem; /* 480px max content width (app screens, phones) */
-  --container-phone: 26.875rem; /* 430px: the app column on laptops and desktops (app-frame) */
   --breakpoint-xs: 22.5rem; /* 360px: room for an extra icon on the smallest phones */
 }

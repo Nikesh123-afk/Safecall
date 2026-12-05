@@ -32,12 +32,6 @@
     "skip": "Skip to main content",
     "needsHttps": "Saving needs a secure link. Open SafeCall from its https:// address and try again."
   },
-  "demoBanner": {
-    "text": "Demo · nothing is saved",
-    "exit": "Exit demo",
-    "chip": "Demo",
-    "closed": "Demo closed. This is your own SafeCall. Tap “Protect my family” to set it up."
-  },
   "nav": {
     "home": "Home",
     "vault": "Vault",
@@ -247,7 +241,9 @@
     "title": "Keep SafeCall one tap away",
     "text": "Add it to your home screen so it opens fast in a scary moment.",
     "button": "Add to home screen",
-    "later": "Not now"
+    "later": "Not now",
+    "iosSteps": "On iPhone: tap the Share button, then “Add to Home Screen”.",
+    "menuSteps": "Open the browser menu (⋮), then tap “Add to Home screen” or “Install app”."
   },
   "vault": {
     "title": "Your vault",

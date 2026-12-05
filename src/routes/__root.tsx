@@ -13,6 +13,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import appCss from "@/styles/styles.css?url";
 import { StoreProvider, useStore } from "@/features/family/store";
 import { ToastProvider } from "@/components/ui/toast";
+import { DeviceFrame } from "@/components/layout/device-frame";
 import { registerOffline } from "@/lib/pwa";
 import { translate, type Lang } from "@/lib/i18n";
 import { SHARE_DESCRIPTION, SHARE_TITLE } from "@/lib/seo";
@@ -37,7 +38,7 @@ function NotFoundComponent() {
     document.title = `${title} · ${t("app.name")}`;
   });
   return (
-    <div className="flex min-h-screen items-center justify-center bg-canvas px-5">
+    <div className="flex min-h-app items-center justify-center bg-canvas px-5">
       <div className="w-full max-w-content text-center">
         <SearchX className="mx-auto size-16 text-trust" aria-hidden="true" />
         <h1 className="mt-4 text-h1 font-bold">{t("notFound.title")}</h1>
@@ -62,7 +63,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
   });
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-canvas px-5">
+    <div className="flex min-h-app items-center justify-center bg-canvas px-5">
       <div className="w-full max-w-content text-center">
         <TriangleAlert className="mx-auto size-16 text-caution" aria-hidden="true" />
         <h1 className="mt-4 text-h1 font-bold">{t("errorPage.title")}</h1>
@@ -173,10 +174,12 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <StoreProvider>
-        <ToastProvider>
-          <SkipLink />
-          <Outlet />
-        </ToastProvider>
+        <DeviceFrame>
+          <ToastProvider>
+            <SkipLink />
+            <Outlet />
+          </ToastProvider>
+        </DeviceFrame>
       </StoreProvider>
     </QueryClientProvider>
   );

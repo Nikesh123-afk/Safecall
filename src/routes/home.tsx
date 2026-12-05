@@ -12,6 +12,7 @@ import {
   X,
 } from "lucide-react";
 import { AppShell } from "@/components/layout/app-shell";
+import { InstallBanner } from "@/components/layout/install-banner";
 import { PAGE } from "@/components/layout/page-width";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Message } from "@/components/ui/message";
@@ -223,6 +224,8 @@ function HomeScreen() {
           </p>
         )}
       </div>
+
+      <InstallBanner className="mt-0" />
     </div>
   );
 }

@@ -76,7 +76,7 @@ function Report() {
       .catch(() => toast(t("report.copyFail")));
 
   return (
-    <div className="app-frame min-h-screen bg-canvas">
+    <div className="min-h-app bg-canvas">
       <TopBar />
       <main id="main" className={cn(PAGE, "animate-eg-fade-in space-y-4 py-6")}>
         <h1 className="text-h1 font-bold">{t("report.title")}</h1>
