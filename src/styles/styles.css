@@ -17,10 +17,10 @@
 @import "@fontsource/noto-sans-devanagari/devanagari-700.css";
 @import "./design-tokens.css";
 
-/* Short screens (360x640 and similar): the safety check tightens its spacing so every step
-   still fits without scrolling. Text sizes stay the same. On a laptop the phone frame is the
-   screen: it is 72px shorter than the window (see .device), so it is short below 772px. */
-@custom-variant short (@media (max-height: 700px), (min-width: 40rem) and (max-height: 772px));
+/* Short phones (360x640 and similar): the safety check tightens its spacing so every step
+   still fits without scrolling. Text sizes stay the same. Phones only: on a laptop the app runs
+   in a full-size iPhone 18 Pro Max (scaled to fit the window), which is never short. */
+@custom-variant short (@media (max-width: 39.9375rem) and (max-height: 700px));
 
 @layer base {
   * {
@@ -266,9 +266,9 @@
     transform: scale(0.98);
   }
 }
-/* iPhone / Android gesture bar. */
+/* iPhone / Android gesture bar (and the home indicator of the laptop's phone frame). */
 @utility pb-safe {
-  padding-bottom: env(safe-area-inset-bottom);
+  padding-bottom: var(--safe-bottom);
 }
 /* The family word: 40px, or smaller for long words so it always fits on one line.
    Set --chars to the word length. Width = page and card padding (4.5rem) and the Show / Hide
@@ -297,62 +297,183 @@
   }
 }
 
-/* Laptops, desktops and tablets (640px and wider): the app runs inside a phone, so it looks
-   and scrolls exactly like on a real phone (judges see the same UI on a projector). The frame
-   is pure CSS, so there is no flash while the page loads. Phones never see a frame: the
-   wrappers (DeviceFrame) are plain boxes there.
-   .device has a transform, so fixed layers (bottom nav, panic backdrops, dialogs, toasts)
-   stay inside the phone, and .device-screen is the phone's own scroller.
+/* Laptops, desktops and tablets (640px and wider): the app runs inside an iPhone 18 Pro Max,
+   so it looks and scrolls exactly like on a real phone (judges see the same UI on a projector).
+   The phone is pure CSS (DeviceFrame), scaled to fit the window by FIT_DEVICE (--device-scale),
+   so there is no flash while the page loads. Phones never see a frame: the wrappers are plain
+   boxes there and the iPhone parts (.device-hw) are hidden.
+   .device-display has a transform, so fixed layers (bottom nav, panic backdrops, dialogs,
+   toasts) stay inside the phone's screen, and .device-screen, under the status bar, is the
+   phone's own scroller.
    --app-height / --app-width are the size of the app's screen: the whole viewport on a phone,
-   the inside of the frame elsewhere. Use min-h-app instead of min-h-dvh / min-h-screen. */
+   the screen under the status bar elsewhere. Use min-h-app instead of min-h-dvh / min-h-screen.
+   --safe-bottom is the room the home indicator needs (pb-safe). */
 :root {
   --app-height: 100dvh;
   --app-width: 100vw;
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+.device-hw {
+  display: none;
 }
 @media (min-width: 40rem) {
   :root {
     --app-width: var(--device-width);
-    /* Fits the window, but never shorter than a 360x640 phone, the smallest the screens are
-       designed for (on a very short window the page scrolls a little instead). */
-    --app-height: clamp(40rem, 100dvh - 3rem - 2 * var(--device-bezel), var(--device-height));
+    --app-height: calc(var(--device-height) - var(--device-status));
+    --safe-bottom: var(--device-home);
   }
   .device-stage {
     display: flex;
     min-height: 100dvh;
     align-items: center;
     justify-content: center;
-    padding: 1.5rem;
-    background: var(--backdrop);
+    padding: 0.75rem;
+    background: radial-gradient(ellipse 60% 70% at 50% 45%, #efebe3, var(--backdrop));
   }
-  @media (max-height: 48.25rem) {
-    .device-stage {
-      padding-block: 0.75rem;
-    }
-  }
+  /* The black bezel and the titanium band around it. */
   .device {
     position: relative;
     flex-shrink: 0;
-    width: calc(var(--device-width) + 2 * var(--device-bezel));
-    height: calc(var(--app-height) + 2 * var(--device-bezel));
+    zoom: var(--device-scale, 1);
+    border: var(--device-bezel) solid #050506;
+    border-radius: calc(var(--device-radius) + var(--device-bezel));
+    background: #050506;
+    box-shadow:
+      0 0 0 1px #2c2e33,
+      0 0 0 4px var(--device-body),
+      0 0 0 5px #5d6168,
+      0 60px 100px -40px rgb(15 23 46 / 0.55),
+      0 30px 50px -30px rgb(0 0 0 / 0.35);
+  }
+  .device-display {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: var(--device-width);
+    height: var(--device-height);
     overflow: hidden;
-    border: var(--device-bezel) solid var(--device-body);
-    border-radius: 3.25rem;
+    border-radius: var(--device-radius);
     background: var(--color-canvas);
     transform: translateZ(0);
-    box-shadow:
-      0 0 0 1px rgb(15 23 46 / 0.35),
-      0 40px 80px -24px rgb(15 23 46 / 0.45);
   }
   .device-screen {
-    height: 100%;
+    flex: 1;
+    min-height: 0;
     overflow-x: clip;
     overflow-y: auto;
     overscroll-behavior: contain;
-    border-radius: calc(3.25rem - var(--device-bezel));
     scrollbar-width: none;
   }
   .device-screen::-webkit-scrollbar {
     display: none;
+  }
+  .device-hw {
+    display: block;
+  }
+  /* Status bar: takes the colour of the top of the page (data-top), like iOS. Transparent
+     elsewhere, so the panic screens' tinted backdrops run up behind it. */
+  .device-status {
+    position: relative;
+    z-index: 45;
+    display: grid;
+    flex-shrink: 0;
+    grid-template-columns: 1fr var(--device-island-width) 1fr;
+    align-items: center;
+    justify-items: center;
+    height: var(--device-status);
+    padding: 0.25rem 1rem 0;
+    background: var(--status-bg, transparent);
+    color: var(--status-ink, var(--color-ink));
+  }
+  .device-display:has([data-top="night"]) {
+    --status-bg: var(--night);
+    --status-ink: var(--on-color);
+  }
+  .device-display:has([data-top="surface"]) {
+    --status-bg: var(--surface);
+  }
+  .device-display:has([data-top="safe"]) {
+    --status-bg: var(--safe-tint);
+  }
+  .device-time {
+    padding-left: 0.5rem;
+    font-size: 1.0625rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    font-variant-numeric: tabular-nums;
+  }
+  .device-icons {
+    display: flex;
+    align-items: center;
+    gap: 0.4375rem;
+    padding-right: 0.25rem;
+  }
+  .device-island {
+    position: absolute;
+    top: 0.6875rem;
+    left: 50%;
+    z-index: 70;
+    width: var(--device-island-width);
+    height: 2.3125rem;
+    border-radius: 1.25rem;
+    background: radial-gradient(
+      circle at 82% 50%,
+      #1b2233 0 0.25rem,
+      #0b0d12 0.3125rem 0.4375rem,
+      #000 0.5rem
+    );
+    translate: -50% 0;
+  }
+  .device-home {
+    position: absolute;
+    bottom: 0.5rem;
+    left: 50%;
+    z-index: 60;
+    width: 8.75rem;
+    height: 0.3125rem;
+    border-radius: 0.25rem;
+    background: var(--color-ink);
+    translate: -50% 0;
+    pointer-events: none;
+  }
+  /* Side buttons, standing out of the titanium band. */
+  .device-btn {
+    position: absolute;
+    width: 0.25rem;
+    background: linear-gradient(90deg, #3d4046, var(--device-body) 60%, #4b4f56);
+  }
+  .device-btn-action,
+  .device-btn-up,
+  .device-btn-down {
+    left: calc(-1 * var(--device-bezel) - 0.5625rem);
+    border-radius: 0.1875rem 0 0 0.1875rem;
+  }
+  .device-btn-side,
+  .device-btn-camera {
+    right: calc(-1 * var(--device-bezel) - 0.5625rem);
+    border-radius: 0 0.1875rem 0.1875rem 0;
+  }
+  .device-btn-action {
+    top: 10.5rem;
+    height: 2.125rem;
+  }
+  .device-btn-up {
+    top: 15rem;
+    height: 4rem;
+  }
+  .device-btn-down {
+    top: 20rem;
+    height: 4rem;
+  }
+  .device-btn-side {
+    top: 16.5rem;
+    height: 6.5rem;
+  }
+  .device-btn-camera {
+    top: 37rem;
+    width: 0.1875rem;
+    height: 4.5rem;
+    right: calc(-1 * var(--device-bezel) - 0.5rem);
   }
 }
 @utility min-h-app {

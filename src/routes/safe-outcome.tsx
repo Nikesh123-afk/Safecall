@@ -26,12 +26,12 @@ function SafeOutcome() {
   useEffect(() => document.getElementById("safe-title")?.focus(), []);
   usePageTitle(t("safe.title"));
   return (
-    <div className="min-h-app bg-safe-tint text-ink">
+    <div data-top="safe" className="min-h-app bg-safe-tint text-ink">
       <main
         id="main"
         className={cn(
           PAGE,
-          "animate-eg-fade-in flex min-h-app flex-col gap-6 pt-2 pb-[calc(2rem+env(safe-area-inset-bottom))]",
+          "animate-eg-fade-in flex min-h-app flex-col gap-6 pt-2 pb-[calc(2rem+var(--safe-bottom))]",
         )}
       >
         <Link

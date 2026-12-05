@@ -299,7 +299,6 @@
   },
   "learn": {
     "title": "Learn to spot the scam",
-    "swipe": "Swipe or use the buttons",
     "c1t": "How voice cloning works",
     "c1": [
       "Scammers need just 3 seconds of your voice",
@@ -324,7 +323,6 @@
       "Never force decisions in minutes"
     ],
     "shareIntro": "SafeCall tip:",
-    "desc": "Three short lessons. Share them with family.",
     "card": "lesson"
   },
   "demo": {
@@ -491,8 +489,7 @@
     "fbDevice": "Add phone details (browser, screen size, language). No personal data.",
     "fbNever": "Never write your family word or backup answers here.",
     "fbLeak": "Your message contains your family word or a backup answer. Remove it before sending.",
-    "fbSend": "Send on GitHub",
-    "more": "More questions? Open Help"
+    "fbSend": "Send on GitHub"
   },
   "reveal": {
     "caution": "Don't say it out loud. They must say it first."

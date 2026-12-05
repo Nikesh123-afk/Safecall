@@ -1,16 +1,16 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { useRef, useState } from "react";
 import {
-  ArrowLeft,
-  ArrowRight,
+  ChevronLeft,
+  ChevronRight,
+  CircleCheck,
   Flag,
-  HelpCircle,
   MessageCircle,
   Mic,
   ShieldCheck,
+  type LucideIcon,
 } from "lucide-react";
 import { AppShell } from "@/components/layout/app-shell";
-import { PageHeader } from "@/components/ui/page-header";
 import { usePageTitle } from "@/hooks/use-page-title";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -30,34 +30,38 @@ export const Route = createFileRoute("/learn")({
   ),
 });
 
+const ARROW =
+  "pressable flex size-12 shrink-0 items-center justify-center rounded-button border border-line bg-surface text-trust shadow-card hover:bg-trust-tint";
+
 /**
- * /learn: three swipeable cards: how voice cloning works, the red flags of fake kidnap scams,
- * and what real police never do. Swipe, or use Back / Next below. Each card can be shared on
- * WhatsApp, so the family learns the signs too.
+ * /learn: three short lessons (how voice cloning works, the red flags of fake kidnap scams,
+ * what real police never do), in the same white cards as the rest of the app. The lesson
+ * number and the arrows sit above the card so they are always on screen; the card can also be
+ * swiped. Each lesson can be shared on WhatsApp, so the family learns the signs too.
  */
 function Learn() {
   const { t, tl } = useStore();
-  const cards = [
+  const cards: { Icon: LucideIcon; title: string; items: string[]; tint: string; ink: string }[] = [
     {
       Icon: Mic,
       title: t("learn.c1t"),
       items: tl("learn.c1"),
-      tone: "border-trust bg-trust-tint",
-      icon: "text-trust",
+      tint: "bg-trust-tint",
+      ink: "text-trust",
     },
     {
       Icon: Flag,
       title: t("learn.c2t"),
       items: tl("learn.c2"),
-      tone: "border-danger bg-danger-tint",
-      icon: "text-danger",
+      tint: "bg-danger-tint",
+      ink: "text-danger",
     },
     {
       Icon: ShieldCheck,
       title: t("learn.c3t"),
       items: tl("learn.c3"),
-      tone: "border-safe bg-safe-tint",
-      icon: "text-safe",
+      tint: "bg-safe-tint",
+      ink: "text-safe",
     },
   ];
   const [i, setI] = useState(0);
@@ -72,12 +76,45 @@ function Learn() {
   const share = `https://wa.me/?text=${encodeURIComponent(`${t("learn.shareIntro")} ${card.title}\n• ${card.items.join("\n• ")}\n— SafeCall`)}`;
 
   return (
-    <div className="space-y-4">
-      <PageHeader title={t("learn.title")} desc={t("learn.desc")} />
-      <p className="text-small text-ink-secondary">{t("learn.swipe")}</p>
-      <div className="overflow-hidden py-2" aria-live="polite">
+    <div className="space-y-3">
+      <h1 className="text-h1 font-bold">{t("learn.title")}</h1>
+
+      {/* Lesson n of 3, with the arrows: always visible above the card. */}
+      <div className="flex items-center gap-3">
+        <button
+          type="button"
+          className={ARROW}
+          onClick={() => go(i - 1)}
+          aria-label={t("common.previous")}
+        >
+          <ChevronLeft aria-hidden="true" />
+        </button>
+        <div className="flex flex-1 items-center justify-center gap-3">
+          <span className="flex gap-1" aria-hidden="true">
+            {cards.map((_, k) => (
+              <span
+                key={k}
+                className={cn("h-1.5 w-7 rounded-chip", k <= i ? "bg-trust" : "bg-line")}
+              />
+            ))}
+          </span>
+          <span className="font-semibold text-ink-secondary">
+            {i + 1} / {cards.length}
+          </span>
+        </div>
+        <button
+          type="button"
+          className={ARROW}
+          onClick={() => go(i + 1)}
+          aria-label={t("common.next")}
+        >
+          <ChevronRight aria-hidden="true" />
+        </button>
+      </div>
+
+      <div className="overflow-hidden" aria-live="polite">
         <article
-          className={cn("touch-pan-y select-none rounded-card border-2 p-4 shadow-card", card.tone)}
+          className="touch-pan-y space-y-2.5 rounded-card border border-line bg-surface p-4 shadow-card select-none"
           style={{
             transform: `translateX(${dx}px) rotate(${dx / 25}deg)`,
             transition:
@@ -104,42 +141,36 @@ function Learn() {
           aria-roledescription={t("learn.card")}
           aria-label={`${i + 1} / ${cards.length}: ${card.title}`}
         >
-          <card.Icon className={cn("size-12", card.icon)} aria-hidden="true" />
-          <h2 className="mt-2 text-h2 font-bold">{card.title}</h2>
-          <ul className="mt-4 space-y-3">
+          <div className="flex items-center gap-3">
+            <span
+              className={cn(
+                "flex size-11 shrink-0 items-center justify-center rounded-chip",
+                card.tint,
+                card.ink,
+              )}
+            >
+              <card.Icon className="size-6" aria-hidden="true" />
+            </span>
+            <h2 className="text-h2 font-bold">{card.title}</h2>
+          </div>
+          <ul className="space-y-1 text-small">
             {card.items.map((x) => (
-              <li key={x} className="flex gap-3">
-                <span aria-hidden="true">•</span>
+              <li key={x} className="flex gap-2">
+                <CircleCheck
+                  className={cn("mt-0.5 size-4 shrink-0", card.ink)}
+                  aria-hidden="true"
+                />
                 <span className="min-w-0">{x}</span>
               </li>
             ))}
           </ul>
-          <Button asChild variant="trust" icon={MessageCircle} className="mt-4">
+          <Button asChild variant="outline" icon={MessageCircle}>
             <a href={share} target="_blank" rel="noreferrer">
-              {t("common.share")} (WhatsApp)
+              {t("onboarding.shareWhatsApp")}
             </a>
           </Button>
         </article>
       </div>
-      <div className="flex justify-center gap-2" aria-hidden="true">
-        {cards.map((_, k) => (
-          <span
-            key={k}
-            className={cn("h-3 rounded-chip", k === i ? "w-8 bg-trust" : "w-3 bg-line")}
-          />
-        ))}
-      </div>
-      <div className="grid grid-cols-2 gap-3">
-        <Button variant="ghost" icon={ArrowLeft} onClick={() => go(i - 1)}>
-          {t("common.previous")}
-        </Button>
-        <Button variant="outline" icon={ArrowRight} onClick={() => go(i + 1)}>
-          {t("common.next")}
-        </Button>
-      </div>
-      <Button asChild variant="outline" icon={HelpCircle}>
-        <Link to="/help">{t("help.more")}</Link>
-      </Button>
     </div>
   );
 }

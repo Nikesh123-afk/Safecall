@@ -80,7 +80,7 @@ src/
 │   └── emergency/
 │       └── components/         # EmergencyNumbers: emergency numbers by country
 ├── components/
-│   ├── layout/                 # AppShell, TopBar, BottomNav, DeviceFrame (phone frame), offline banner
+│   ├── layout/                 # AppShell, TopBar, BottomNav, DeviceFrame (iPhone frame), offline banner
 │   └── ui/                     # Generic building blocks: Button, Card, Message, Toast…
 ├── hooks/                      # App-wide hooks: usePageTitle, useOnline
 ├── lib/                        # Helpers: i18n, IndexedDB, SEO, PWA, error pages
@@ -114,7 +114,7 @@ Where new code goes:
 
 ## Design and accessibility
 
-- **A mobile app on every screen size:** every page, the welcome screen included, is a phone-width app screen. On a laptop, tablet or projector the app runs inside a phone frame (it scrolls inside the phone, and dialogs open inside it), so judges see exactly what a phone shows. On a phone, Home shows how to add SafeCall to the home screen (the install button on Android, Share → **Add to Home Screen** on iPhone), so it opens full screen with no browser bar, like an installed app.
+- **A mobile app on every screen size:** every page, the welcome screen included, is a phone-width app screen. On a laptop, tablet or projector the app runs inside a life-size iPhone 18 Pro Max (440×956 screen, Dynamic Island, status bar and home indicator), scaled to fit the window; it scrolls inside the phone and dialogs open inside it, so judges see exactly what a phone shows. On a phone, Home shows how to add SafeCall to the home screen (the install button on Android, Share → **Add to Home Screen** on iPhone), so it opens full screen with no browser bar, like an installed app.
 - **One design system** (`src/styles/design-tokens.css`): every colour, size, radius, shadow and timing is a token. Colour meaning is fixed: red = danger, blue = trust/safeword, green = safe, amber = caution. Status is never shown by colour alone; there is always an icon and a word.
 - **Checked in a browser at 320 and 360px wide, in all three languages:** no app text under 16px, buttons at least 56px tall, tap targets at least 48px, WCAG AA contrast on every text element (body text 14:1), no sideways scrolling even at 200% text size, one h1 per page, no console errors.
 - **Panic flow:** fits a 360×640 screen (and 320×640) without scrolling. Decision buttons sit in the bottom 40% for one-handed use, with a short vibration on each tap. The word and the backup answer sit behind a Show/Hide eye button: hidden by default, hidden again after 10 seconds, and hidden when the phone locks or the app goes to the background.

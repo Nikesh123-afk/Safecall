@@ -14,6 +14,7 @@ import appCss from "@/styles/styles.css?url";
 import { StoreProvider, useStore } from "@/features/family/store";
 import { ToastProvider } from "@/components/ui/toast";
 import { DeviceFrame } from "@/components/layout/device-frame";
+import { FIT_DEVICE } from "@/lib/device";
 import { registerOffline } from "@/lib/pwa";
 import { translate, type Lang } from "@/lib/i18n";
 import { SHARE_DESCRIPTION, SHARE_TITLE } from "@/lib/seo";
@@ -140,8 +141,10 @@ function RootShell({ children }: { children: ReactNode }) {
     // immediately; suppressHydrationWarning because the server always renders "en".
     <html lang="en" suppressHydrationWarning>
       <head>
-        {/* Static constant, no user input. */}
+        {/* Static constants, no user input. */}
         <script dangerouslySetInnerHTML={{ __html: SET_LANG }} />
+        {/* Laptops: scale the iPhone frame to fit the window before the first paint. */}
+        <script dangerouslySetInnerHTML={{ __html: FIT_DEVICE }} />
         <HeadContent />
       </head>
       <body>

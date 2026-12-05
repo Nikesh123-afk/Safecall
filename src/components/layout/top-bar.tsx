@@ -31,6 +31,7 @@ export function TopBar({ night = false, back = false }: { night?: boolean; back?
   const { t } = useStore();
   return (
     <header
+      data-top={night ? "night" : "surface"}
       className={cn(
         "sticky top-0 z-20",
         night ? "bg-night text-on-color" : "border-b border-line bg-surface",

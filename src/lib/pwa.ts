@@ -14,6 +14,7 @@ const APP_PAGES = [
   "/vault",
   "/family",
   "/learn",
+  "/more",
   "/demo",
   "/about",
   "/help",

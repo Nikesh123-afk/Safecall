@@ -38,13 +38,19 @@
   /* night: the deep navy header on Home, with its muted text (10:1) */
   --night: #0e1630;
   --night-muted: #b8c0d6;
-  /* Laptops, desktops and tablets: the soft backdrop around the phone frame (.device), the
-     frame's body, and the size of the phone's screen inside it (an iPhone 14: 390x844). */
+  /* Laptops, desktops and tablets: the soft backdrop around the phone (.device), and the phone
+     itself, an iPhone 18 Pro Max: a 440x956 screen (2868x1320 at 3x) with 55px corners, its
+     status bar, home-indicator inset and Dynamic Island, a black bezel and a titanium band
+     (--device-body). In px: it is hardware. Keep in step with FIT_DEVICE (src/lib/device.ts). */
   --backdrop: #e3dfd6;
-  --device-body: #0f172e;
-  --device-bezel: 0.75rem;
-  --device-width: 24.375rem;
-  --device-height: 52.75rem;
+  --device-body: #2a2c31;
+  --device-bezel: 13px;
+  --device-radius: 55px;
+  --device-width: 440px;
+  --device-height: 956px;
+  --device-status: 56px;
+  --device-home: 34px;
+  --device-island-width: 126px;
 
   /* ---- Shadow. Cards float softly; filled buttons get a glow in their own colour
      (the lift-* utilities in styles.css). ---- */
