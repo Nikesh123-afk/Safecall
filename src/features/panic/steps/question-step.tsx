@@ -1,4 +1,4 @@
-import { RefreshCw, Sparkles, X } from "lucide-react";
+import { RefreshCw, ShieldAlert, Sparkles, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Message } from "@/components/ui/message";
 import { useStore } from "@/features/family/store";
@@ -10,7 +10,7 @@ import { buzz } from "../haptics";
 /**
  * Step 2: one backup question, with its answer hidden until tapped. Asked even when the word
  * was right. With no questions at all (no family questions and no family key), the only way
- * forward is "They could not say it".
+ * forward is "They couldn't".
  */
 export function QuestionStep({ flow }: { flow: PanicFlow }) {
   const { t } = useStore();
@@ -19,10 +19,25 @@ export function QuestionStep({ flow }: { flow: PanicFlow }) {
     <StepLayout
       actions={
         question ? (
-          <Decisions
-            onPass={() => flow.answerQuestion(true)}
-            onFail={() => flow.answerQuestion(false)}
-          />
+          <>
+            <Decisions
+              pass="panic.correct"
+              fail="panic.wrong"
+              onPass={() => flow.answerQuestion(true)}
+              onFail={() => flow.answerQuestion(false)}
+            />
+            <Button
+              variant="outline"
+              icon={ShieldAlert}
+              className="border-danger text-danger hover:bg-danger-tint"
+              onClick={() => {
+                buzz();
+                flow.callerAskedForWord();
+              }}
+            >
+              {t("panic.askedMeAnswer")}
+            </Button>
+          </>
         ) : (
           <Button
             variant="danger"
@@ -38,7 +53,10 @@ export function QuestionStep({ flow }: { flow: PanicFlow }) {
         )
       }
     >
-      <StepTitle>{t(flow.wordOk ? "panic.q2titleOk" : "panic.q2title")}</StepTitle>
+      <div className="space-y-1">
+        <StepTitle>{t(flow.wordOk ? "panic.q2titleOk" : "panic.q2title")}</StepTitle>
+        {question && <p className="text-ink-secondary short:hidden">{t("panic.q2sub")}</p>}
+      </div>
       {question ? (
         <>
           <AskPanel

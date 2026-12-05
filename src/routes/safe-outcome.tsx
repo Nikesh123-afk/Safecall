@@ -2,7 +2,6 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { Home, Info, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { InstallBanner } from "@/components/layout/install-banner";
 import { PAGE } from "@/components/layout/page-width";
 import { useStore } from "@/features/family/store";
 import { usePageTitle } from "@/hooks/use-page-title";
@@ -62,6 +61,7 @@ function SafeOutcome() {
           >
             {t(partial ? "safe.partialTitle" : "safe.title")}
           </h1>
+          {!partial && <p className="text-body text-ink">{t("safe.sub")}</p>}
         </div>
         <p className="flex items-start gap-3 rounded-button border border-line bg-surface p-4 text-left shadow-card">
           <Info className="mt-1 size-5 shrink-0 text-trust" aria-hidden="true" />
@@ -71,7 +71,6 @@ function SafeOutcome() {
           <Button asChild variant="safe" icon={Home}>
             <Link to="/home">{t("safe.back")}</Link>
           </Button>
-          <InstallBanner />
         </div>
       </main>
     </div>

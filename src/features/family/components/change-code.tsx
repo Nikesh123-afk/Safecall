@@ -26,7 +26,12 @@ export function ChangeCode({ onDone }: { onDone: () => void }) {
     <div className="space-y-2">
       <AlertDialog>
         <AlertDialogTrigger asChild>
-          <Button variant="outline" icon={KeyRound} loading={busy}>
+          <Button
+            variant="ghost"
+            icon={KeyRound}
+            loading={busy}
+            className="w-auto px-3 text-danger hover:bg-danger-tint"
+          >
             {t("family.changeCode")}
           </Button>
         </AlertDialogTrigger>

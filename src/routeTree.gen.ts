@@ -17,6 +17,7 @@ import { Route as FamilyRouteImport } from './routes/family'
 import { Route as HelpRouteImport } from './routes/help'
 import { Route as HomeRouteImport } from './routes/home'
 import { Route as LearnRouteImport } from './routes/learn'
+import { Route as MoreRouteImport } from './routes/more'
 import { Route as OnboardingRouteImport } from './routes/onboarding'
 import { Route as PanicRouteImport } from './routes/panic'
 import { Route as ReportRouteImport } from './routes/report'
@@ -63,6 +64,11 @@ const LearnRoute = LearnRouteImport.update({
   path: '/learn',
   getParentRoute: () => rootRouteImport,
 } as any)
+const MoreRoute = MoreRouteImport.update({
+  id: '/more',
+  path: '/more',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const OnboardingRoute = OnboardingRouteImport.update({
   id: '/onboarding',
   path: '/onboarding',
@@ -98,6 +104,7 @@ export interface FileRoutesByFullPath {
   '/help': typeof HelpRoute
   '/home': typeof HomeRoute
   '/learn': typeof LearnRoute
+  '/more': typeof MoreRoute
   '/onboarding': typeof OnboardingRoute
   '/panic': typeof PanicRoute
   '/report': typeof ReportRoute
@@ -113,6 +120,7 @@ export interface FileRoutesByTo {
   '/help': typeof HelpRoute
   '/home': typeof HomeRoute
   '/learn': typeof LearnRoute
+  '/more': typeof MoreRoute
   '/onboarding': typeof OnboardingRoute
   '/panic': typeof PanicRoute
   '/report': typeof ReportRoute
@@ -129,6 +137,7 @@ export interface FileRoutesById {
   '/help': typeof HelpRoute
   '/home': typeof HomeRoute
   '/learn': typeof LearnRoute
+  '/more': typeof MoreRoute
   '/onboarding': typeof OnboardingRoute
   '/panic': typeof PanicRoute
   '/report': typeof ReportRoute
@@ -146,6 +155,7 @@ export interface FileRouteTypes {
     | '/help'
     | '/home'
     | '/learn'
+    | '/more'
     | '/onboarding'
     | '/panic'
     | '/report'
@@ -161,6 +171,7 @@ export interface FileRouteTypes {
     | '/help'
     | '/home'
     | '/learn'
+    | '/more'
     | '/onboarding'
     | '/panic'
     | '/report'
@@ -176,6 +187,7 @@ export interface FileRouteTypes {
     | '/help'
     | '/home'
     | '/learn'
+    | '/more'
     | '/onboarding'
     | '/panic'
     | '/report'
@@ -192,6 +204,7 @@ export interface RootRouteChildren {
   HelpRoute: typeof HelpRoute
   HomeRoute: typeof HomeRoute
   LearnRoute: typeof LearnRoute
+  MoreRoute: typeof MoreRoute
   OnboardingRoute: typeof OnboardingRoute
   PanicRoute: typeof PanicRoute
   ReportRoute: typeof ReportRoute
@@ -257,6 +270,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LearnRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/more': {
+      id: '/more'
+      path: '/more'
+      fullPath: '/more'
+      preLoaderRoute: typeof MoreRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/onboarding': {
       id: '/onboarding'
       path: '/onboarding'
@@ -304,6 +324,7 @@ const rootRouteChildren: RootRouteChildren = {
   HelpRoute: HelpRoute,
   HomeRoute: HomeRoute,
   LearnRoute: LearnRoute,
+  MoreRoute: MoreRoute,
   OnboardingRoute: OnboardingRoute,
   PanicRoute: PanicRoute,
   ReportRoute: ReportRoute,

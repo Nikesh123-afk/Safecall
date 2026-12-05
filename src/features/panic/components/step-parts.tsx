@@ -71,8 +71,18 @@ export function CautionPanel({ children }: { children: ReactNode }) {
 /** The big answer tiles: icon above the words, side by side. */
 const TILE = "min-h-20 flex-col gap-1 rounded-panel px-2 short:min-h-16 short:[&>svg]:hidden";
 
-/** "They said it correctly" / "They could not say it": the two big answers on steps 1-2. */
-export function Decisions({ onPass, onFail }: { onPass: () => void; onFail: () => void }) {
+/** The two big answers: "They said it / They couldn't" on step 1, "Correct / Wrong" on step 2. */
+export function Decisions({
+  onPass,
+  onFail,
+  pass = "panic.knew",
+  fail = "panic.didnt",
+}: {
+  onPass: () => void;
+  onFail: () => void;
+  pass?: string;
+  fail?: string;
+}) {
   const { t } = useStore();
   return (
     <div className="grid grid-cols-2 gap-3">
@@ -85,7 +95,7 @@ export function Decisions({ onPass, onFail }: { onPass: () => void; onFail: () =
           onPass();
         }}
       >
-        {t("panic.knew")}
+        {t(pass)}
       </Button>
       <Button
         variant="danger"
@@ -96,7 +106,7 @@ export function Decisions({ onPass, onFail }: { onPass: () => void; onFail: () =
           onFail();
         }}
       >
-        {t("panic.didnt")}
+        {t(fail)}
       </Button>
     </div>
   );

@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { CheckCircle2, Send, UserCheck, UserPlus, Users } from "lucide-react";
+import { CheckCircle2, Plus, QrCode, Send, UserPlus, Users } from "lucide-react";
 import { AppShell } from "@/components/layout/app-shell";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -12,9 +12,7 @@ import { ChangeCode } from "@/features/family/components/change-code";
 import { InviteCard } from "@/features/family/components/invite-card";
 import { MemberActions } from "@/features/family/components/member-actions";
 import { MemberRow } from "@/features/family/components/member-row";
-import { ReminderSetting } from "@/features/family/components/reminder-setting";
 import { useStore } from "@/features/family/store";
-import { syncEnabled } from "@/features/family/sync";
 import { saveErrorKey } from "@/features/security/vault-crypto";
 import { usePageTitle } from "@/hooks/use-page-title";
 import { pageHead } from "@/lib/seo";
@@ -29,12 +27,13 @@ export const Route = createFileRoute("/family")({
 });
 
 /**
- * /family: the family circle. From top to bottom: "I'm safe" check-in, every member with
- * their last check-in and actions, add a member by hand, invite a phone, then the safety
- * settings (daily reminder, change family code) and the optional account.
+ * /family, as in the design: the title, the big "I'm safe — tell my family" button, one card
+ * with every member and their check-in (tap a member to call, mark safe or remove), the
+ * "Invite someone" card, then "Change our family code". While the phone shows the sample
+ * family, the last thing is "Set up my own family" (the setup wizard).
  */
 function FamilyScreen() {
-  const { t, data, checkIn, removeMember, synced, account } = useStore();
+  const { t, data, checkIn, removeMember, synced, demo } = useStore();
   const [showInvite, setShowInvite] = useState(false);
   const [adding, setAdding] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -57,15 +56,16 @@ function FamilyScreen() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <PageHeader title={t("family.title")} desc={t("family.desc")} />
       <Button
         variant="safe"
         icon={CheckCircle2}
         loading={busy}
+        className="min-h-16"
         onClick={() => run(() => checkIn(), t("home.checkedIn"))}
       >
-        {t("home.checkIn")}
+        {t("family.checkIn")}
       </Button>
       <Message tone="danger">{msg}</Message>
 
@@ -82,7 +82,7 @@ function FamilyScreen() {
           }
         />
       )}
-      <ul className="divide-y divide-line rounded-card border border-line bg-surface px-4">
+      <ul className="divide-y divide-line rounded-card border border-line bg-surface px-4 shadow-card">
         {data.members.map((m) => (
           <MemberRow key={m.id} m={m}>
             {!m.isMe && (
@@ -96,54 +96,41 @@ function FamilyScreen() {
           </MemberRow>
         ))}
       </ul>
-      <p className="text-small text-ink-secondary">
-        {t(synced ? "family.syncNoteOn" : "family.syncNote")}
-      </p>
 
       {adding ? (
         <AddMemberForm busy={busy} run={run} onClose={() => setAdding(false)} />
       ) : (
-        <Button variant="outline" icon={UserPlus} onClick={() => setAdding(true)}>
+        <Button variant="ghost" icon={UserPlus} onClick={() => setAdding(true)}>
           {t("family.add")}
         </Button>
       )}
 
-      <Button
-        variant="trust"
-        icon={Send}
-        aria-expanded={showInvite}
-        onClick={() => setShowInvite((v) => !v)}
+      <section
+        aria-labelledby="invite-title"
+        className="space-y-3 rounded-card border border-line bg-surface p-4 shadow-card"
       >
-        {t("family.invite")}
-      </Button>
-      {showInvite && (
-        <div className="space-y-3">
-          <p>{t("family.inviteText")}</p>
-          <InviteCard />
-        </div>
-      )}
-
-      <section aria-labelledby="safety-title" className="space-y-4 border-t border-line pt-6">
-        <h2 id="safety-title" className="text-h2 font-bold">
-          {t("family.securityT")}
+        <h2 id="invite-title" className="text-h2 font-bold">
+          {t("family.inviteTitle")}
         </h2>
-        <ReminderSetting />
-        {/* Offline families must share the new key by hand, so the invite opens afterwards. */}
-        <ChangeCode onDone={() => setShowInvite(!synced)} />
+        <p className="text-small text-ink-secondary">{t("family.inviteText")}</p>
+        {showInvite ? (
+          <InviteCard />
+        ) : (
+          <Button variant="trust" icon={QrCode} onClick={() => setShowInvite(true)}>
+            {t("family.invite")}
+          </Button>
+        )}
       </section>
 
-      {syncEnabled && (
-        <section aria-labelledby="account-title" className="space-y-3 border-t border-line pt-6">
-          <h2 id="account-title" className="text-h2 font-bold">
-            {t("account.title")}
-          </h2>
-          <p>
-            {account ? t("account.familyLoggedIn", { email: account }) : t("account.familyText")}
-          </p>
-          <Button asChild variant="outline" icon={account ? UserCheck : UserPlus}>
-            <Link to="/account">{t(account ? "account.manage" : "account.create")}</Link>
+      {/* Offline families must share the new key by hand, so the invite opens afterwards. */}
+      <ChangeCode onDone={() => setShowInvite(!synced)} />
+
+      {demo && (
+        <div className="border-t border-line pt-6">
+          <Button asChild variant="outline" icon={Plus}>
+            <Link to="/onboarding">{t("family.setUpOwn")}</Link>
           </Button>
-        </section>
+        </div>
       )}
     </div>
   );

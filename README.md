@@ -21,29 +21,30 @@ Nobody can reliably tell a cloned voice by ear. SafeCall changes the test from *
 
 ## Try it in 10 seconds
 
-Open **`/demo`**. It instantly loads the Carter family and takes you to `/home`: you are Linda, Jake (grandson) checked in 1 hour ago from London, Emily (daughter) 3 hours ago from Chicago, and the vault questions are filled in. Then tap the red **"Getting a scary call?"** button and step through the three-step check: tap **"They could not say it"** twice to see the scam verdict, or **"They said it correctly"** to see the safe outcome.
+Open https://safecall-henna.vercel.app. It goes straight into the app (there is no separate welcome or demo page): a phone without a family of its own gets the fictional Carter family. You are Linda, Jake (grandson) checked in 1 hour ago from London, Emily (daughter) 3 hours ago from Chicago, and the vault questions are filled in. Tap the red **"Scary call or message?"** button and step through the three-step check: **They couldn't**, then **Wrong**, shows the scam verdict; **They said it**, then **Correct**, shows "It's really them". To use SafeCall for real, tap **Set up my own family** at the bottom of the Family tab.
 
-All demo data is synthetic. The demo family's phone numbers come from the ranges set aside for TV and films (UK 07700 900xxx, US 555-01xx), so tapping "Call" never rings a real person. The Report page shows a warning in demo mode, because its buttons contact real police.
+All demo data is synthetic. The demo family's phone numbers come from the ranges set aside for TV and films (UK 07700 900xxx, US 555-01xx), so tapping "Call" never rings a real person.
 
-The demo is stored in `localStorage` (`userName`, `familySeed` = `carter01`, `familyMembers`, `vaultQuestions`, plus `userRole` and `userLastCheckIn` for Linda). It is kept apart from a real family's encrypted data. The demo uses exactly the same screens as the real app, with no demo banner. The "demo on" flag is per tab (`sessionStorage`): the demo survives reloads, and opening the link in a new tab shows the real app, where you can set up your own family. Visiting `/demo` again resets it.
+The demo is stored in `localStorage` (`userName`, `familySeed` = `carter01`, `familyMembers`, `vaultQuestions`, plus `userRole` and `userLastCheckIn` for Linda). It is kept apart from a real family's encrypted data. The sample family uses exactly the same screens as the real app, with no demo banner. It is per tab (`sessionStorage`) and is replaced the moment you finish setting up your own family. Visiting `/demo` resets it to a fresh state.
 
 ## Screens
 
 | Route           | Purpose                                                                                                                                                                                     |
 | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `/`             | Welcome screen, like a mobile app's first screen: protect my family, see how it works (demo). Opens Home if the phone already has a family                                                  |
+| `/`             | Opens the app (Home). A phone without a family of its own gets the fictional Carter family                                                                                                  |
 | `/onboarding`   | 5 steps: welcome → name and role → create or join a circle → 3 vault questions → invite (QR code, or a one-time 12-character code when sync is on)                                          |
-| `/home`         | Panic button, today's word, family check-ins, "I'm safe" button                                                                                                                             |
+| `/home`         | Tab 1 · navy header, "Scary call or message?" button, today's word, family with an "I'm safe" pill                                                                                          |
 | `/panic`        | Full-screen safety check, one instruction per screen, no scrolling on a 360×640 phone: ask the family word → ask a vault question → verdict with numbered actions. Exit asks before leaving |
 | `/safe-outcome` | The caller passed the check                                                                                                                                                                 |
-| `/vault`        | Today's and tomorrow's word, edit questions (up to 5)                                                                                                                                       |
-| `/family`       | Members, check-ins, real phone numbers, invite, remove (with confirmation)                                                                                                                  |
+| `/vault`        | From More · today's and tomorrow's word, edit questions (up to 5)                                                                                                                           |
+| `/family`       | Tab 2 · "I'm safe — tell my family", members and check-ins (tap one: call, mark safe, remove), invite, change family code, set up my own family                                             |
 | `/learn`        | 3 lessons in a swipe carousel with Previous/Next buttons, each shareable on WhatsApp                                                                                                        |
+| `/more`         | Tab 4 · vault, report, help, about, language, daily check-in reminder                                                                                                                       |
 | `/report`       | Ready-made report to copy or email, emergency numbers (US, UK, India, Nepal) and official report sites by country                                                                           |
-| `/about`        | Sources, privacy, threat model, limitations, credits                                                                                                                                        |
-| `/help`         | Answers to common questions: forgotten word, lost phone, privacy                                                                                                                            |
+| `/about`        | From More · sources, privacy, threat model, limitations, credits                                                                                                                            |
+| `/help`         | From More · answers to common questions: forgotten word, lost phone, privacy                                                                                                                |
 | `/account`      | Optional email + password account to get the family back on a new phone (only when sync is on)                                                                                              |
-| `/demo`         | Loads the fictional Carter family and opens Home                                                                                                                                            |
+| `/demo`         | Resets the fictional Carter family and opens Home                                                                                                                                           |
 
 The whole app is in English, नेपाली and हिन्दी (`src/locales/*.json`). A test makes sure every string exists in all three languages.
 

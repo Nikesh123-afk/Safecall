@@ -8,7 +8,7 @@ import { useStore } from "@/features/family/store";
 import { cn } from "@/lib/utils";
 
 /** Slim caution banner while offline: reassures that the family word still works. */
-function OfflineBanner() {
+export function OfflineBanner() {
   const { t } = useStore();
   const online = useOnline();
   if (online) return null;
@@ -36,7 +36,6 @@ export function TopBar({ night = false, back = false }: { night?: boolean; back?
         night ? "bg-night text-on-color" : "border-b border-line bg-surface",
       )}
     >
-      <div aria-hidden="true" className="dhaka-band" />
       <OfflineBanner />
       <div className={cn(PAGE, "flex flex-wrap items-center justify-between gap-3 pt-2 pb-1")}>
         {back && (

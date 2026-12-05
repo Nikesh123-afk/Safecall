@@ -1,15 +1,12 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { Copy, ExternalLink, Home, Mail } from "lucide-react";
+import { Copy, ExternalLink, Mail } from "lucide-react";
 import { INPUT, LABEL } from "@/components/ui/form-styles";
-import { Message } from "@/components/ui/message";
-import { PAGE } from "@/components/layout/page-width";
-import { TopBar } from "@/components/layout/top-bar";
+import { AppShell } from "@/components/layout/app-shell";
 import { usePageTitle } from "@/hooks/use-page-title";
 import { Button } from "@/components/ui/button";
 import { EmergencyNumbers } from "@/features/emergency/components/emergency-numbers";
 import { useToast } from "@/components/ui/toast";
-import { cn } from "@/lib/utils";
 import { useStore } from "@/features/family/store";
 import { pageHead } from "@/lib/seo";
 
@@ -51,7 +48,7 @@ const LINK =
  * is sent from the app itself. Last: official places to report in each country.
  */
 function Report() {
-  const { t, data, demo } = useStore();
+  const { t, data } = useStore();
   const toast = useToast();
   usePageTitle(t("report.title"));
   const [when, setWhen] = useState(() => "");
@@ -76,19 +73,10 @@ function Report() {
       .catch(() => toast(t("report.copyFail")));
 
   return (
-    <div className="min-h-app bg-canvas">
-      <TopBar />
-      <main id="main" className={cn(PAGE, "animate-eg-fade-in space-y-4 py-6")}>
+    <AppShell back>
+      <div className="space-y-4">
         <h1 className="text-h1 font-bold">{t("report.title")}</h1>
         <p>{t("report.text")}</p>
-        {/* Judges test with the demo family: make sure nobody reports a fake call to real police. */}
-        {demo && (
-          <div className="rounded-card border-2 border-caution bg-caution-tint p-4">
-            <Message tone="caution" role="status" className="text-ink">
-              {t("report.demoWarn")}
-            </Message>
-          </div>
-        )}
         <EmergencyNumbers label={t("report.emergency")} />
         <label className="block space-y-1">
           <span className={LABEL}>{t("report.when")}</span>
@@ -168,10 +156,7 @@ function Report() {
           </div>
           <p className="text-small text-ink-secondary">{t("report.other")}</p>
         </section>
-        <Button asChild variant="ghost" icon={Home}>
-          <Link to={data.circle ? "/home" : "/"}>{t("common.returnHome")}</Link>
-        </Button>
-      </main>
-    </div>
+      </div>
+    </AppShell>
   );
 }

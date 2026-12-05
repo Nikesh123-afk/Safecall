@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { BookOpen, Home, KeyRound, Users } from "lucide-react";
+import { BookOpen, Ellipsis, Home, Users } from "lucide-react";
 import { useStore } from "@/features/family/store";
 
 /** 4 tabs, icon + label always visible, 64px tall, active = trust colour + bold label + a short bar. */
@@ -7,9 +7,9 @@ export function BottomNav() {
   const { t } = useStore();
   const items = [
     { to: "/home" as const, label: t("nav.home"), Icon: Home },
-    { to: "/vault" as const, label: t("nav.vault"), Icon: KeyRound },
     { to: "/family" as const, label: t("nav.family"), Icon: Users },
     { to: "/learn" as const, label: t("nav.learn"), Icon: BookOpen },
+    { to: "/more" as const, label: t("nav.more"), Icon: Ellipsis },
   ];
   return (
     <nav

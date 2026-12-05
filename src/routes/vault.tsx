@@ -46,7 +46,7 @@ import { pageHead } from "@/lib/seo";
 export const Route = createFileRoute("/vault")({
   head: () => pageHead("Vault", "Your family word and private questions, locked on this phone."),
   component: () => (
-    <AppShell>
+    <AppShell back>
       <VaultScreen />
     </AppShell>
   ),

@@ -37,7 +37,8 @@
     "vault": "Vault",
     "family": "Family",
     "learn": "Learn",
-    "main": "Main menu"
+    "main": "Main menu",
+    "more": "More"
   },
   "roles": {
     "mother": "Mother",
@@ -60,17 +61,7 @@
     "days": "{n} days ago"
   },
   "landing": {
-    "headline": "Is it really your family calling? Check in under a minute.",
-    "sub": "For any family with someone far away. It works whether the caller uses a cloned voice, a hacked WhatsApp or a spoofed phone number.",
-    "protect": "Protect my family",
-    "footerBuilt": "Built in Nepal",
-    "about": "About",
-    "report": "Report scam",
-    "seeHow": "See how it works",
-    "trust1": "Works offline",
-    "trust2": "Your answers stay locked on your phone",
-    "trust3": "No ads, no tracking",
-    "more": "More about SafeCall"
+    "about": "About"
   },
   "onboarding": {
     "s1title": "Voices can be copied now",
@@ -146,25 +137,24 @@
     "shareTextSync": "Join our SafeCall family: open {url} (code {code}, works for 10 minutes)."
   },
   "home": {
-    "greeting": "👋 Hello, {name}",
+    "greeting": "Namaste,",
     "panic": "I'm getting a scary call RIGHT NOW",
     "panicSub": "Someone demanding money or OTP? Tap here.",
     "safewordLabel": "Today's family word (changes at {time})",
     "safewordHint": "Ask the caller to say this word",
-    "circleTitle": "Your family circle",
+    "circleTitle": "Family",
     "you": "you",
     "safe": "safe",
-    "checkIn": "I'm safe — check in",
     "checkedIn": "You're checked in.",
     "noMembers": "No family members yet. Add them in Family.",
     "statusSafe": "Safe",
     "statusOld": "Check-in is old",
-    "panicTitle": "Getting a scary call?",
-    "panicTap": "Tap here now",
+    "panicTitle": "Scary call or message?",
+    "panicTap": "Tap here. We'll check it together.",
     "wordLabel": "Today's family word",
-    "wordChanges": "Changes daily at {time}",
+    "wordChanges": "New word every day at {time}",
     "chipNone": "No check-in yet",
-    "chipStale": "Not checked in today",
+    "chipStale": "Not today",
     "emptyTitle": "No family members yet",
     "emptyText": "Add the people you would call in an emergency.",
     "inviteFamily": "Invite family",
@@ -174,35 +164,37 @@
     "lostRemoved": "You are no longer in this family circle. Ask your family for a new invite.",
     "lostKey": "Your family changed the family code while this phone was offline. Ask for a new invite.",
     "rejoin": "Join again",
-    "syncOffline": "Not connected. Your check-in will be sent when you are back online."
+    "syncOffline": "Not connected. Your check-in will be sent when you are back online.",
+    "neverSay": "Never say it on a call. They must say it first.",
+    "imSafe": "I'm safe"
   },
   "panic": {
     "breathe": "Breathe. You have time.",
     "breatheIn": "Breathe in",
     "breatheOut": "Breathe out",
     "askLabel": "Ask the caller",
-    "askLine": "“What is our family word today?”",
+    "askLine": "“Please say our family word.”",
     "checkWord": "Check their answer",
     "realWord": "The real word is",
-    "knew": "They said it correctly",
-    "didnt": "They could not say it",
+    "knew": "They said it",
+    "didnt": "They couldn't",
     "q2title": "Ask one more question.",
     "q2ask": "Ask the caller this question:",
     "correctAnswer": "Correct answer",
-    "correct": "They answered correctly",
-    "wrong": "They got it wrong",
+    "correct": "Correct",
+    "wrong": "Wrong",
     "noVault": "You have no vault questions yet. Treat this call as unsafe.",
-    "scam": "This call is likely a scam",
+    "scam": "This is likely a scam",
     "scamSub": "A real family member would know the word. Do not send money.",
     "safeCard": "{name} is SAFE — checked in {ago}",
     "safeFrom": " from {place}",
     "safeNote": "This is their last check-in, not live location.",
     "noCheckin": "Call your family on their saved number to be sure.",
-    "hangup": "Hang up now",
+    "hangup": "Hang up the call",
     "hangupDone": "Good. Put the phone down. You are safe.",
     "callReal": "Call {name}'s real number",
     "noNumber": "No number saved for {name}. Add one in Family.",
-    "report": "Report this call",
+    "report": "Report",
     "uncertain": "SafeCall cannot hear the call. You decide based on their answers. If you are unsure, hang up and call back yourself.",
     "exit": "Exit",
     "leaveTitle": "Leave the safety check?",
@@ -213,29 +205,34 @@
     "showWord": "Show word",
     "hidden": "Word hidden",
     "otherQuestion": "Ask a different question",
-    "checkedIn": "{name} checked in · {ago}",
+    "checkedIn": "{name} checked in {ago}",
     "confirmCall": "Call {name} on the saved number to confirm",
-    "doInOrder": "Do these in order",
-    "never": "Never send money, OTP, or gift cards on a call like this.",
+    "doInOrder": "Do this now",
+    "never": "Never send money, an OTP or a QR payment during a call like this.",
     "q2titleOk": "Good. Now ask one more question.",
     "graceWord": "Until {time}, yesterday's word {word} is also OK.",
-    "warn": "Warn my family",
+    "warn": "Warn family",
     "warned": "Your family has been warned.",
     "warnedDemo": "Demo: your family would now see a warning on their phones.",
     "warnFail": "Could not send. Check the internet and try again.",
-    "neverSay": "Never say it first. The caller must say it.",
+    "neverSay": "Don't say the word yourself. The caller must say it first.",
     "askedMe": "They asked ME for the word",
     "askedMeWhy": "Your real family would never ask you for the word.",
     "showAnswer": "Show answer",
     "hideAnswer": "Hide answer",
-    "answerHidden": "Answer hidden"
+    "answerHidden": "Answer hidden",
+    "q2sub": "A real family member knows this, even without their phone.",
+    "askedMeAnswer": "They asked ME for the answer",
+    "scamWhy": "The caller couldn't say your family word or answer your question.",
+    "checkedFrom": "From {place} · tapped “I'm safe”"
   },
   "safe": {
-    "title": "They passed both checks.",
-    "note": "It is very likely really them. If they still ask for money in a hurry, hang up and call them back on their saved number first.",
+    "title": "It's really them.",
+    "note": "Still asked for money in a hurry? Hang up and call them back on their saved number first.",
     "back": "Back to home",
     "partialTitle": "They answered, but did not know the word.",
-    "partialNote": "Before you send anything, hang up and call them back on their saved number."
+    "partialNote": "Before you send anything, hang up and call them back on their saved number.",
+    "sub": "They knew your family word. You can keep talking."
   },
   "install": {
     "title": "Keep SafeCall one tap away",
@@ -269,8 +266,8 @@
     "localOnly": "Saved on this phone only. Family sync is off, so add the same questions on each family phone."
   },
   "family": {
-    "title": "Your family circle",
-    "invite": "Invite family member",
+    "title": "Family",
+    "invite": "Show invite code",
     "inviteText": "Show this to your family member, or send it. They choose “Join existing circle”.",
     "add": "Add family member",
     "addTitle": "Add a family member",
@@ -285,19 +282,20 @@
     "removeTitle": "Remove {name}?",
     "removeText": "They will no longer show in your family circle on this phone.",
     "call": "Call",
-    "syncNote": "Each phone keeps its own list. Check-ins from other phones appear when you mark them safe here.",
-    "desc": "See who checked in. Invite and call family.",
+    "desc": "Everyone here sees the same word each day.",
     "emptyTitle": "Only you so far",
     "emptyText": "Invite the family members you want to protect.",
-    "syncNoteOn": "Check-ins and questions are shared with your family's phones, locked so only your family can read them.",
     "securityT": "Safety settings",
-    "changeCode": "Change family code",
+    "changeCode": "Change our family code",
     "changeTitle": "Change the family code?",
     "changeText": "Do this if a phone was lost or you think the code leaked. All words change from now on.",
     "changeSynced": "Your family's phones switch to the new code by themselves.",
     "changeOffline": "Then give everyone the new invite, in person.",
     "changed": "Family code changed. New words start now.",
-    "removeTextApp": "Their phone loses access and the family code changes, so they cannot see new words."
+    "removeTextApp": "Their phone loses access and the family code changes, so they cannot see new words.",
+    "checkIn": "I'm safe — tell my family",
+    "inviteTitle": "Invite someone",
+    "setUpOwn": "Set up my own family"
   },
   "learn": {
     "title": "Learn to spot the scam",
@@ -330,9 +328,6 @@
     "card": "lesson"
   },
   "demo": {
-    "title": "Instant demo",
-    "text": "See SafeCall with the Carter family. You will be Linda. Her grandson Jake is in London, her daughter Emily in Chicago.",
-    "start": "Start demo",
     "starting": "Starting the demo…",
     "note": "Nothing is saved. Close the tab to end the demo."
   },
@@ -364,8 +359,7 @@
     "emergency": "In danger now? Call your emergency number",
     "subject": "Scam call report (AI voice clone)",
     "bodyNote": "The caller used a copied (AI-cloned) voice of a family member and could not say our family word.",
-    "family": "Family",
-    "demoWarn": "Demo mode: these buttons contact real police. Please don't call or send while testing."
+    "family": "Family"
   },
   "about": {
     "title": "About SafeCall",
@@ -555,5 +549,14 @@
     "familyText": "Optional: create an account so you can get your family back on a new phone.",
     "familyLoggedIn": "Logged in as {email}. Your family is saved to this account.",
     "manage": "Manage account"
+  },
+  "more": {
+    "title": "More",
+    "desc": "Your word and questions, help and settings.",
+    "vault": "Family word & questions",
+    "report": "Report a scam",
+    "help": "Help",
+    "about": "About SafeCall",
+    "language": "Language"
   }
 }

@@ -33,7 +33,7 @@ function Onboarding() {
 
   return (
     <div className="min-h-app bg-canvas">
-      <TopBar />
+      <TopBar back />
       <main id="main" className={cn(PAGE, "animate-eg-fade-in space-y-6 py-6")}>
         <ProgressDots step={w.step} total={5} />
         {w.step === 1 && <WelcomeStep w={w} />}

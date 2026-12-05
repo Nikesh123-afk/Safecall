@@ -105,7 +105,7 @@ describe("panic flow", () => {
     const router = await open();
     await tap(en.panic.knew);
     await screen.findByText(en.panic.q2titleOk);
-    await tap(en.panic.knew);
+    await tap(en.panic.correct);
     expect(await screen.findByText(en.safe.title)).toBeTruthy();
     expect(router.state.location.search).toEqual({});
   });
@@ -114,7 +114,7 @@ describe("panic flow", () => {
     await open();
     await tap(en.panic.didnt);
     await screen.findByText(en.panic.q2title);
-    await tap(en.panic.knew);
+    await tap(en.panic.correct);
     expect(await screen.findByText(en.safe.partialTitle)).toBeTruthy();
     expect(screen.getByText(en.safe.partialNote)).toBeTruthy();
   });
@@ -137,7 +137,7 @@ describe("panic flow", () => {
   it("word right + answer wrong: likely a scam, then warn the family", async () => {
     await open();
     await tap(en.panic.knew);
-    await tap(en.panic.didnt);
+    await tap(en.panic.wrong);
     expect(await screen.findByText(en.panic.scam)).toBeTruthy();
     // Jake's latest check-in from the demo family.
     expect(screen.getByText(/Jake checked in/)).toBeTruthy();

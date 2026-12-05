@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useId, useMemo, useState } from "react";
 import { ChevronRight, LifeBuoy, PhoneIncoming, Search, Send } from "lucide-react";
-import { PublicShell } from "@/components/layout/app-shell";
+import { AppShell } from "@/components/layout/app-shell";
 import { Card } from "@/components/ui/card";
 import { INPUT, LABEL } from "@/components/ui/form-styles";
 import { Message } from "@/components/ui/message";
@@ -142,9 +142,9 @@ function Help() {
   );
 
   return (
-    <PublicShell>
+    <AppShell back>
       <div className="space-y-8">{content}</div>
-    </PublicShell>
+    </AppShell>
   );
 }
 

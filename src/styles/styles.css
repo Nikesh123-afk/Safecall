@@ -266,18 +266,6 @@
     transform: scale(0.98);
   }
 }
-/*
- * Dhaka band: the woven zig-zag of Nepal's dhaka cloth (topi, shawls) in the four meaning
- * colours. A thin decorative strip only, never behind text, always aria-hidden.
- */
-@utility dhaka-band {
-  height: 0.5rem;
-  background:
-    linear-gradient(135deg, var(--color-danger) 25%, transparent 25%) -0.5rem 0 / 1rem 1rem,
-    linear-gradient(225deg, var(--color-danger) 25%, transparent 25%) -0.5rem 0 / 1rem 1rem,
-    linear-gradient(315deg, var(--color-trust) 25%, transparent 25%) 0 0 / 1rem 1rem,
-    linear-gradient(45deg, var(--color-trust) 25%, var(--color-caution-tint) 25%) 0 0 / 1rem 1rem;
-}
 /* iPhone / Android gesture bar. */
 @utility pb-safe {
   padding-bottom: env(safe-area-inset-bottom);

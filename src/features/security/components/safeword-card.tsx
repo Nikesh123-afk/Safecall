@@ -29,7 +29,7 @@ export function SafewordCard() {
       />
       <p className="flex items-start gap-2 text-small font-semibold text-caution">
         <AlertTriangle className="mt-0.5 size-5 shrink-0" aria-hidden="true" />
-        {t("panic.neverSay")}
+        {t("home.neverSay")}
       </p>
       <p className="text-small text-ink-secondary">{t("home.wordChanges", { time: changeTime })}</p>
     </section>

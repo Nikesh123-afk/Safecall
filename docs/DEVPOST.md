@@ -30,7 +30,7 @@ SafeCall changes the question from "does this sound like my grandson?" to "does 
 - **A family word that changes every day.** Every phone in the family works out the same word on its own, with no internet. A scammer can clone a voice or hijack a WhatsApp account, but that doesn't tell them today's word.
 - **Built so the word can't leak in panic.** The word (and the backup answer) stays hidden until Linda taps "Show word", hides again by itself after 10 seconds or when the phone locks, and the screen says "Never say it first. The caller must say it." If the caller says "I forgot, tell me the word", one button ("They asked ME for the word") goes straight to "This call is likely a scam".
 - **Private questions** that the family sets up together during calm times, such as a made-up name for the old radio. Never things that are on Facebook.
-- **A big red button for the scary moment.** Linda taps "Getting a scary call?" and SafeCall walks her through it, one instruction per screen:
+- **A big red button for the scary moment.** Linda taps "Scary call or message?" and SafeCall walks her through it, one instruction per screen:
   1. Breathe. Ask the caller for today's family word.
   2. Ask one more private question.
   3. If they fail: "This call is likely a scam." It shows when Jake last checked in, then three numbered actions: hang up, call his real saved number, report the call.
@@ -40,7 +40,7 @@ SafeCall changes the question from "does this sound like my grandson?" to "does 
 
 It is built for Linda: 67, not good with apps, hands shaking. Big type, 56px buttons, the panic flow fits on one small screen with no scrolling, and every screen also works in Nepali and Hindi for families in South Asia and its diaspora. Everything works offline.
 
-**Try it:** https://safecall-henna.vercel.app/demo loads a sample family (all fictional) in a few seconds.
+**Try it:** https://safecall-henna.vercel.app opens straight into the app with a sample family (all fictional).
 
 ## How we built it
 
@@ -119,21 +119,21 @@ The first version of the code was generated with Lovable; it was then reworked w
 
 Record on a phone, or in a browser's phone view at 360px wide. Speak slowly.
 
-| Time      | On screen                                            | Say                                                                                                                                                                                              |
-| --------- | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 0:00–0:15 | Welcome screen                                       | "This is Linda. She's 67, in Ohio. Her grandson Jake studies in London. Scammers can now clone his voice from a 3-second video, and call her from his number."                                   |
-| 0:15–0:25 | Tap **See how it works** (the demo loads)            | "SafeCall doesn't try to detect fake voices. It checks what the caller knows."                                                                                                                   |
-| 0:25–0:40 | Home: point at today's word and the family check-ins | "Every day, the family shares a secret word. Every phone works it out offline. Jake checked in an hour ago."                                                                                     |
-| 0:40–1:05 | Tap the red **Getting a scary call?** button. Step 1 | "The phone rings. Jake's voice is crying for bail money. Linda taps one button. Breathe, then ask for today's word. She never says it first." Tap **Show word**, then **They could not say it**. |
-| 1:05–1:20 | Step 2: the private question                         | "One more question only the family knows." Tap **They could not say it**.                                                                                                                        |
-| 1:20–1:40 | The verdict                                          | "This call is likely a scam. And Jake checked in from London an hour ago. Three steps: hang up, call his real number, report it."                                                                |
-| 1:40–1:50 | Switch the language to नेपाली                         | "Every screen also works in Nepali and Hindi."                                                                                                                                                   |
-| 1:50–2:00 | About page, threat model                             | "No account needed, no tracking, works offline, and honest about what it can't do. SafeCall: is it really your family calling?"                                                                  |
+| Time      | On screen                                             | Say                                                                                                                                                                                      |
+| --------- | ----------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 0:00–0:15 | Home (Linda's family)                                 | "This is Linda. She's 67, in Ohio. Her grandson Jake studies in London. Scammers can now clone his voice from a 3-second video, and call her from his number."                           |
+| 0:15–0:25 | Point at Jake's "Safe · 1h ago" check-in              | "SafeCall doesn't try to detect fake voices. It checks what the caller knows."                                                                                                           |
+| 0:25–0:40 | Home: point at today's word and the family check-ins  | "Every day, the family shares a secret word. Every phone works it out offline. Jake checked in an hour ago."                                                                             |
+| 0:40–1:05 | Tap the red **Scary call or message?** button. Step 1 | "The phone rings. Jake's voice is crying for bail money. Linda taps one button. Breathe, then ask for today's word. She never says it first." Tap **Show word**, then **They couldn't**. |
+| 1:05–1:20 | Step 2: the private question                          | "One more question only the family knows." Tap **Wrong**.                                                                                                                                |
+| 1:20–1:40 | The verdict                                           | "This call is likely a scam. And Jake checked in from London an hour ago. Three steps: hang up, call his real number, report it."                                                        |
+| 1:40–1:50 | Switch the language to नेपाली                          | "Every screen also works in Nepali and Hindi."                                                                                                                                           |
+| 1:50–2:00 | About page, threat model                              | "No account needed, no tracking, works offline, and honest about what it can't do. SafeCall: is it really your family calling?"                                                          |
 
 ## Test steps for judges
 
-1. Open https://safecall-henna.vercel.app/demo. The Carter family loads.
-2. Tap the red **Getting a scary call?** button.
-3. Tap **They could not say it** twice.
-4. See **This call is likely a scam**, plus Jake's last check-in from London.
-5. Optional: switch to नेपाली or हिन्दी, turn on airplane mode and try again, or open **Report this call** to see the emergency numbers and report sites.
+1. Open https://safecall-henna.vercel.app. The app opens with the Carter family.
+2. Tap the red **Scary call or message?** button.
+3. Tap **They couldn't**, then **Wrong**.
+4. See **This is likely a scam**, plus Jake's last check-in from London.
+5. Optional: switch to नेपाली or हिन्दी, turn on airplane mode and try again, or tap **Report** to see the emergency numbers and report sites.

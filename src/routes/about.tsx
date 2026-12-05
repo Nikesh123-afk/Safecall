@@ -11,7 +11,7 @@ import {
   XCircle,
 } from "lucide-react";
 import { PageHeader } from "@/components/ui/page-header";
-import { PublicShell } from "@/components/layout/app-shell";
+import { AppShell } from "@/components/layout/app-shell";
 import { usePageTitle } from "@/hooks/use-page-title";
 import { Button } from "@/components/ui/button";
 import { useStore } from "@/features/family/store";
@@ -45,7 +45,7 @@ function Sec({ id, title, children }: { id?: string; title: string; children: Re
  * figure on the landing page, and "Erase everything" for this phone.
  */
 function About() {
-  const { t, eraseAll, ready, data } = useStore();
+  const { t, eraseAll, ready, data, demo } = useStore();
   const navigate = useNavigate();
   usePageTitle(t("landing.about"));
   const sources = [
@@ -72,7 +72,7 @@ function About() {
     },
   ];
   return (
-    <PublicShell>
+    <AppShell back>
       <div className="space-y-8">
         <PageHeader title={t("about.title")} desc={t("about.desc")} />
         <Sec title={t("about.crisisT")}>
@@ -154,7 +154,7 @@ function About() {
             {t("about.source")}
           </a>
         </Sec>
-        {ready && data.circle && (
+        {ready && data.circle && !demo && (
           <Button
             variant="ghost"
             icon={Trash2}
@@ -169,6 +169,6 @@ function About() {
           </Button>
         )}
       </div>
-    </PublicShell>
+    </AppShell>
   );
 }

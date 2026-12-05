@@ -2,7 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import {
   BellRing,
-  CheckCircle2,
+  Check,
   ChevronRight,
   PhoneIncoming,
   ShieldAlert,
@@ -144,7 +144,10 @@ function HomeHero() {
   return (
     <div className="rounded-b-[2rem] bg-night pb-6 text-on-color shadow-[0_18px_40px_-24px_rgb(14_22_48/0.8)]">
       <div className={cn(PAGE, "space-y-4 pt-2")}>
-        <h1 className="text-h1 font-bold">{t("home.greeting", { name: first })}</h1>
+        <h1 className="flex flex-col">
+          <span className="text-body font-normal text-on-color/75">{t("home.greeting")}</span>
+          <span className="text-h1 font-bold">{first}</span>
+        </h1>
         <PanicButton />
       </div>
     </div>
@@ -182,9 +185,20 @@ function HomeScreen() {
       <SafewordCard />
 
       <section aria-labelledby="circle-title" className="space-y-3">
-        <h2 id="circle-title" className="text-h2 font-bold">
-          {t("home.circleTitle")}
-        </h2>
+        <div className="flex items-center justify-between gap-3">
+          <h2 id="circle-title" className="text-h2 font-bold">
+            {t("home.circleTitle")}
+          </h2>
+          <Button
+            variant="safe"
+            icon={Check}
+            loading={busy}
+            className="min-h-11 w-auto rounded-chip px-4"
+            onClick={doCheckIn}
+          >
+            {t("home.imSafe")}
+          </Button>
+        </div>
         {data.members.length <= 1 && (
           <EmptyState
             Icon={Users}
@@ -207,15 +221,6 @@ function HomeScreen() {
       </section>
 
       <div className="space-y-2">
-        <Button
-          variant="safe"
-          icon={CheckCircle2}
-          loading={busy}
-          className="min-h-16"
-          onClick={doCheckIn}
-        >
-          {t("home.checkIn")}
-        </Button>
         {failed && <Message tone="danger">{t(saveErrorKey())}</Message>}
         {synced && syncState === "offline" && (
           <p className="flex items-start gap-2 text-small text-ink-secondary">
